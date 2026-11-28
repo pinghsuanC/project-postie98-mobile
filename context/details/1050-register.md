@@ -66,7 +66,7 @@ fields + button disabled
 ## Layout
 
 `ScrollView` (taps go through with the keyboard open) holding the large `banner` Gif and the
-"Welcome to File Dropper" Window (title-bar buttons disabled): intro, the two TextFields,
+"Welcome to Postie98" Window (title-bar buttons disabled): intro, the two TextFields,
 the large button, and a status line (`sizes.statusLineHeight`, so it doesn't jump;
 `accessibilityLiveRegion="polite"` so TalkBack reads the steps). The Dialog sits outside the
 ScrollView so its overlay covers the whole screen.

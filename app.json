@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "project-dropper-mobile",
-    "slug": "project-dropper-mobile",
+    "name": "Postie98",
+    "slug": "project-postie98-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "projectdroppermobile",
+    "scheme": "projectpostie98mobile",
     "userInterfaceStyle": "light",
     "android": {
       "adaptiveIcon": {

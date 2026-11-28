@@ -29,7 +29,7 @@ The desktop shows it as JSON, apart from the pairing QR code:
 - both `null` (a PC without the env set) → `{ kind: 'noTunnel' }`, **only on local**
   (`CLOUDFLARE_ACCESS_REQUIRED` off); anywhere else it isn't a server-config code
 - anything else (not JSON, not an object, a pairing code, one value missing, blank or not a
-  string, one null) → `null`: "That isn't a File Dropper server code."
+  string, one null) → `null`: "That isn't a Postie98 server code."
 
 ## When the screen shows
 

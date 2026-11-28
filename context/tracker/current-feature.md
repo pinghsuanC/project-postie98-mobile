@@ -61,6 +61,7 @@ Grouped by the app's sections (the same ones as the prototype's dev menu).
 - Storage size limit (keep the total below 30 GB)
 - Storage free tier checking (stop working if the current month's quota has been met)
 - Live file statuses on Server status: refresh the list while the screen is open, so a status change (e.g. the PC downloading a file) shows without reopening it
+- Check R2 in the server's `/health` (e.g. a `head_bucket` on the configured bucket), so a wrong bucket name or an R2 token without access fails the deploy's health step right away, not at the phone's first upload (a server repo change)
 
 ## Upload
 - Rename files on the phone

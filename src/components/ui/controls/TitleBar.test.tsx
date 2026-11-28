@@ -10,8 +10,8 @@ const { minimize, maximize, close } = strings.ui.titleBar;
 const button = (name: string) => screen.getByRole('button', { name });
 
 test('shows the title', async () => {
-  await render(<TitleBar title="DROPPER.EXE" />);
-  expect(screen.getByText('DROPPER.EXE')).toBeTruthy();
+  await render(<TitleBar title="POSTIE98.EXE" />);
+  expect(screen.getByText('POSTIE98.EXE')).toBeTruthy();
 });
 
 test('with no handlers, all three buttons are disabled', async () => {

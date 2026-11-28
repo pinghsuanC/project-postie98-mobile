@@ -23,7 +23,7 @@ Opened from Home – unpaired ("I want to connect to my PC"). Four looks:
 | Step 1 | Balloon "Let's pair!", Window "Pair with your PC — Step 1 of 2": two warning Notices, the prompt, large **Open camera** (camera icon), two muted footnotes. ✕ goes back (Home when opened directly) | `pairing-1-scan.png` |
 | Camera note | Info Dialog, title "Camera", heading "Camera access": Continue / Not now (✕ = Not now) | `pairing-1-camera-note.png` |
 | Camera | Window "Scan QR code": prompt, live camera with four corner brackets, indeterminate ProgressBar, "Looking for a QR code…", Cancel (✕ = Cancel) | `pairing-flow-02.png` |
-| Error | Error Dialog with OK: "Couldn't scan the QR code. Make sure camera access is allowed, then try again." (camera access), or "That isn't a File Dropper pairing code. Scan the QR code on your PC." (a QR that isn't a pairing code) | `pairing-1-error.png` |
+| Error | Error Dialog with OK: "Couldn't scan the QR code. Make sure camera access is allowed, then try again." (camera access), or "That isn't a Postie98 pairing code. Scan the QR code on your PC." (a QR that isn't a pairing code) | `pairing-1-error.png` |
 
 The note and the error are popups over step 1; step 1 is hidden from TalkBack while one is
 open. Android Back closes the note, the error or the camera, back to step 1.
@@ -51,7 +51,7 @@ Expo Go (most likely Expo Go's own per-project record, kept on top of Android's)
 request could clear it. Our note always comes before Android's **first** prompt, so the user knows why the
 camera is asked for.
 
-**Settings error**: "Camera access is turned off for File Dropper. Turn it on in Settings, then
+**Settings error**: "Camera access is turned off for Postie98. Turn it on in Settings, then
 try again." with **Open settings** (the default button: closes the error and opens this app's
 settings page, `Linking.openSettings()`) and **OK** (closes it; ✕ = OK). Once blocked, no app
 can show Android's prompt again: only the settings page can turn the camera back on.

@@ -15,7 +15,7 @@ Text is styled by **role** (what it's for), never per screen. Colour is a separa
 | `label` | Field/property/group labels, status bar, list size and date | 12 | regular | **Atkinson Hyperlegible** |
 | `caption` | Fine print, hints, counters | 11 | regular | **Atkinson Hyperlegible** |
 | `mono` | Technical values: device ID, server address, checksums | 12 | regular | Courier Prime |
-| `terminal` | DROPPER.EXE terminal | 20 | regular | VT323 |
+| `terminal` | POSTIE98.EXE terminal | 20 | regular | VT323 |
 
 **Tones:** `normal` · `muted` · `success` · `error` · `disabled` · `inverse` (white, on the
 title bar) · `terminal` (terminal text), added 2026-11-14 (colours in

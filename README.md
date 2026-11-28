@@ -1,6 +1,6 @@
-# Project Dropper Mobile
+# Project Postie98 Mobile
 
-The Android app for Project Dropper.
+The Android app for Project Postie98.
 
 ## How it works
 
@@ -27,7 +27,7 @@ flowchart LR
    phone checks it against the server, then keeps it in the phone's secure storage (never in
    the app's settings, which anyone with the APK could read). It looks like the Pair screen,
    with its own text. The desktop app lives in its own repo,
-   [project-dropper](https://github.com/pinghsuanC/project-dropper).
+   [project-postie98](https://github.com/pinghsuanC/project-postie98).
 2. **Register**: enter your name and a name for the phone. The phone registers itself with
    your own server; there's no password to remember.
 3. **Pair**: open the camera and scan the pairing QR code that the desktop app shows. A
@@ -70,7 +70,7 @@ frames (`register-submit-01.png`, `-02`, …).
 
 # Project Overview
 
-File Dropper sends files from your phone to your own PC, through a server you run
+Postie98 sends files from your phone to your own PC, through a server you run
 yourself. There are three pieces:
 
 - **This app** (Android, Expo): registers the phone, pairs it with a PC, and uploads files.
@@ -80,7 +80,7 @@ yourself. There are three pieces:
   files sent to it.
 
 The server and desktop app live in
-[project-dropper](https://github.com/pinghsuanC/project-dropper).
+[project-postie98](https://github.com/pinghsuanC/project-postie98).
 
 **Built so far:** a route for every screen, the Windows 98 look and its shared components,
 sign-in on every start-up (register once, then sign a server challenge with the phone's

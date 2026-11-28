@@ -7,7 +7,7 @@ const qrScan = {
   /** The note before Android's camera permission prompt. */
   cameraNoteTitle: 'Camera',
   cameraNoteHeading: 'Camera access',
-  cameraNote: 'File Dropper uses the camera only to read the QR code on your PC. Android will ask for permission next.',
+  cameraNote: 'Postie98 uses the camera only to read the QR code on your PC. Android will ask for permission next.',
   continue: 'Continue',
   notNow: 'Not now',
   /** The camera window. */
@@ -17,7 +17,7 @@ const qrScan = {
   cancel: 'Cancel',
   scanError: "Couldn't scan the QR code. Make sure camera access is allowed, then try again.",
   /** Android won't ask for the camera again: only the system settings can turn it on. */
-  cameraBlocked: 'Camera access is turned off for File Dropper. Turn it on in Settings, then try again.',
+  cameraBlocked: 'Camera access is turned off for Postie98. Turn it on in Settings, then try again.',
   openSettings: 'Open settings',
   ok: 'OK',
 } as const;
@@ -25,7 +25,7 @@ const qrScan = {
 export const strings = {
   /** Text inside the shared UI components (src/components/ui/). */
   ui: {
-    terminalTitle: 'DROPPER.EXE',
+    terminalTitle: 'POSTIE98.EXE',
     terminalCursor: '_',
     /** Title-bar buttons' accessibility labels (the pictograms are drawn, not text). */
     titleBar: {
@@ -58,7 +58,7 @@ export const strings = {
     retry: 'Retry',
   },
   register: {
-    title: 'Welcome to File Dropper',
+    title: 'Welcome to Postie98',
     intro:
       "This phone isn't registered yet. Tell us your name, and give this phone a name so your desktop can recognize it.",
     userNameLabel: 'Your name',
@@ -123,7 +123,7 @@ export const strings = {
       'The connection is done between device fingerprints, a factory reset of your phone will need a re-pairing.',
     onePcNote: 'Currently you can only connect with 1 PC.',
     /** A QR code was read, but it isn't the one the PC shows for pairing. */
-    notPairingQr: "That isn't a File Dropper pairing code. Scan the QR code on your PC.",
+    notPairingQr: "That isn't a Postie98 pairing code. Scan the QR code on your PC.",
     /** Step 2: claiming the code on the server. */
     stepTwoBalloonTitle: 'Almost there…',
     stepTwoBalloonText: 'Your PC is checking the code. This only takes a moment.',
@@ -141,7 +141,7 @@ export const strings = {
     scanPrompt: 'Scan the code on the desktop if you want to join the server.',
     onceNote: 'You only need to do this once, or when the server gets new access keys.',
     /** A QR code was read, but it isn't the PC's server-config code. */
-    notServerConfigQr: "That isn't a File Dropper server code. Scan the server code on your PC.",
+    notServerConfigQr: "That isn't a Postie98 server code. Scan the server code on your PC.",
     /** After a scan, while GET /health runs with the scanned values. */
     checking: 'Checking the server…',
     /** Cloudflare turned the scanned values away. */
