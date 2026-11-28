@@ -74,3 +74,13 @@ test('start: the touchable is only as wide as the button, not the whole taskbar'
   const touchable = screen.getByRole('button', { name: 'Properties' });
   expect(StyleSheet.flatten(touchable.props.style)?.alignSelf).toBe('flex-start');
 });
+
+test('hint: read after the label by screen readers', async () => {
+  await render(<Button label="Delete" onPress={() => {}} hint="Soon to come" disabled />);
+  expect(screen.getByRole('button', { name: 'Delete' }).props.accessibilityHint).toBe('Soon to come');
+});
+
+test('no hint by default', async () => {
+  await render(<Button label="OK" onPress={() => {}} />);
+  expect(screen.getByRole('button', { name: 'OK' }).props.accessibilityHint).toBeUndefined();
+});

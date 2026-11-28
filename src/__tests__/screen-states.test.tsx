@@ -33,19 +33,16 @@ beforeEach(() => {
   jest.mocked(runStartup).mockClear();
 });
 
-// Register, Home, Server files, Pairing and Upload are built: their states change the screen itself
-// (register.test.tsx, home.test.tsx, server-files.test.tsx,
-// pairing-scan.test.tsx, pairing-wait.test.tsx, upload.test.tsx) instead of showing a state line.
-test.each([
-  ['/share', 'ready'],
-  ['/properties', 'notPaired'],
-])('%s?state=%s shows that state', async (path, state) => {
+// Register, Home, Server files, Pairing, Upload and Properties are built: their states change the
+// screen itself (register.test.tsx, home.test.tsx, server-files.test.tsx, pairing-scan.test.tsx,
+// pairing-wait.test.tsx, upload.test.tsx, properties.test.tsx) instead of showing a state line.
+test.each([['/share', 'ready']])('%s?state=%s shows that state', async (path, state) => {
   await openAt(`${path}?state=${state}`);
   expect(screen).toHavePathname(path);
   expect(screen.getByText(strings.dev.stateLine(state))).toBeTruthy();
 });
 
-test.each(['/share', '/properties'])('%s ignores a state it does not have', async (path) => {
+test.each(['/share'])('%s ignores a state it does not have', async (path) => {
   await openAt(`${path}?state=bogus`);
   expect(screen.queryByText(strings.dev.stateLine('bogus'))).toBeNull();
 });
@@ -61,6 +58,13 @@ test('prod builds ignore the state', async () => {
   await openAt('/share?state=ready');
   expect(screen.getByRole('header', { name: strings.share.title })).toBeTruthy();
   expect(screen.queryByText(strings.dev.stateLine('ready'))).toBeNull();
+});
+
+test("prod builds ignore Properties states: the session's values show", async () => {
+  mockShowMenu = false;
+  getSession().setIdentity({ deviceId: 'device-1234567890', userName: 'friend', deviceName: 'phone' });
+  await openAt('/properties?state=notPaired');
+  expect(screen.getByLabelText(strings.ui.propertyRow.label(strings.properties.rows.name, 'friend'))).toBeTruthy();
 });
 
 test('prod builds ignore Home states: the look follows the check', async () => {

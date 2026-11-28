@@ -39,6 +39,12 @@ export const strings = {
       /** What screen readers say for the counter. */
       countLabel: (length: number, max: number) => `${length} of ${max} characters`,
     },
+    /** A PropertyRow as screen readers hear it: "Name, friend". */
+    propertyRow: {
+      label: (label: string, value: string) => `${label}, ${value}`,
+    },
+    /** The tag on a feature that isn't built yet (SoonTag, GroupBox `soon`). */
+    soon: 'Soon to come',
     dialog: {
       /** Default heading of an error dialog. */
       error: 'Error',
@@ -239,6 +245,31 @@ export const strings = {
   },
   properties: {
     title: 'Properties',
+    /** A value that exists but isn't known (the PropertySheet rule, 2010). */
+    unknown: 'Unknown',
+    /** A value that doesn't exist, e.g. no paired PC. */
+    notApplicable: 'N/A',
+    groups: {
+      you: 'You',
+      phone: 'This phone',
+      pc: 'Paired PC',
+      server: 'Server',
+      storage: 'Storage',
+      about: 'About',
+    },
+    rows: {
+      name: 'Name',
+      deviceId: 'Device ID',
+      address: 'Address',
+      status: 'Status',
+      app: 'App',
+      version: 'Version',
+    },
+    /** The Storage group until storage is counted: no number used yet. */
+    storageUsed: (limitGb: number) => `– of ${limitGb} GB used`,
+    unpair: 'Unpair',
+    deleteRegistry: 'Delete registry from server',
+    back: 'Back',
   },
   /** Testing menu (local and dev builds only, context/details/1020). */
   dev: {

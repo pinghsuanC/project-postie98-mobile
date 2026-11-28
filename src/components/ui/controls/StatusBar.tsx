@@ -4,10 +4,11 @@
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, sizes, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 import { Bevel } from '../primitives/Bevel';
 import { Text } from '../primitives/Text';
+import { StatusDot } from './StatusDot';
 
 export type StatusSegment = { text: string; dot?: boolean };
 
@@ -34,7 +35,7 @@ export function StatusBar({ segments, testID }: Props) {
             ) : null}
             <View style={styles.segment}>
               <Text variant="caption">{segment.text}</Text>
-              {segment.dot ? <View testID={testID ? `${testID}-dot-${i}` : undefined} style={styles.dot} /> : null}
+              {segment.dot ? <StatusDot testID={testID ? `${testID}-dot-${i}` : undefined} /> : null}
             </View>
           </Fragment>
         ))}
@@ -47,10 +48,4 @@ const styles = StyleSheet.create({
   inner: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   row: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: spacing.md },
   segment: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: {
-    width: sizes.statusDot,
-    height: sizes.statusDot,
-    borderRadius: sizes.statusDot / 2,
-    backgroundColor: colors.success,
-  },
 });

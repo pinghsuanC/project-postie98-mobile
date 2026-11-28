@@ -160,7 +160,9 @@ export const sizes = {
    * indeterminate, and the bar's height per size.
    */
   progressBar: { blocks: 20, run: 5, gap: 2, height: { default: 22, mini: 12 } },
-  /** StatusBar (2010): the "connected" dot's diameter. */
+  /** PropertyRow (2010): the fixed label column, so values line up across groups. */
+  propertyLabelWidth: 72,
+  /** StatusBar and PropertyRow (2010): the "connected" dot's diameter. */
   statusDot: 7,
   /**
    * FileList upload rows (2010): the percent's fixed width, so the size beside it doesn't move

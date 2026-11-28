@@ -104,6 +104,12 @@ export const CLOCK_TICK_MS = 60_000;
  */
 export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024;
 
+/**
+ * The server's planned storage limit, shown on Properties' Storage group (1110) until
+ * storage is counted (Future Features: storage size limit).
+ */
+export const STORAGE_LIMIT_GB = 30;
+
 /** File names longer than this are cut, with "…", in file lists (2010 FileList). */
 export const FILE_NAME_MAX = 20;
 

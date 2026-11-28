@@ -86,10 +86,13 @@ describe('other screens', () => {
     expect(screen.getByText(strings.upload.title)).toBeTruthy();
   });
 
-  test.each([
-    ['/share', strings.share.title],
-    ['/properties', strings.properties.title],
-  ])('%s renders its title', async (path, title) => {
+  test('/properties renders its window title', async () => {
+    await openAt('/properties');
+    expect(screen).toHavePathname('/properties');
+    expect(screen.getByText(strings.properties.title)).toBeTruthy();
+  });
+
+  test.each([['/share', strings.share.title]])('%s renders its title', async (path, title) => {
     await openAt(path);
     expect(screen).toHavePathname(path);
     expect(screen.getByRole('header', { name: title })).toBeTruthy();
