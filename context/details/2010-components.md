@@ -97,7 +97,7 @@ As built (2026-11-14), details in [1020](1020-environments.md#as-built-2026-11-1
 - **DevButton**: `onPress` prop (the root layout passes the history reset). A `Pressable`
   of at least `sizes.touchTarget` square, absolutely placed bottom-right (offset
   `spacing.md` plus the safe-area insets, since absolute positioning ignores the root
-  `SafeAreaView`'s padding and would sit under Android's gesture bar), with a raised
+  view's padding and would sit under Android's gesture bar), with a raised
   `Bevel` filled `devButton` yellow in its corner, so the touch area is 44px while the face
   stays small. `zIndex` and `elevation` keep it above screens and popups (Android orders by
   `elevation`).
@@ -241,8 +241,16 @@ Props added while building, beyond the tables above:
   the face, or its touch area spans the whole taskbar.
 - **Taskbar** (patterns): `onProperties`. A `face` strip, 2px `bevelLight` top edge,
   `minHeight: sizes.taskbarHeight`, with a `start` Button (gear icon, "Properties"). In
-  normal layout at the bottom of the `(taskbar)` layout; the root `SafeAreaView` keeps it
-  above Android's gesture bar.
+  normal layout at the bottom of the `(taskbar)` layout. **Changed 2026-11-28:** it reaches
+  the screen's bottom edge: it grows taller by the bottom inset (`useSafeAreaInsets().bottom`,
+  Android's navigation buttons or gesture bar), as `minHeight: sizes.taskbarHeight + inset`
+  and `paddingBottom: spacing.xs + inset`, so its grey fills that area and the button stays
+  above it; no inset, normal height. The root layout no longer pads the bottom: it's a plain
+  view (`app-root`) padded by the top, left and right insets, and the root Stack pads each
+  screen's content by the bottom inset (`contentStyle`), except the `(taskbar)` group's
+  (its own `Stack.Screen` options). The inset belongs to each screen, not to a spacer under
+  the Stack: a route-dependent spacer appeared the moment Properties was pressed, while
+  Home was still showing, and squeezed its taskbar for the length of the transition.
 - **Text**: `italic` uses Atkinson Hyperlegible's real italic file (`fonts.messageItalic`),
   message font only; with `bold` too, bold wins (no bold italic is loaded).
 

@@ -1,6 +1,6 @@
 // Floating yellow DEV button (2010 Testing menu): bottom-right, above screens and popups.
 // Its pressable area is the full touch target; the yellow face inside sits in its corner.
-// Absolute positioning ignores the root SafeAreaView's padding, so the offset adds the
+// Absolute positioning ignores the root view's padding, so the offset adds the
 // safe-area insets itself to stay clear of the system bars.
 import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
