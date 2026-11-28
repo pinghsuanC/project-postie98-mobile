@@ -238,14 +238,25 @@ Props added while building, beyond the tables above:
   (`{ label, onPress, disabled? }`). All title-bar buttons disabled: it can't be closed;
   the screen decides when it shows. Buttons `minWidth: sizes.dialogButtonWidth`.
 - **Button** `start`: the touchable (Pressable) is `alignSelf: 'flex-start'` too, not only
-  the face, or its touch area spans the whole taskbar.
+  the face, or its touch area spans the whole taskbar. **Changed 2026-11-28:** the touchable
+  and face both `flexGrow: 1`, so the button fills the taskbar's height, navigation area
+  included, with the bar's 2 px padding around it; face `minWidth:
+  sizes.startButtonMinWidth` (160). The label and gear are centred in the middle of the whole
+  button, navigation area included (user's choice after seeing it on the phone). Other
+  variants unchanged.
+  The Taskbar's height is now **fixed** (`height: sizes.taskbarHeight + inset`, was
+  `minHeight`): with an open-ended height, Yoga let the growing start button stretch the bar
+  over the whole screen (seen on the phone; Jest doesn't lay out, so the test pins the
+  fixed height).
 - **Taskbar** (patterns): `onProperties`. A `face` strip, 2px `bevelLight` top edge,
   `minHeight: sizes.taskbarHeight`, with a `start` Button (gear icon, "Properties"). In
   normal layout at the bottom of the `(taskbar)` layout. **Changed 2026-11-28:** it reaches
   the screen's bottom edge: it grows taller by the bottom inset (`useSafeAreaInsets().bottom`,
   Android's navigation buttons or gesture bar), as `minHeight: sizes.taskbarHeight + inset`
   and `paddingBottom: spacing.xs + inset`, so its grey fills that area and the button stays
-  above it; no inset, normal height. The root layout no longer pads the bottom: it's a plain
+  above it; no inset, normal height. (Superseded the same day: the bar's bottom padding is
+  back to `spacing.xs`; the start button fills the inset and lifts its content, see Button
+  `start` below.) The root layout no longer pads the bottom: it's a plain
   view (`app-root`) padded by the top, left and right insets, and the root Stack pads each
   screen's content by the bottom inset (`contentStyle`), except the `(taskbar)` group's
   (its own `Stack.Screen` options). The inset belongs to each screen, not to a spacer under

@@ -84,3 +84,16 @@ test('no hint by default', async () => {
   await render(<Button label="OK" onPress={() => {}} />);
   expect(screen.getByRole('button', { name: 'OK' }).props.accessibilityHint).toBeUndefined();
 });
+
+test('start: fills its parent\'s height and is at least the start width', async () => {
+  await render(<Button label="Properties" variant="start" onPress={() => {}} testID="b" />);
+  expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Properties' }).props.style)?.flexGrow).toBe(1);
+  expect(flat('b')).toMatchObject({ flexGrow: 1, minWidth: sizes.startButtonMinWidth });
+});
+
+test.each(['default', 'large'] as const)('%s: keeps its own size (no fill, the usual min width)', async (variant) => {
+  await render(<Button label="OK" variant={variant} onPress={() => {}} testID="b" />);
+  expect(flat('b').flexGrow).toBeUndefined();
+  expect(flat('b').minWidth).toBe(sizes.touchTarget);
+});
+
