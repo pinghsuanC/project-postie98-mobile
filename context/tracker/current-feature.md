@@ -15,6 +15,7 @@
 
 # History
 
+- 2026-11-28: The taskbar's Properties button fills the bar from top to bottom, navigation area included, at least 160 px wide with its label centred; the bar has a fixed height so the button can't stretch it
 - 2026-11-28: The taskbar sits flush at the bottom: it grows over Android's navigation area in its own grey, other screens keep their bottom space, and it no longer shrinks when Properties is pressed
 - 2026-11-28: Properties screen: you, this phone (masked device ID), the paired PC, the server's .env address and live status, and About, with Unpair, Storage and Delete registry greyed out as "Soon to come"
 - 2026-11-27: The Cloudflare Access headers are built in one place and sent only to the API server's own address, never to R2 or any other host; .env.example shows the deployed server

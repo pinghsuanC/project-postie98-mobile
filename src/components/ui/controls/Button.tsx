@@ -43,12 +43,13 @@ export function Button({ label, onPress, disabled = false, variant = 'default', 
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      // A start button is only as wide as its face, touch area included.
+      // A start button is only as wide as its face, touch area included, and fills its parent's
+      // height (the taskbar's, navigation area included).
       style={variant === 'start' ? styles.start : undefined}
     >
       <Bevel
         kind={sunk ? 'sunken' : 'raised'}
-        style={[styles.button, variant === 'start' && styles.start, style]}
+        style={[styles.button, variant === 'start' && styles.startFace, style]}
         innerStyle={[styles.inner, variant === 'large' ? styles.innerLarge : styles.innerDefault]}
         testID={testID}
       >
@@ -71,7 +72,8 @@ export function Button({ label, onPress, disabled = false, variant = 'default', 
 
 const styles = StyleSheet.create({
   button: { minWidth: sizes.touchTarget, minHeight: sizes.touchTarget },
-  start: { alignSelf: 'flex-start' },
+  start: { alignSelf: 'flex-start', flexGrow: 1 },
+  startFace: { flexGrow: 1, minWidth: sizes.startButtonMinWidth },
   inner: { alignItems: 'center', justifyContent: 'center' },
   innerDefault: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   innerLarge: { paddingHorizontal: spacing.xl, paddingVertical: spacing.md },

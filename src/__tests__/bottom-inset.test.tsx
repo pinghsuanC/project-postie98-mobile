@@ -5,7 +5,7 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { StyleSheet } from 'react-native';
 
 import { strings } from '@/constants/strings';
-import { colors, spacing } from '@/theme';
+import { colors } from '@/theme';
 
 // Keep every screen away from the server (as routes.test.tsx).
 jest.mock('@/lib/startup', () => ({ runStartup: jest.fn(() => new Promise(() => {})) }));
@@ -54,7 +54,7 @@ test.each([
 test.each(['/home', '/server-files', '/upload'])('%s: nothing under the taskbar; it covers the inset itself', async (url) => {
   await open(url);
   expect(bottomPaddingAbove(screen.getByTestId('taskbar'))).toBe(0);
-  expect(styleOf('taskbar').paddingBottom).toBe(spacing.xs + 48);
+  expect(styleOf('taskbar-button').flexGrow).toBe(1);
 });
 
 // Regression: a spacer under the whole Stack that came and went with the route showed up the

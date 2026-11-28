@@ -155,6 +155,8 @@ export const sizes = {
   listBoxHeight: 190,
   /** Taskbar (2010): the strip's height. */
   taskbarHeight: 44,
+  /** Button `start` (2010): its least width; it also fills the taskbar's height. */
+  startButtonMinWidth: 160,
   /**
    * ProgressBar (2010): `blocks` slots across the bar, `run` filled ones moving while it's
    * indeterminate, and the bar's height per size.

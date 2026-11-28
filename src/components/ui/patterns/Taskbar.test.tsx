@@ -29,27 +29,49 @@ test('pressing Properties calls onProperties', async () => {
   expect(onProperties).toHaveBeenCalledTimes(1);
 });
 
-test('is a face-grey strip with a light top edge, at least the taskbar height', async () => {
+test('is a face-grey strip with a light top edge, the taskbar height', async () => {
   await render(<Taskbar onProperties={jest.fn()} testID="t" />);
   const style = StyleSheet.flatten(screen.getByTestId('t').props.style);
   expect(style.backgroundColor).toBe(colors.face);
   expect(style.borderTopColor).toBe(colors.bevelLight);
-  expect(style.minHeight).toBe(sizes.taskbarHeight);
+  expect(style.height).toBe(sizes.taskbarHeight);
 });
 
-test('grows taller by the bottom inset: grey under the navigation bar, button above it', async () => {
+test('grows taller by the bottom inset; the button fills it down to a 2 px margin', async () => {
   mockInsets = { top: 24, right: 0, bottom: 48, left: 0 };
   await render(<Taskbar onProperties={jest.fn()} testID="t" />);
   const style = StyleSheet.flatten(screen.getByTestId('t').props.style);
-  expect(style.paddingBottom).toBe(spacing.xs + 48);
-  expect(style.paddingTop).toBe(spacing.xs);
-  expect(style.minHeight).toBe(sizes.taskbarHeight + 48);
-  expect(style.backgroundColor).toBe(colors.face);
+  expect(style).toMatchObject({
+    height: sizes.taskbarHeight + 48,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
+    backgroundColor: colors.face,
+  });
+  expect(StyleSheet.flatten(screen.getByTestId('t-button').props.style).flexGrow).toBe(1);
+});
+
+test('the label and gear sit in the middle of the whole button, navigation area included', async () => {
+  mockInsets = { top: 0, right: 0, bottom: 48, left: 0 };
+  await render(<Taskbar onProperties={jest.fn()} testID="t" />);
+  const inner = StyleSheet.flatten(screen.getByTestId('t-button-inner').props.style);
+  expect(inner).toMatchObject({ flexGrow: 1, justifyContent: 'center', alignItems: 'center' });
+  // Nothing pads the content up or down: centred in the full height.
+  expect(inner.paddingBottom).toBeUndefined();
+  expect(inner.paddingVertical).toBe(spacing.sm);
 });
 
 test('no inset: the normal-height bar', async () => {
   await render(<Taskbar onProperties={jest.fn()} testID="t" />);
+  expect(StyleSheet.flatten(screen.getByTestId('t').props.style).height).toBe(sizes.taskbarHeight);
+});
+
+// Regression: with only a minHeight, the bar's height was open-ended, so the start button
+// (which grows to fill its parent) stretched the bar up over the whole screen on the phone.
+// Jest doesn't lay out views, so this pins the cause: the bar's height is fixed.
+test('the bar has a fixed height, so the filling button cannot stretch it', async () => {
+  mockInsets = { top: 0, right: 0, bottom: 48, left: 0 };
+  await render(<Taskbar onProperties={jest.fn()} testID="t" />);
   const style = StyleSheet.flatten(screen.getByTestId('t').props.style);
-  expect(style.paddingBottom).toBe(spacing.xs);
-  expect(style.minHeight).toBe(sizes.taskbarHeight);
+  expect(style.height).toBe(sizes.taskbarHeight + 48);
+  expect(style.minHeight).toBeUndefined();
 });
