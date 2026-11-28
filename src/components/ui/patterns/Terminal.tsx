@@ -1,4 +1,4 @@
-// The DROPPER.EXE window: a black terminal showing `lines`, with a blinking cursor (2010).
+// The POSTIE98.EXE window: a black terminal showing `lines`, with a blinking cursor (2010).
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 

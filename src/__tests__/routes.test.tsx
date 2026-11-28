@@ -28,7 +28,7 @@ async function openAt(url: string) {
 const propertiesButton = () => screen.queryByRole('button', { name: strings.taskbar.properties });
 
 describe('Landing', () => {
-  test('the app opens on Landing: the DROPPER.EXE terminal', async () => {
+  test('the app opens on Landing: the POSTIE98.EXE terminal', async () => {
     await openAt('/');
     expect(screen).toHavePathname('/');
     expect(screen.getByText(strings.ui.terminalTitle)).toBeTruthy();

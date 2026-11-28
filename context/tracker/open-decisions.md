@@ -20,8 +20,8 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
   Home, Pairing and Upload errors still need theirs.
 - **Narrow screens:** check every screen at ~360 px wide; the Upload button row is the
   tightest.
-- **App icon and name:** `app.json` still has Expo's default icon and the name
-  `project-dropper-mobile`, which Android shows in its Share menu.
+- **App icon:** `app.json` still has Expo's default icon, which Android shows on the home
+  screen and in its Share menu (the name is now `Postie98`).
 
 ## Setup
 

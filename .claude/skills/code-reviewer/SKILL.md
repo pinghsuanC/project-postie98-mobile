@@ -127,7 +127,7 @@ Suggest a key for each item, grouped by screen or component, in camelCase:
 // src/constants/strings.ts
 export const strings = {
   home: {
-    title: 'Project Dropper Mobile',
+    title: 'Project Postie98 Mobile',
   },
   send: {
     pickFile: 'Pick a file',

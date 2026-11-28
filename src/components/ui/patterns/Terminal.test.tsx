@@ -12,7 +12,7 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-test('is a DROPPER.EXE window with greyed title-bar buttons', async () => {
+test('is a POSTIE98.EXE window with greyed title-bar buttons', async () => {
   await render(<Terminal lines={[]} testID="t" />);
   expect(screen.getByText(strings.ui.terminalTitle)).toBeTruthy();
   for (const name of Object.values({ a: strings.ui.titleBar.minimize, b: strings.ui.titleBar.close })) {

@@ -63,7 +63,7 @@ src/components/
 | **ResultPopup** | Landing result over the terminal: Gif, message, optional button, title-bar buttons disabled; `offset` hangs it off-screen, content centred in the visible part |
 | **PropertySheet** | Read-only GroupBoxes. Missing values: **Unknown** (exists, not known) / **N/A** (doesn't exist) |
 | **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `text` |
-| **Terminal** | DROPPER.EXE black window, blinking cursor. `lines` |
+| **Terminal** | POSTIE98.EXE black window, blinking cursor. `lines` |
 | **Taskbar** | Bottom strip with the Properties "Start" button; lives in the paired routes' layout |
 | **Notice** | One-line icon + text (e.g. bold warning) |
 | **FileList** | ListBox of files: name cut to 20 chars, size, then a ✕, a `size · date` line, or a status (Sent ✓ · % · Waiting · Failed · Too large) |
