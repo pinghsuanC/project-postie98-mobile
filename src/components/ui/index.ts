@@ -5,10 +5,14 @@ export { Text } from './primitives/Text';
 
 export { Button, type ButtonVariant } from './controls/Button';
 export { Gif, type GifSize } from './controls/Gif';
+export { GroupBox } from './controls/GroupBox';
 export { Icon, type IconName, type IconSize } from './controls/Icon';
 export { ListBox } from './controls/ListBox';
 export { ProgressBar } from './controls/ProgressBar';
+export { PropertyRow } from './controls/PropertyRow';
+export { SoonTag } from './controls/SoonTag';
 export { StatusBar, type StatusSegment } from './controls/StatusBar';
+export { StatusDot } from './controls/StatusDot';
 export { TextField } from './controls/TextField';
 export { TitleBar } from './controls/TitleBar';
 export { Window } from './controls/Window';

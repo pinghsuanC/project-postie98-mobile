@@ -17,6 +17,8 @@ type Props = {
   /** `large`: icon above the label. `start`: taskbar button, icon left of the label. */
   variant?: ButtonVariant;
   icon?: ReactNode;
+  /** Read by screen readers after the label, e.g. why a button is disabled. */
+  hint?: string;
   /** Size and position (e.g. a fixed width). */
   style?: StyleProp<ViewStyle>;
   /** The pressable view, e.g. to move screen-reader focus to it. */
@@ -26,7 +28,7 @@ type Props = {
 
 const PRESS_SHIFT = 1;
 
-export function Button({ label, onPress, disabled = false, variant = 'default', icon, style, ref, testID }: Props) {
+export function Button({ label, onPress, disabled = false, variant = 'default', icon, hint, style, ref, testID }: Props) {
   const [pressed, setPressed] = useState(false);
   const sunk = pressed && !disabled;
 
@@ -35,6 +37,7 @@ export function Button({ label, onPress, disabled = false, variant = 'default', 
       ref={ref}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={hint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

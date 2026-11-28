@@ -15,6 +15,7 @@
 
 # History
 
+- 2026-11-28: Properties screen: you, this phone (masked device ID), the paired PC, the server's .env address and live status, and About, with Unpair, Storage and Delete registry greyed out as "Soon to come"
 - 2026-11-27: The Cloudflare Access headers are built in one place and sent only to the API server's own address, never to R2 or any other host; .env.example shows the deployed server
 - 2026-11-22: Server config before Landing: a new phone, one without the Cloudflare values (except on local) or one Cloudflare refuses scans the PC's server code, checked with /health and kept in secure storage; every request carries the CF-Access headers, and every launch checks /health first
 - 2026-11-20: Pairing fixes: Open camera keeps its size, both steps sit on the teal desktop, a refused camera is asked for again (Open settings once Android blocks it), and step 2 shows its loading bar for at least 2 seconds

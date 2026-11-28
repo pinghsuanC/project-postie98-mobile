@@ -4,7 +4,8 @@ Accepted, partly implemented · 2026-11-12 (first components 2026-11-14, TextFie
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (`error` kind only, 2026-11-15), `Icon`, `Balloon`,
-`ConfirmWindow`, `Taskbar` (2026-11-16), exported from
+`ConfirmWindow`, `Taskbar` (2026-11-16), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28),
+exported from
 `src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14).
 The rest are still to build.
 
@@ -19,7 +20,7 @@ src/components/
 ├── ui/
 │   ├── primitives/   Bevel, Text
 │   ├── controls/     Window, TitleBar, Button, TextField, ListBox, ProgressBar,
-│   │                 StatusBar, GroupBox, PropertyRow, Gif, Icon
+│   │                 StatusBar, StatusDot, GroupBox, PropertyRow, SoonTag, Gif, Icon
 │   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, PropertySheet, Balloon,
 │   │                 Terminal, Taskbar, Notice, FileList
 │   └── index.ts      re-exports all of ui/
@@ -166,6 +167,30 @@ Props added while building, beyond the tables above:
 - **Dialog**: `kind="info"` (the `info` Icon), and `title?` for title-bar text that differs
   from the heading (Pairing: "Camera" over "Camera access").
 - **QrCamera** is not a `ui/` component: it lives in `components/pairing/` (1080).
+
+## As built (2026-11-28, Properties)
+
+- **SoonTag** (controls, new): the "Soon to come" tag (`strings.ui.soon`): `tooltip` fill,
+  1px `bevelDark` edge, bold caption, `alignSelf: 'flex-start'`. Used by GroupBox `soon`
+  and beside Properties' disabled Delete registry button.
+- **GroupBox** (controls): `label`, `soon?`, `children`. An `etched` Bevel; the label sits
+  over the top line on a `face` background, absolutely placed, with the root padded down so
+  it doesn't overlap the content above. `soon` greys the label (`disabled` tone) and adds the
+  SoonTag. Label (and tag) are one `header` for screen readers ("Storage, Soon to come").
+  It doesn't grey its children: the screen gives them the `disabled` tone itself.
+- **PropertyRow** (controls): `label`, `value`, `mono?`, `tone?` (`normal` · `disabled`),
+  `dot?` (the StatusBar's green connected dot), `action?` (any node, e.g. a Button). Label
+  `label` role, muted, in a fixed `sizes.propertyLabelWidth` (72) column; value `body` or
+  `mono`. Label and value are one accessible stop (`strings.ui.propertyRow.label`: "Name,
+  friend"); the action stays its own stop.
+- **Button**: `hint?`, the button's `accessibilityHint`, read after the label. Properties'
+  disabled Delete registry button has `hint` "Soon to come", and hides the SoonTag drawn
+  beside it from screen readers, so the tag is heard once, with its button.
+- **StatusDot** (controls, new): the green "connected" dot (`success`, `sizes.statusDot`,
+  round), a plain view with `testID?`. StatusBar segments (`dot`) and PropertyRow (`dot`)
+  both draw it, so its look is defined once.
+- **PropertySheet** is not a component: only Properties uses it. Its Unknown / N/A rule
+  lives in `lib/properties.ts` (`orUnknown`, `orNotApplicable`), see 1110.
 
 ## As built (2026-11-22, Server config)
 
