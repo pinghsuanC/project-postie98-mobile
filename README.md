@@ -6,6 +6,7 @@ The Android app for Project Postie98.
 
 <table>
   <tr>
+    <td align="center"><img src="context/prototypes/server-config/server-config-scan.png" width="150" alt="Connect screen with the Open camera button"><br><sub>1. Connect</sub></td>
     <td align="center"><img src="context/prototypes/register/register.png" width="150" alt="Register screen"><br><sub>2. Register</sub></td>
     <td align="center"><img src="context/prototypes/pairing/pairing-1-scan.png" width="150" alt="Pair screen with the Open camera button"><br><sub>3. Pair</sub></td>
     <td align="center"><img src="context/prototypes/home/home-paired-01.png" width="150" alt="Home screen"><br><sub>4. Home</sub></td>

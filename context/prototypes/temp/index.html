@@ -213,7 +213,7 @@
   .vf-c.br { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; }
   .vf-label { position: absolute; bottom: 8px; left: 10px; color: var(--shadow); font-size: 11px; letter-spacing: .2em; }
   /* pairing screens sit lower so the buttons are within thumb reach */
-  #pairing-1, #pairing-2 { padding-top: 100px; }
+  #server-config, #pairing-1, #pairing-2 { padding-top: 100px; }
   .warning { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
   .warning svg { flex: none; }  .screen.active { display: flex; }
 
@@ -444,6 +444,19 @@
     <div class="dev-banner" role="banner">DEV ONLY</div>
     <div class="window raised">
       <div class="titlebar">
+        <span>Server config</span>
+        <div class="tb-buttons">
+          <span class="tb-btn raised">_</span><span class="tb-btn raised">▫</span><span class="tb-btn raised">✕</span>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="dev-list">
+          <button class="btn raised" data-go="/server-config">Server config - scan</button>
+        </div>
+      </div>
+    </div>
+    <div class="window raised">
+      <div class="titlebar">
         <span>Landing</span>
         <div class="tb-buttons">
           <span class="tb-btn raised">_</span><span class="tb-btn raised">▫</span><span class="tb-btn raised">✕</span>
@@ -660,6 +673,44 @@
         <div class="gif popup-gif">GIF</div>
         <div class="popup-msg">Can't reach your server. Make sure it's running, then retry.</div>
         <button class="btn raised btn-wide" id="landingRetry">Retry</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SERVER CONFIG (/server-config) — scan the PC's server code, before Landing (1100) ================= -->
+  <section class="screen" id="server-config">
+    <div class="bubble-wrap" role="note">
+      <div class="bubble">
+        <div class="bubble-inner">
+          <div class="bubble-greeting">Let's connect!</div>
+          <div class="quote-text">Please run the program on your computer and open its server code. A QR code should appear for this phone.</div>
+        </div>
+      </div>
+      <div class="bubble-tail" aria-hidden="true"></div>
+    </div>
+    <div class="window raised home-push">
+      <div class="titlebar">
+        <span>Connect to the server</span>
+        <div class="tb-buttons">
+          <span class="tb-btn raised">_</span><span class="tb-btn raised">▫</span><span class="tb-btn raised">✕</span>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="warning" role="note">
+          <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true">
+            <path d="M10 1 L19 17 H1 Z" fill="#ffff00" stroke="#000000" stroke-width="1.5" stroke-linejoin="miter"/>
+            <rect x="9" y="6" width="2" height="6" fill="#000000"/><rect x="9" y="13.5" width="2" height="2" fill="#000000"/>
+          </svg>
+          <span>Don't share the QR code with anyone.</span>
+        </div>
+        <div class="prompt">Scan the code on the desktop if you want to join the server.</div>
+        <button class="btn btn-big raised" id="serverOpenCamera">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>
+          </svg>
+          Open camera
+        </button>
+        <div class="fine-print">You only need to do this once, or when the server gets new access keys.</div>
       </div>
     </div>
   </section>
@@ -1273,7 +1324,7 @@
   // ---------- tiny hash router (stands in for Expo Router files) ----------
   // #/ -> src/app/index.tsx, #/server -> server.tsx, #/upload -> upload.tsx
   const ROUTES = {
-    '/dev': 'dev', '/landing': 'landing', '/register': 'register',
+    '/dev': 'dev', '/server-config': 'server-config', '/landing': 'landing', '/register': 'register',
     '/landing-success': 'landing-success', '/landing-failed': 'landing-failed',
     '/landing-unreachable': 'landing-unreachable',
     '/register-error-server': 'register', '/register-error-api': 'register',
@@ -1461,6 +1512,7 @@
   $('errorCancel').onclick = cancelError;
   // Open camera → explain first (our note), then Android's own permission prompt, then the viewfinder
   $('openCamera').onclick = () => go('/pairing-1-permission');
+  $('serverOpenCamera').onclick = () => go('/landing'); // scan accepted → Landing checks /health and logs in
   // prototype: when arriving from Continue, "find" a QR after a moment and move on to step 2
   let camTimer = null;
   function startFakeScan() {
