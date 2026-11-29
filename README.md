@@ -83,13 +83,9 @@ yourself. There are three pieces:
 The server and desktop app live in
 [project-postie98](https://github.com/pinghsuanC/project-postie98).
 
-**Built so far:** a route for every screen, the Windows 98 look and its shared components,
-sign-in on every start-up (register once, then sign a server challenge with the phone's
-own key), the server code scan that gets the phone through the Cloudflare tunnel, and a
-dev-only testing menu that opens any screen in any state.
-
-**Next:** pairing with the PC, the server file list, and sending files. Their server
-routes are still planned, so they wait on the server.
+**Development history:** the `# History` section of
+[`context/tracker/current-feature.md`](context/tracker/current-feature.md) lists every
+change, newest first.
 
 **Further reading:**
 - [`CLAUDE.md`](CLAUDE.md) "How the app works": the sign-in, pairing and upload steps.
