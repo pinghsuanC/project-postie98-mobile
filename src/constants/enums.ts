@@ -23,6 +23,13 @@ export const SessionStatus = {
 } as const;
 export type SessionStatus = (typeof SessionStatus)[keyof typeof SessionStatus];
 
+export const PairingRequestStatus = {
+  PENDING: 'pending',
+  ACCEPTED: 'accepted',
+  REJECTED: 'rejected',
+} as const;
+export type PairingRequestStatus = (typeof PairingRequestStatus)[keyof typeof PairingRequestStatus];
+
 export const FileStatus = {
   PENDING: 'pending',
   UPLOADED: 'uploaded',
@@ -30,3 +37,9 @@ export const FileStatus = {
   DOWNLOADED: 'downloaded',
 } as const;
 export type FileStatus = (typeof FileStatus)[keyof typeof FileStatus];
+
+export const DevicePairStatus = {
+  ACTIVE: 'active',
+  REVOKED: 'revoked',
+} as const;
+export type DevicePairStatus = (typeof DevicePairStatus)[keyof typeof DevicePairStatus];

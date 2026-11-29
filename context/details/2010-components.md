@@ -1,13 +1,17 @@
 # 2010: UI components
 
-Accepted, partly implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
-(2026-11-14), `TextField`, `Dialog` (`error` kind only, 2026-11-15), `Icon`, `Balloon`,
-`ConfirmWindow`, `Taskbar` (2026-11-16), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28),
-exported from
-`src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14).
-The rest are still to build.
+(2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
+`Taskbar` (2026-11-16), `ListBox`, `FileList`, `StatusBar`, `ProgressBar`, `Notice`
+(2026-11-17), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28), exported from
+`src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14);
+`QrCamera`, `QrScanStep` in `src/components/pairing/` (2026-11-17, 2026-11-22). Every
+component planned here is built; `PropertySheet` was dropped (As built 2026-11-28).
+
+The tables below are the components as they are now; the "As built" sections keep the
+history of how each one got there.
 
 Every component the screens are built from: layers, folders, props and states.
 
@@ -21,9 +25,10 @@ src/components/
 │   ├── primitives/   Bevel, Text
 │   ├── controls/     Window, TitleBar, Button, TextField, ListBox, ProgressBar,
 │   │                 StatusBar, StatusDot, GroupBox, PropertyRow, SoonTag, Gif, Icon
-│   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, PropertySheet, Balloon,
+│   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, Balloon,
 │   │                 Terminal, Taskbar, Notice, FileList
 │   └── index.ts      re-exports all of ui/
+├── pairing/          QrCamera, QrScanStep (camera logic, not ui/; 1080, 1100)
 └── dev/              DevMenu, DevButton (testing menu, see 1020)
 ```
 
@@ -53,21 +58,23 @@ src/components/
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
 | **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `action?` |
 | **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Local fallback if the URL fails. `expo-image` ([2040](2040-gifs.md)) |
-| **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `error` · `warning` · `info` · `search` ([2030 icons](2030-colors.md#icons)) |
+| **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `warning` · `info` · `search` · `close`; `size`: `default` · `start` · `dialog` ([2030 icons](2030-colors.md#icons)). The Dialog's error icon isn't an `Icon` yet: it's drawn with views (As built 2026-11-15) |
 
 ## Patterns
 
 | Component | What it is |
 |---|---|
-| **Dialog** | Modal popup. `kind`: `error` · `warning` · `info` · `loading` (Gif instead of icon, no buttons, ✕ disabled, closed by the app). `heading` (default "Error"), `message`, optional `code` / `details`, `primary`, optional `secondary`. ✕ = secondary, or primary if alone. Focus on primary; `accessibilityRole="alert"` |
+| **Dialog** | Modal popup. `kind`: `error` · `info` (built). Not built: `loading` (Gif instead of icon, no buttons, ✕ disabled, closed by the app), planned for Sharing's "Please wait" popup, and `warning`, which no screen uses yet. `heading` (default "Error"), `message`, optional `code` / `details`, `primary`, optional `secondary`. ✕ = secondary, or primary if alone. Focus on primary; `accessibilityRole="alert"` |
 | **ConfirmWindow** | Inline (non-modal) question: prompt, optional note, two buttons |
 | **ResultPopup** | Landing result over the terminal: Gif, message, optional button, title-bar buttons disabled; `offset` hangs it off-screen, content centred in the visible part |
-| **PropertySheet** | Read-only GroupBoxes. Missing values: **Unknown** (exists, not known) / **N/A** (doesn't exist) |
 | **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `text` |
 | **Terminal** | POSTIE98.EXE black window, blinking cursor. `lines` |
-| **Taskbar** | Bottom strip with the Properties "Start" button; lives in the paired routes' layout |
+| **Taskbar** | Bottom strip with the Properties "Start" button; lives in the `(taskbar)` layout (Home in every look, Server files, Upload) |
 | **Notice** | One-line icon + text (e.g. bold warning) |
-| **FileList** | ListBox of files: name cut to 20 chars, size, then a ✕, a `size · date` line, or a status (Sent ✓ · % · Waiting · Failed · Too large) |
+| **FileList** | ListBox of files, name cut to 20 chars. Server variant: name over "size · type · Uploaded when · status". Upload variant: name · size, then ✕ (queued), % (sending), Waiting or Failed |
+
+The **Unknown** (exists, not known) / **N/A** (doesn't exist) rule for missing values,
+first planned as a `PropertySheet` pattern, lives in `lib/properties.ts` (1110).
 
 ### Dialog `code` and `details`
 
@@ -214,7 +221,7 @@ Props added while building, beyond the tables above:
   `strings.ts`), `emptyText`, `now`. Row: name (`trimName`) over a muted caption "size ·
   type · Uploaded when · status" (`strings.format.fileDetail`; type from the name's
   extension via `fileType`; type and status left out when missing). Each row is one accessible stop labelled with the full name and the detail.
-  Upload's variants (✕, Sent ✓, %, Waiting, Failed, Too large) come with Upload.
+  Upload's variant is in As built (2026-11-17, Upload part 1).
 - **TextField**: `icon?` (drawn inside the field, before the text) and `labelHidden?` (no
   visible label; `label` is still the accessibility label), for search fields.
 - **Icon**: `search` (a magnifier: circle and handle, 24-unit outline).
@@ -293,9 +300,10 @@ Props added while building, beyond the tables above:
 
 ## Notes
 
-- `Icon` as SVG needs `react-native-svg` (in Expo Go); PNGs via `expo-image` also work.
-- `Balloon` corners and `ResultPopup` offset have no direct RN equivalent: use a 9-slice
-  image and `useWindowDimensions()`.
+- `Icon` is SVG through `react-native-svg` (in Expo Go).
+- `Balloon` corners and `ResultPopup` offset have no direct RN equivalent: the Balloon draws
+  a stepped SVG outline sized from `onLayout` (As built 2026-11-16), and the ResultPopup's
+  offset is a `theme.ts` value (As built 2026-11-14). A 9-slice image was the first idea.
 
 ## Plan (one feature per layer, tests first)
 
@@ -305,5 +313,6 @@ Props added while building, beyond the tables above:
 3. **Other controls**: TextField filter before limit (paste too), ListBox empty/selection,
    ProgressBar both modes, the rest.
 4. **Patterns**: Dialog (1 vs 2 buttons, ✕, focus, code/details rows), ConfirmWindow,
-   FileList statuses, PropertySheet Unknown/N/A, then the rest.
+   FileList statuses, then the rest (PropertySheet was dropped; its Unknown/N/A rule is
+   tested in `lib/properties.ts`).
 5. **Testing menu** behind `SHOW_TESTING_MENU`.

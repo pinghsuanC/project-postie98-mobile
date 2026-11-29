@@ -83,13 +83,18 @@ yourself. There are three pieces:
 The server and desktop app live in
 [project-postie98](https://github.com/pinghsuanC/project-postie98).
 
+See architecture & workflows in the [desktop/server repo](https://github.com/pinghsuanC/project-postie98#readme).
+
 **Development history:** the `# History` section of
 [`context/tracker/current-feature.md`](context/tracker/current-feature.md) lists every
 change, newest first.
 
 **Further reading:**
 - [`CLAUDE.md`](CLAUDE.md) "How the app works": the sign-in, pairing and upload steps.
-- The server's `API.md`: every route, with its status (built or planned).
+- The server repo's [Auth and pairing](https://github.com/pinghsuanC/project-postie98/blob/main/docs/auth.md)
+  and [File transfer](https://github.com/pinghsuanC/project-postie98/blob/main/docs/file-transfer.md):
+  the same flows from the server's side, with diagrams, what each check protects, and known gaps.
+- The server's `API.md`: every route, with its status (built or planned). Not published yet.
 - [`context/details/`](context/details/README.md): design and architecture decisions.
 
 ## Future features

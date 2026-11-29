@@ -37,13 +37,18 @@ and are read **only** in `src/constants/config.ts`. Set them in `.env` locally a
   `http://127.0.0.1:8000` avoids the network.
 
 ```ts
-// src/constants/config.ts
-const ENVS = ['local', 'dev', 'prod'] as const;
-const raw = process.env.EXPO_PUBLIC_APP_ENV;
-export const APP_ENV = ENVS.includes(raw as never) ? raw : 'prod';  // missing/unknown → prod
-export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;   // missing → start-up error
+// src/constants/config.ts (shortened)
+const APP_ENVS = ['local', 'dev', 'prod'] as const;
+export const APP_ENV = APP_ENVS.find((env) => env === process.env.EXPO_PUBLIC_APP_ENV) ?? 'prod'; // missing/unknown → prod
 export const SHOW_TESTING_MENU = APP_ENV !== 'prod';
+
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.trim() ?? '';
+/** The server address without a trailing slash; throws when unset (start-up: unreachable). */
+export function apiBaseUrl(): string { … }
 ```
+
+The address is read through `apiBaseUrl()`, not a constant, so a missing value fails at the
+call that needs it (start-up shows Server unreachable) instead of when the module loads.
 
 ## Testing menu (`DevMenu`, `DevButton`, see [2010](2010-components.md))
 

@@ -19,6 +19,7 @@ Provider: any component reads it, and code outside React reads it too.
 | `deviceId`, `userName`, `deviceName` | `null` | `setIdentity({ deviceId, userName, deviceName })`; the names may be `null` (1010) |
 | `token` | `null` | `setToken(token \| null)` |
 | `pairedWith` | `null` (not paired) | `setPairedWith({ pcName, deviceId } \| null)`; `deviceId` is the upload's `receiver_id` (1090) |
+| `pairingToken` | `null` | `setPairingToken(token \| null)`: the scanned code from Pairing step 1 to step 2, never a route param (1080) |
 | `quote` | first entry of `assets/quotes.json` | `setQuote(text)` |
 | `uploadQueue` | `[]` | `setUploadQueue(list \| (queue) => list)`, `updateQueuedFile(id, change)` (1090) |
 | `uploadSending` | `null` (not sending) | `setUploadSending({ run, current, total } \| null)`; `current` 0 = preparing; `run` tells a send apart, so a replaced one stops |
@@ -44,6 +45,7 @@ with the first one; the quote feature can pick another or fetch one.
 src/app/
 ├── _layout.tsx              root Stack, header hidden, safe area
 ├── index.tsx                Landing  /
+├── update-server-config.tsx /update-server-config  (before Landing, 1100)
 ├── register.tsx             /register
 ├── (taskbar)/               group: not in the URL; layout adds the taskbar
 │   ├── _layout.tsx

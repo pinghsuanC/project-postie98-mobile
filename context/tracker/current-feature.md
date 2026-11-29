@@ -15,6 +15,7 @@
 
 # History
 
+- 2026-11-29: House cleaning: the design records match the code (session fields, routes, components, icons, GIF slots), CLAUDE.md and the README link the server's auth and file-transfer write-ups, the pairing QR is { pairing_token } everywhere, and enums.ts mirrors every server enum
 - 2026-11-28: The taskbar's Properties button fills the bar from top to bottom, navigation area included, at least 160 px wide with its label centred; the bar has a fixed height so the button can't stretch it
 - 2026-11-28: The taskbar sits flush at the bottom: it grows over Android's navigation area in its own grey, other screens keep their bottom space, and it no longer shrinks when Properties is pressed
 - 2026-11-28: Properties screen: you, this phone (masked device ID), the paired PC, the server's .env address and live status, and About, with Unpair, Storage and Delete registry greyed out as "Soon to come"
