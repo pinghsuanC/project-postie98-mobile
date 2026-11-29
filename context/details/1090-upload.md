@@ -126,6 +126,8 @@ and the screen shows the same state on return. It never throws.
    over two rows). One that failed reads "Waiting" until the send ends.
 6. One **`POST /files/finish-batch-upload`** with the `file_id`s whose PUT worked. It is
    strict on the server: a 404 / 409 marks none, so every file of that send fails.
+   (Partial success, where the good files are marked and the rest come back in a `failed` list,
+   is planned on the server: `docs/file-transfer.md` → Enhancements in the server repo.)
 7. All confirmed: outcome `sent` → the info popup "N files sent to your PC.". Otherwise
    see Failures. OK (or Android Back) clears the outcome.
 
@@ -141,7 +143,8 @@ and the screen shows the same state on return. It never throws.
   nothing is sending, it takes Upload's place and Clear all and Add… are hidden. It sends only
   the failed files, as a new send (fresh checksum and prepare); its look and outcomes are
   Upload's.
-- **No message per status:** a 401 (session over 24 h), 403 (revoked) or 404 (PC gone) is a
+- **No message per status:** a 401 (session over 24 h, once the server enforces that; see its
+  `docs/auth.md` Known gaps), 403 (revoked) or 404 (PC gone) is a
   failure like any other, as on Home (1060) and Server status (1070); logging in again is left
   for later.
 - **Leaving** `/upload` (losing focus: Yes, ✕, the taskbar, Android Back) drops the
@@ -149,8 +152,8 @@ and the screen shows the same state on return. It never throws.
   over an empty queue (the taskbar sits outside the popup); an "all sent" popup stays. A
   running send's waiting and sending files stay. A file that fails after you've left stays
   Failed, with its popup, until you next leave.
-- **Server rows:** each failed send leaves `pending` rows; Server status shows them as
-  Incomplete (1070) until `POST /files/cancel` (🚧) or the server's cleanup sweep exists.
+- **Server rows:** each failed send leaves `pending` rows; Server status lists them with
+  the status "Pending", in the same muted tone as the rest (1070), until `POST /files/cancel` (🚧) or the server's cleanup sweep exists.
 
 ## A send that is replaced
 

@@ -1,6 +1,6 @@
-// Reading the PC's pairing QR code (context/details/1080). The QR holds JSON with
-// `pairing_token` (and `server_url`, which the app doesn't use: it only talks to its own
-// server), as in the server repo's API.md.
+// Reading the PC's pairing QR code (context/details/1080). The QR holds JSON
+// `{ "pairing_token": "..." }`. Any other key (an older `server_url`, say) is ignored: the app
+// only talks to its own server.
 
 /** The pairing code in a scanned QR's text, or null when it isn't a pairing QR code. */
 export function pairingTokenFrom(text: string): string | null {

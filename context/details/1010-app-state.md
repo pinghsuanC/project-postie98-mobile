@@ -1,6 +1,6 @@
 # 1010: App state and session
 
-Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · Part of [1000 App](1000-app.md)
+Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · Part of [1000 App](1000-app.md)
 
 Register's own flow (form, register → save → log in, error dialogs) is in
 [1050](1050-register.md).
@@ -39,10 +39,12 @@ way (decided 2026-11-16), so Register always starts with a new key.
 |---|---|---|
 | `deviceId`, `userName`, `deviceName` | Start-up | Copies of the stored values (`setIdentity`); `deviceName` then replaced by `/auth/me`'s `name` |
 | Session token | Login (challenge → sign → verify) | **Never stored or logged**; every app start logs in again. `api/client.ts` reads it with `getSession()`; screens never pass it |
-| `pairedWith` (PC name, or none) | Start-up, and after pairing | Not stored, so it can't go stale. Stays `null` until `GET /devices/paired` exists |
-| Daily quote | Start-up | Home bubble. No server route yet: the local default from `assets/quotes.json` |
+| `pairedWith` (`{ pcName, deviceId }`, or none) | Home's connection check (`GET /devices/paired`, [1060](1060-home.md)), and Pairing step 2 ([1080](1080-pairing.md)) | Not stored, so it can't go stale. Start-up leaves it `null`. `deviceId` is the upload's `receiver_id` |
+| `pairingToken` | Pairing step 1 | The scanned code, from step 1 to step 2 only; step 2 clears it as it starts ([1080](1080-pairing.md)) |
+| Daily quote | Home, when it opens and when the day changes | Home bubble. No server route: `quoteForDate()` picks from `assets/quotes.json` ([1060](1060-home.md)); the store starts with the first entry |
 | GIF picks | Start-up, once | Added with its feature: [2040](2040-gifs.md) |
-| Upload queue | Upload screen | Added with its feature. Sent files leave the queue as soon as they're done (they're on the Server page). On leaving `/upload`, failed files are dropped; only in-progress and waiting files are kept. Not kept across app restarts |
+| Upload queue | Upload screen | Sent files leave the queue as soon as they're done (they're on the Server page). On leaving `/upload`, failed files are dropped; only in-progress and waiting files are kept. Not kept across app restarts |
+| Upload send state (`uploadSending`, `uploadOutcome`) | A running send ([1090](1090-upload.md)) | Which send is running and how far it got; how the last one ended, until its popup closes |
 
 ## Start-up (what Landing does)
 
@@ -73,8 +75,7 @@ getDevice() → session (read once)
          └─ token → setToken → GET /auth/me (checks the session)
              ├─ any 4xx ─────────────── clear token → Not registered → Register
              └─ name → session deviceName
-                 ├─ quote: local default; pairedWith: null (no routes yet)
-                 └─ Welcome back → Home
+                 └─ Welcome back → Home (which sets the quote and checks pairedWith)
 
 On any call: network error, timeout, 5xx, or no server URL configured
                                                     → Server unreachable (Retry → start again)

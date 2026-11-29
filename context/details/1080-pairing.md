@@ -2,8 +2,8 @@
 
 Accepted, implemented · 2026-11-17 · updated 2026-11-19 (step 2: claim the code, then Home; asking again after a refusal, Open settings, Open camera's width) · updated 2026-11-22 (step 1 is the shared `QrScanStep`, also used by the server config, [1100](1100-server-config.md)) · Part of [1000 App](1000-app.md)
 
-Pairing connects this phone to the user's PC: the PC shows a QR code (pairing code + server
-URL), the phone scans it and claims it on the server (`POST /pairing-request/claim`), which
+Pairing connects this phone to the user's PC: the PC shows a QR code holding a pairing code
+(`{ "pairing_token": "..." }`), the phone scans it and claims it on the server (`POST /pairing-request/claim`), which
 pairs the two. Step 1 scans, step 2 claims.
 Prototypes: `context/prototypes/pairing/`. Components are in [2010](2010-components.md).
 
@@ -75,16 +75,19 @@ stretches to its window's width, never had it. See the Button note in 2010.
 
 - `QrCamera` (`components/pairing/`): the back camera, `barcodeScannerSettings` QR only,
   in a black square with white corner brackets (`sizes.qrBracket`). Not a `ui/` component:
-  only Pairing uses it.
+  it holds camera logic, and only `QrScanStep` uses it (Pairing step 1 and the server
+  config, 1100).
 - `useQrScan(onScan)` (`lib/useQrScan.ts`) wraps `onBarcodeScanned`: the camera fires it many
   times a second, so only the **first** QR result with text per mount calls `onScan`.
   Reopening the camera mounts a new `QrCamera`, which reads a new code.
-- **The QR format** (decided 2026-11-19, from `API.md`): JSON
-  `{ "server_url": "...", "pairing_token": "..." }`. `pairingTokenFrom()` (`lib/pairingQr.ts`)
-  returns the `pairing_token`, or null for anything else (not JSON, not an object, no or a
-  blank token). `server_url` is ignored: the app only talks to its own server
-  (`EXPO_PUBLIC_API_BASE_URL`). The desktop client printed `{ "pairing_code": ... }` at the
-  time; the phone doesn't read that key, so the desktop has to print `pairing_token`.
+- **The QR format**: JSON `{ "pairing_token": "..." }`, as the desktop prints it
+  (2026-11-29). `pairingTokenFrom()` (`lib/pairingQr.ts`) returns the `pairing_token`, or
+  null for anything else (not JSON, not an object, no or a blank token). Any other key is
+  ignored, `server_url` included: the app only talks to its own server
+  (`EXPO_PUBLIC_API_BASE_URL`).
+  History: decided 2026-11-19 from `API.md` as `{ "server_url": "...", "pairing_token": "..." }`,
+  when the desktop still printed `{ "pairing_code": ... }`, a key the phone doesn't read. The
+  desktop now prints `pairing_token` alone, which the parser already accepted.
 - `onScan`: a pairing code goes into the session's `pairingToken` and step 1 pushes
   `/pairing/wait`; anything else shows the error with the "not a pairing code" message.
 - **The code is never a route param**, a log line or on screen. Routes are deep links too: a

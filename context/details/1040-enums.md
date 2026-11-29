@@ -29,8 +29,10 @@ Why not TypeScript's `enum`:
 ## Rules
 
 - Values must match `server/enums.py` exactly: a mismatch is a 422. A test pins them.
-- Copy every server enum, even ones the app doesn't use yet (`SessionStatus`), so the file
-  stays a plain mirror of the server's.
+- Copy every server enum, even ones the app doesn't use yet (`SessionStatus`,
+  `PairingRequestStatus`, `DevicePairStatus`), so the file stays a plain mirror of the
+  server's. The one exception is the server's `AppEnv`: the app's environments are its own
+  `APP_ENVS` in `config.ts` (1020), read from `EXPO_PUBLIC_APP_ENV`, not sent to the server.
 - When the server adds or changes an enum, update `enums.ts` and its test together.
 - API types in `api/types.ts` use the union types (e.g. `platform: Platform`).
 - `enums.ts` turns off `@typescript-eslint/no-redeclare` for that file only: the rule

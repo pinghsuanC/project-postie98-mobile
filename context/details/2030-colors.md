@@ -13,7 +13,7 @@ No dark mode (`app.json`: `userInterfaceStyle: "light"`).
 | `face` | `#c0c0c0` | Windows, buttons, taskbar, status bar |
 | `field` | `#ffffff` | Text fields, list boxes |
 | `tooltip` | `#ffffe1` | Speech bubble, "Soon to come" tag |
-| `terminal` | `#000000` | Terminal, GIF placeholders |
+| `terminal` | `#000000` | Terminal (GIFs have no background since 2026-11-16, 2040) |
 
 ## Bevels and title bars
 
@@ -48,15 +48,19 @@ and ~9:1 on white. The old green was ~2.8:1 on `face`, below the 4.5:1 normal te
 | `iconError` | `#ff0000`, outline `#800000`, white ✕ | Error dialog |
 | `iconWarning` | `#ffff00`, black outline and ! | Warnings |
 | `iconInfo` | `#000080`, outline `#000000`, white i | Info dialog |
-| `iconSearch` | lens `#a6caf0`, rim `#000000`, handle `#808080` | Search boxes |
+| `iconSearch` | lens `#a6caf0`, rim `#000000`, handle `#808080` | Search boxes (planned) |
+
+`iconError` and `iconSearch` aren't in `theme.ts` yet. Until then the Dialog's error icon is
+drawn with `error` (`#a00000`) and a white ✕, and the `search` icon is a one-colour outline
+in the text tone, like the other line icons (2010).
 
 Other icons are one-colour line drawings in the current text colour (so they grey out
 with a disabled button). No emoji icons: they look different on every phone.
 
 ## As built (2026-11-14)
 
-- `theme.ts` `colors` has every name above, plus `disabledShadow` (`#ffffff`) for the
-  disabled tone's shadow. `devColors` is separate.
+- `theme.ts` `colors` has every name above except `iconError` and `iconSearch` (see Icons),
+  plus `disabledShadow` (`#ffffff`) for the disabled tone's shadow. `devColors` is separate.
 - `app.json` `userInterfaceStyle: "light"` is set.
 - `success` darkened to `#005000` (2026-11-16, Register's "Registered!" on grey).
 - `iconWarning` (`#ffff00`) and `iconInfo` (`#000080`) are in `colors` (2026-11-17, Pairing):
