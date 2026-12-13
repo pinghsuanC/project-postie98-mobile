@@ -94,8 +94,3 @@ the public key, so the same key could register again, but a fresh key is cleaner
 - `Dialog` gained `kind="warning"` and `disabled` (2010).
 - Text: `strings.properties.unregister`.
 - No testing-menu looks: the popups only show after a press, and the tests cover them.
-
-## Not covered
-
-- Revoking another device (`POST /devices/{device_id}/revoke`, 🚧).
-- Unpair on its own (Future Features).
