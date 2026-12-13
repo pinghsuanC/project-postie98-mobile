@@ -34,6 +34,7 @@ export const API_PATHS = {
   challenge: '/auth/challenge',
   verifyChallenge: '/auth/verify-challenge',
   me: '/auth/me',
+  unregister: '/auth/unregister',
   pairedDevice: '/devices/paired',
   claimPairing: '/pairing-request/claim',
   sentFiles: '/files/sent',

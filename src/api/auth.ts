@@ -1,4 +1,4 @@
-// Auth routes (the server repo's API.md). Only /auth/me needs the session token.
+// Auth routes (the server repo's API.md). Only /auth/me and /auth/unregister need the session token.
 import { request } from '@/api/client';
 import type {
   ChallengeData,
@@ -6,6 +6,7 @@ import type {
   MeData,
   RegisterData,
   RegisterRequest,
+  UnregisterData,
   VerifyChallengeData,
   VerifyChallengeRequest,
 } from '@/api/types';
@@ -50,4 +51,13 @@ export async function registerDevice({ name, publicKey, fingerprint }: RegisterI
 /** `GET /auth/me` (protected): checks the session token and returns this device. */
 export async function getMe(): Promise<MeData> {
   return request<MeData>(API_PATHS.me, { auth: true });
+}
+
+/**
+ * `POST /auth/unregister` (protected, no body): the server revokes this device, its sessions
+ * and pairings (1055). Returns the device_id. 409 = files still waiting; 403 = already revoked.
+ */
+export async function unregisterDevice(): Promise<string> {
+  const data = await request<UnregisterData>(API_PATHS.unregister, { method: 'POST', auth: true });
+  return data.device_id;
 }

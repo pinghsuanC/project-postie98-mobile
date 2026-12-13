@@ -142,3 +142,39 @@ describe('info', () => {
     expect(screen.getAllByText('Camera access')).toHaveLength(1);
   });
 });
+
+describe('warning', () => {
+  test('shows the warning icon, not the error or info icon', async () => {
+    await render(<Dialog kind="warning" heading="Delete registry" message="m" primary={ok()} testID="d" />);
+    expect(screen.getByTestId('d-icon-warning', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('d-icon', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('d-icon-info', { includeHiddenElements: true })).toBeNull();
+  });
+});
+
+describe('disabled', () => {
+  const yesNo = (onYes: jest.Mock, onNo: jest.Mock) => ({
+    primary: { label: 'Yes', onPress: onYes },
+    secondary: { label: 'No', onPress: onNo },
+  });
+
+  test('both buttons and the ✕ are off and do nothing', async () => {
+    const onYes = jest.fn();
+    const onNo = jest.fn();
+    await render(<Dialog kind="warning" message="m" {...yesNo(onYes, onNo)} disabled />);
+    for (const name of ['Yes', 'No', close]) {
+      const button = screen.getByRole('button', { name });
+      expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+      await fireEvent.press(button);
+    }
+    expect(onYes).not.toHaveBeenCalled();
+    expect(onNo).not.toHaveBeenCalled();
+  });
+
+  test('not disabled by default', async () => {
+    await render(<Dialog kind="warning" message="m" {...yesNo(jest.fn(), jest.fn())} />);
+    for (const name of ['Yes', 'No', close]) {
+      expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: false });
+    }
+  });
+});

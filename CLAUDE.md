@@ -82,6 +82,9 @@ The app reads the server URL from `EXPO_PUBLIC_API_BASE_URL` (in `.env`), only i
 4. **Pairing** (M7): scan the desktop's pairing QR (`{ pairing_token }`) → claim it on the server.
 5. **Send files** (1090): pick files → `POST /files/prepare-batch-upload` → PUT each file to its
    `upload_url`, one at a time → `POST /files/finish-batch-upload` with the ids whose PUT worked.
+6. **Unregister** (1055): Properties' Delete registry from server → confirm → `POST /auth/unregister`.
+   On 200 (or 403, already revoked) clear the device, the Cloudflare values and the session, and
+   reset the history to Server config. A 409 (files still waiting) changes nothing.
 
 The same flows from the server's side, with sequence diagrams, what each check protects
 against and known gaps: `../file-dropper/docs/auth.md` and `../file-dropper/docs/file-transfer.md`
@@ -108,7 +111,7 @@ Behind the deployed server's Cloudflare Access, every request (public routes too
 `CF-Access-Client-Id` / `CF-Access-Client-Secret` (from secure storage, never `.env`); never
 send them to R2 either.
 
-Built routes the phone uses (from `API.md`, 2026-11-16). Every route can also return 422.
+Built routes the phone uses (from `API.md`, 2026-12-13). Every route can also return 422.
 Protected routes can also return 401 (no or expired session) and 403 (device revoked).
 Sessions are meant to expire after 24 h, but the server doesn't enforce it yet (`docs/auth.md`,
 Known gaps), so today a 401 means an unknown or revoked session.
@@ -120,6 +123,7 @@ Known gaps), so today a 401 means an unknown or revoked session.
 | `POST /auth/challenge` | — | `device_id` | `{ challenge }` | 404 unknown device (clear the device, go to Register) · 403 revoked |
 | `POST /auth/verify-challenge` | — | `device_id, challenge, signature, fingerprint` | `{ token }` | 401 any failure (incl. fingerprint mismatch) · 403 revoked · 404 unknown device (clear the device, go to Register) |
 | `GET /auth/me` | ✓ | — | `{ device_id, name, platform }` | |
+| `POST /auth/unregister` | ✓ | — | `{ device_id }` | 409 files still `pending` / `uploaded` (nothing changed) · 403 already revoked |
 | `GET /devices/paired` | ✓ | — | `{ device: { device_id, name, platform, paired_at } \| null }` (null = not paired, still 200) | |
 | `POST /pairing-request/claim` | ✓ | `pairing_token` (from the PC's QR: JSON `{ pairing_token }`; a `server_url` key, if any, is ignored) | `{ paired_with: { device_id, name, platform } }` | 404 invalid / expired / used code · 409 this phone or that PC already paired |
 | `GET /files/sent` | ✓ | — | `[{ file_id, file_name, size, status ("pending" \| "uploaded"), receiver_name, created_at }]` (newest first; `[]` when none) | |
@@ -128,7 +132,7 @@ Known gaps), so today a 401 means an unknown or revoked session.
 | `POST /files/prepare-batch-upload` → 201 | ✓ | `receiver_id, files: [{ client_ref, file_name, size, content_type, checksum }]` | `{ files: [{ client_ref, file_id, upload_url }] }` | 404 receiver unknown / revoked |
 | `POST /files/finish-batch-upload` | ✓ | `file_ids` | `{ file_ids }` | 404 some ids not found / not yours / not `pending` · 409 an upload missing / wrong size (none marked; partial success is planned, see `docs/file-transfer.md` Enhancements) |
 
-Not built yet (🚧 in `API.md`): `POST /auth/unregister`, `POST /devices/{device_id}/revoke`,
+Not built yet (🚧 in `API.md`): `POST /devices/{device_id}/revoke`,
 `POST /files/cancel`, `welcome_gif` in `/auth/me`, and a pairing code on register (M7).
 No GIF or quote routes.
 

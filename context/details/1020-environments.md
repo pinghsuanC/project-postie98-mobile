@@ -89,7 +89,9 @@ call that needs it (start-up shows Server unreachable) instead of when the modul
   tester was; on Android it leaves the app. `router.dismissAll()` only clears the closest
   stack, so the root layout dispatches a `RESET` at its Stack. In this Expo Router version
   a `RESET` needs the complete state (`key`, `routeNames`, `stale: false`, …): the layout
-  copies the Stack's own state and swaps its routes.
+  copies the Stack's own state and swaps its routes. Since 2026-12-13 that reset is the shared
+  hook `lib/useResetHistory.ts` (`resetTo(routeName)`), also used by unregister
+  ([1055](1055-unregister.md)).
 - **DEV button hidden on `/dev`** (the root layout checks `usePathname()`).
 - Tests mock `SHOW_TESTING_MENU` with a getter added by `Object.defineProperty`: an object
   spread would copy the getter's value once, when the mock is made.

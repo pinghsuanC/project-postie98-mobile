@@ -43,6 +43,10 @@ with no popup, when:
 3. Cloudflare refused a start-up call: the `GET /health` every start-up now runs first, or
    challenge / verify / `/auth/me` after it.
 
+It also shows after Delete registry from server ([1055](1055-unregister.md)): Properties
+resets the history to this screen, with the device, the Cloudflare values and the "done this
+launch" flag all cleared.
+
 "Done in this launch" is a memory-only flag in `lib/serverConfig.ts` (not the session store,
 whose `reset()` start-up calls when the server forgot the phone). Without it a new phone would
 come straight back here after its scan, still having no `device_id`.

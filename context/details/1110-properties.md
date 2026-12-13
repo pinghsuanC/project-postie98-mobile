@@ -1,10 +1,12 @@
 # 1110: Properties
 
-Accepted, implemented · 2026-11-28 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-28 · updated 2026-12-13 (Delete registry from server works, [1055](1055-unregister.md)) · Part of [1000 App](1000-app.md)
 
-The Properties screen (`/properties`), opened from the taskbar's Properties button. A
-read-only sheet of what the phone already knows; it adds no server routes. Prototypes:
-`context/prototypes/properties/properties-paired.png` and `properties-unpaired.png`.
+The Properties screen (`/properties`), opened from the taskbar's Properties button. A sheet
+of what the phone already knows, plus Delete registry from server (`POST /auth/unregister`,
+[1055](1055-unregister.md)). Screenshots, both from a phone (2026-12-13):
+`context/prototypes/properties/properties-paired.png` and `properties-unpaired.png` (registered
+but not paired: Paired PC N/A, Delete registry on). The Delete registry popups are in 1055.
 
 ## Layout
 
@@ -20,10 +22,11 @@ A `Window` "Properties" in a `ScrollView` on the desktop teal, with `GroupBox`es
 | Storage (Soon to come) | blank ProgressBar, "– of 30 GB used" | `STORAGE_LIMIT_GB` |
 | About | App, Version (`mono`) | `expo-constants` `expoConfig.name` / `.version` (app.json) |
 
-Then a large disabled **Delete registry from server** button with a SoonTag beside it (the
-button's screen-reader hint says "Soon to come"; the drawn tag is hidden from screen readers), and
-**Back**. Back and the title bar's ✕ go back (`router.back()`), or to Home when nothing is
-behind (`router.replace('/home')`, e.g. a deep link). _ and ▫ are off.
+Then a large **Delete registry from server** button, enabled when the phone has a `device_id`
+(off when not registered, and in the testing menu's not-paired look); it asks first, then
+unregisters ([1055](1055-unregister.md)). Then **Back**. Back and the title bar's ✕ go back
+(`router.back()`), or to Home when nothing is behind (`router.replace('/home')`, e.g. a deep
+link). _ and ▫ are off.
 
 ## Values
 
@@ -51,11 +54,10 @@ behind (`router.replace('/home')`, e.g. a deep link). _ and ▫ are off.
 ## Testing menu
 
 - **Properties**: the real screen, from the session.
-- **Properties - not paired** (`?state=notPaired`): the unpaired prototype: every session
-  value left out (Unknown / N/A), Status N/A, and no connection check. Release builds ignore
-  the state.
+- **Properties - not paired** (`?state=notPaired`): the HTML prototype's not-paired look, not
+  `properties-unpaired.png`: every session value left out (Unknown / N/A), Status N/A, no
+  connection check, and Delete registry off. Release builds ignore the state.
 
 ## Not built yet
 
-Unpair, Delete registry from server (Future Features), real storage numbers, font licence
-credits under About (2020).
+Unpair (Future Features), real storage numbers, font licence credits under About (2020).

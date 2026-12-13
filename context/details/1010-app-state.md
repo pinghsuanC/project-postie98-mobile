@@ -1,6 +1,6 @@
 # 1010: App state and session
 
-Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · Part of [1000 App](1000-app.md)
+Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · updated 2026-12-13 (unregister: the server wipes the public key; the phone also forgets the Cloudflare values, [1055](1055-unregister.md)) · Part of [1000 App](1000-app.md)
 
 Register's own flow (form, register → save → log in, error dialogs) is in
 [1050](1050-register.md).
@@ -20,7 +20,7 @@ written only through `lib/storage.ts`. Storage keys are in `config.ts`.
 | `device_id` | After `POST /auth/register` | Read once at start, copied into the session |
 | User name | On Register | **Local only**: never sent to the server. May be missing (`null`). Read once at start, copied into the session |
 | Device name | On Register | Sent to the server as `name` on register (`/auth/me` returns it). Read once at start, copied into the session |
-| Cloudflare Access client id + access key | On the server config ([1100](1100-server-config.md)) | Read once at start into `api/client.ts`'s memory (not the session). Never logged or shown. `clearDevice()` leaves them |
+| Cloudflare Access client id + access key | On the server config ([1100](1100-server-config.md)) | Read once at start into `api/client.ts`'s memory (not the session). Never logged or shown. `clearDevice()` leaves them; unregister clears them ([1055](1055-unregister.md)) |
 
 `getDevice()` returns `{ deviceId, userName, deviceName }`, or `null` when there's no
 `device_id`. `saveDevice()` serves Register; `clearDevice()` serves unregister and a 404 at
@@ -28,10 +28,11 @@ start-up; deleting just the `device_id` serves the missing-key case below. There
 session token.
 
 `clearDevice()` also deletes the **private key**. Unregister leaves the device's row on the
-server as `revoked`, still holding its public key, which must stay unique: registering
-again with the same key would get a 409. So Register needs a new key after an unregister
-(server `API.md`, `POST /auth/unregister`). A 404 at start-up clears everything the same
-way (decided 2026-11-16), so Register always starts with a new key.
+server as `revoked` but wipes its public key (server `API.md`, `POST /auth/unregister`), so
+the same key could register again; a fresh key is still cleaner. A 404 at start-up clears
+everything the same way (decided 2026-11-16), so Register always starts with a new key.
+Unregister ([1055](1055-unregister.md)) also clears the Cloudflare values, the session and the
+"server config done" flag, and goes to Server config.
 
 ## Lives in session
 
