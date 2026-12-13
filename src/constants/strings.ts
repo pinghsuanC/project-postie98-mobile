@@ -270,6 +270,18 @@ export const strings = {
     unpair: 'Unpair',
     deleteRegistry: 'Delete registry from server',
     back: 'Back',
+    /** Delete registry from server (context/details/1055): the confirm and its errors. */
+    unregister: {
+      heading: 'Delete registry',
+      confirm:
+        "Delete this phone from the server? It forgets this phone, its key and the server code, and you'll need to scan the server code again.",
+      yes: 'Yes',
+      no: 'No',
+      ok: 'OK',
+      filesWaiting: "This phone still has files the PC hasn't downloaded yet. Please try again later.",
+      unreachable: "Couldn't reach the server. Please try again later.",
+      failed: "The server couldn't delete this phone.",
+    },
   },
   /** Testing menu (local and dev builds only, context/details/1020). */
   dev: {

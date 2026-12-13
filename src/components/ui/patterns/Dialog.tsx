@@ -1,7 +1,8 @@
-// Modal popup (2010). `kind`: `error` (drawn red icon) or `info` (the info Icon). Drawn as a full-screen overlay, not an RN
+// Modal popup (2010). `kind`: `error` (drawn red icon), `info` or `warning` (those Icons). Drawn as a full-screen overlay, not an RN
 // `Modal`: a Modal is its own native window and would cover the DEV button, which must stay
 // above popups. ✕ does what the secondary button does, or the primary when it's alone.
-// `code` / `details` show in a sunken mono box, each row only when given.
+// `code` / `details` show in a sunken mono box, each row only when given. `disabled` turns off
+// both buttons and the ✕ (e.g. while the request a confirm started is running).
 //
 // Screen readers: the overlay blocks touches on the screen behind, but on Android TalkBack can
 // still move into it (`accessibilityViewIsModal` is iOS only). So while a Dialog is open, the
@@ -19,7 +20,7 @@ import { Window } from '../controls/Window';
 import { Bevel } from '../primitives/Bevel';
 import { Text } from '../primitives/Text';
 
-export type DialogKind = 'error' | 'info';
+export type DialogKind = 'error' | 'info' | 'warning';
 
 type DialogButton = { label: string; onPress: () => void };
 
@@ -36,10 +37,23 @@ type Props = {
   details?: string;
   primary: DialogButton;
   secondary?: DialogButton;
+  /** Both buttons and the ✕ off. */
+  disabled?: boolean;
   testID?: string;
 };
 
-export function Dialog({ kind, heading = strings.ui.dialog.error, title, message, code, details, primary, secondary, testID }: Props) {
+export function Dialog({
+  kind,
+  heading = strings.ui.dialog.error,
+  title,
+  message,
+  code,
+  details,
+  primary,
+  secondary,
+  disabled = false,
+  testID,
+}: Props) {
   const primaryRef = useRef<ComponentRef<typeof View>>(null);
   const id = (part: string) => (testID ? `${testID}-${part}` : undefined);
   const hasCode = code !== undefined && code !== '';
@@ -53,8 +67,18 @@ export function Dialog({ kind, heading = strings.ui.dialog.error, title, message
   return (
     <View style={styles.overlay} testID={id('overlay')}>
       <View accessibilityRole="alert" accessibilityViewIsModal style={styles.window} testID={testID}>
-        <Window title={title ?? heading} onClose={(secondary ?? primary).onPress} bodyStyle={styles.body} testID={id('window')}>
-          {kind === 'error' ? <ErrorIcon testID={id('icon')} /> : <Icon name="info" size="dialog" testID={id('icon-info')} />}
+        <Window
+          title={title ?? heading}
+          // No handler = the ✕ is drawn greyed out (TitleBar).
+          onClose={disabled ? undefined : (secondary ?? primary).onPress}
+          bodyStyle={styles.body}
+          testID={id('window')}
+        >
+          {kind === 'error' ? (
+            <ErrorIcon testID={id('icon')} />
+          ) : (
+            <Icon name={kind} size="dialog" testID={id(`icon-${kind}`)} />
+          )}
           <Text bold align="center">
             {heading}
           </Text>
@@ -66,8 +90,10 @@ export function Dialog({ kind, heading = strings.ui.dialog.error, title, message
             </Bevel>
           ) : null}
           <View style={styles.buttons}>
-            <Button ref={primaryRef} label={primary.label} onPress={primary.onPress} style={styles.button} />
-            {secondary ? <Button label={secondary.label} onPress={secondary.onPress} style={styles.button} /> : null}
+            <Button ref={primaryRef} label={primary.label} onPress={primary.onPress} disabled={disabled} style={styles.button} />
+            {secondary ? (
+              <Button label={secondary.label} onPress={secondary.onPress} disabled={disabled} style={styles.button} />
+            ) : null}
           </View>
         </Window>
       </View>

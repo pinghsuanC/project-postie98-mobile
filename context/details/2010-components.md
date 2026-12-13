@@ -64,7 +64,7 @@ src/components/
 
 | Component | What it is |
 |---|---|
-| **Dialog** | Modal popup. `kind`: `error` · `info` (built). Not built: `loading` (Gif instead of icon, no buttons, ✕ disabled, closed by the app), planned for Sharing's "Please wait" popup, and `warning`, which no screen uses yet. `heading` (default "Error"), `message`, optional `code` / `details`, `primary`, optional `secondary`. ✕ = secondary, or primary if alone. Focus on primary; `accessibilityRole="alert"` |
+| **Dialog** | Modal popup. `kind`: `error` · `info` · `warning` (built). Not built: `loading` (Gif instead of icon, no buttons, ✕ disabled, closed by the app), planned for Sharing's "Please wait" popup. `disabled` turns off both buttons and the ✕. `heading` (default "Error"), `message`, optional `code` / `details`, `primary`, optional `secondary`. ✕ = secondary, or primary if alone. Focus on primary; `accessibilityRole="alert"` |
 | **ConfirmWindow** | Inline (non-modal) question: prompt, optional note, two buttons |
 | **ResultPopup** | Landing result over the terminal: Gif, message, optional button, title-bar buttons disabled; `offset` hangs it off-screen, content centred in the visible part |
 | **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `text` |
@@ -316,3 +316,14 @@ Props added while building, beyond the tables above:
    FileList statuses, then the rest (PropertySheet was dropped; its Unknown/N/A rule is
    tested in `lib/properties.ts`).
 5. **Testing menu** behind `SHOW_TESTING_MENU`.
+
+## As built (2026-12-13, Unregister)
+
+- **Dialog** (patterns): `kind="warning"` shows the `warning` Icon (size `dialog`) where the
+  error icon goes; its testID is `<testID>-icon-warning`, as `info`'s is `<testID>-icon-info`.
+  First used by Properties' Delete registry confirm ([1055](1055-unregister.md)).
+  `disabled?` turns off the primary and secondary buttons and the ✕ (no `onClose` passed, so
+  the title bar greys it), for a confirm whose request is running.
+- **SoonTag** is no longer beside Properties' Delete registry button (the button works); only
+  GroupBox `soon` uses it now. The Button `hint` prop (2026-11-28) is removed: no screen used it
+  any more.

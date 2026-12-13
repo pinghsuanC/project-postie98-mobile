@@ -81,8 +81,7 @@
   .group.is-soon .group-row, .group.is-soon .group-label { color: var(--shadow); text-shadow: 1px 1px 0 var(--white); }
   .group.is-soon .storage-bar { background: var(--face); }
   .group.is-soon .storage-fill { background: repeating-linear-gradient(90deg, var(--shadow) 0 8px, transparent 8px 10px); }
-  .soon-row { display: flex; align-items: center; gap: 6px; }   /* a disabled button + its "Soon to come" tag */
-  .danger-btn { flex: 1; font-weight: 700; }
+  .danger-btn { width: 100%; font-weight: 700; }   /* Delete registry from server: full width */
   .soon-tag {
     margin-left: 4px; padding: 0 4px; font-size: 10px; font-weight: 700; text-shadow: none;
     background: #ffffe1; color: var(--black); border: 1px solid var(--black);   /* tooltip-yellow tag */
@@ -94,8 +93,10 @@
     display: flex; align-items: center; justify-content: center; padding: 24px;
   }
   .error-layer[hidden] { display: none; }
-  /* kind: error (red ✕, default) or info (blue i) */
-  .error-layer[data-kind="info"] .err-icon, .error-layer:not([data-kind="info"]) .info-icon { display: none; }
+  /* kind: error (red ✕, default), info (blue i) or warning (yellow triangle): one icon each */
+  .error-layer[data-kind="info"] .err-icon, .error-layer[data-kind="warning"] .err-icon,
+  .error-layer:not([data-kind="info"]) .info-icon,
+  .error-layer:not([data-kind="warning"]) .warn-icon { display: none; }
   /* kind="loading": a wait popup. No icon, no buttons, ✕ disabled, a GIF instead of the icon */
   .popup-wait-gif { width: 100%; height: 90px; }   /* the `loading` GIF slot */
   .error-layer:not([data-kind="loading"]) .popup-wait-gif { display: none; }
@@ -408,6 +409,10 @@
         <circle cx="18" cy="18" r="16" fill="#000080" stroke="#000000" stroke-width="2"/>
         <rect x="16" y="15" width="4" height="12" fill="#ffffff"/><rect x="16" y="8" width="4" height="4" fill="#ffffff"/>
       </svg>
+      <svg class="error-icon warn-icon" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <path d="M18 3 L34 32 L2 32 Z" fill="#ffff00" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="16" y="12" width="4" height="11" fill="#000000"/><rect x="16" y="25" width="4" height="4" fill="#000000"/>
+      </svg>
       <svg class="error-icon err-icon" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
         <circle cx="18" cy="18" r="16" fill="#ff0000" stroke="#800000" stroke-width="2"/>
         <path d="M12 12 L24 24 M24 12 L12 24" stroke="#ffffff" stroke-width="3.5" stroke-linecap="square"/>
@@ -576,6 +581,8 @@
         <div class="dev-list">
           <button class="btn raised" data-go="/properties">Properties</button>
           <button class="btn raised" data-go="/properties-unpaired">Properties – not paired</button>
+          <button class="btn raised" data-go="/properties-delete-confirm">Properties – delete confirm</button>
+          <button class="btn raised" data-go="/properties-delete-files-waiting">Properties – delete refused</button>
         </div>
       </div>
     </div>
@@ -1005,7 +1012,7 @@
     </div>
   </section>
 
-  <!-- ================= PROPERTIES (/properties) — read-only device & user info, only once paired ================= -->
+  <!-- ================= PROPERTIES (/properties) — device & user info, and Delete registry (1055) ================= -->
   <section class="screen" id="properties">
     <div class="window raised">
       <div class="titlebar">
@@ -1054,11 +1061,9 @@
             <dt>Version</dt><dd>0.1.0</dd>
           </dl>
         </div>
-        <!-- delete registry: un-register + wipe local key & device id. Not in the MVP, see README "Future features" -->
-        <div class="soon-row">
-          <button class="btn raised danger-btn" disabled>Delete registry from server</button>
-          <span class="soon-tag">Soon to come</span>
-        </div>
+        <!-- delete registry (1055): confirm → POST /auth/unregister → forget everything → Server config.
+             Off on the not-paired look (no device_id). -->
+        <button class="btn raised danger-btn" id="propsDelete">Delete registry from server</button>
         <div class="actions">
           <button class="btn raised btn-wide" id="propsBack">Back</button>
         </div>
@@ -1126,6 +1131,11 @@
     pairScanError: "Couldn't scan the QR code. Make sure camera access is allowed, then try again.",
     pairServerError: 'Something went wrong on the server. Please scan the QR code again.',
     ok: 'OK',
+    yes: 'Yes',
+    no: 'No',
+    deleteHeading: 'Delete registry',
+    deleteConfirm: "Delete this phone from the server? It forgets this phone, its key and the server code, and you'll need to scan the server code again.",
+    deleteFilesWaiting: "This phone still has files the PC hasn't downloaded yet. Please try again later.",
     back: 'Back',
     uploadBtn: 'Upload',
     sendingBtn: 'Sending…',
@@ -1329,6 +1339,7 @@
     '/landing-unreachable': 'landing-unreachable',
     '/register-error-server': 'register', '/register-error-api': 'register',
     '/properties': 'properties', '/properties-unpaired': 'properties',
+    '/properties-delete-confirm': 'properties', '/properties-delete-files-waiting': 'properties',
     '/home-unpaired': 'home', '/home-paired': 'home', '/home-paired-error': 'home',
     '/pairing-1': 'pairing-1', '/pairing-1-error': 'pairing-1',
     '/pairing-2': 'pairing-2', '/pairing-2-error': 'pairing-2',
@@ -1376,6 +1387,7 @@
     $('setAddress').textContent = paired ? MOCK_SERVER_ADDRESS : UNKNOWN;
     if (paired) $('setStatus').innerHTML = '<span>' + S.connectedLabel + '<span class="dot"></span></span>';
     else $('setStatus').textContent = NA;
+    $('propsDelete').disabled = !paired;   // nothing to delete without a device_id
   }
 
   // ---------- error popup ----------
@@ -1402,6 +1414,11 @@
     // shared file arrived: checking sign-in + pairing before showing Upload (no buttons, can't be closed)
     '/shared-file-loading': { kind: 'loading', title: S.loadingTitle, heading: S.loadingHeading, msg: S.sharedChecking },
     '/shared-file-error': { title: S.errorTitle, heading: S.sharedAborted, msg: S.sharedNotReady, back: '/landing' },
+    // Delete registry (1055): Yes unregisters and starts over at Server config; No / ✕ close it
+    '/properties-delete-confirm': { kind: 'warning', title: S.deleteHeading, heading: S.deleteHeading, msg: S.deleteConfirm,
+      button: S.yes, back: '/server-config', cancel: S.no, cancelBack: '/properties' },
+    // 409: files to or from this phone still waiting; OK closes it, nothing changes
+    '/properties-delete-files-waiting': { title: S.errorTitle, msg: S.deleteFilesWaiting, back: '/properties' },
   };  // end of popup list (each entry may also pass code + details)
   let errorBack = null;
   // heading is generic ("Error") for every popup for now; an entry can pass its own later
@@ -1450,6 +1467,7 @@
   $('landingRetry').onclick = () => go('/landing');
   $('propsBtn').onclick = () => go('/properties');
   $('propsBack').onclick = () => go(propsReturn);
+  $('propsDelete').onclick = () => go('/properties-delete-confirm');
   $('propsClose').onclick = () => go(propsReturn);
   // prototype: retrying the failed file "works"
   $('retryFailed').onclick = () => go('/upload-success');

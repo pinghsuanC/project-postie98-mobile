@@ -1,4 +1,4 @@
-import { getMe, registerDevice, requestChallenge, verifyChallenge } from '@/api/auth';
+import { getMe, registerDevice, requestChallenge, unregisterDevice, verifyChallenge } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { getSession } from '@/state/session';
 
@@ -97,5 +97,24 @@ describe('getMe', () => {
   it.each([401, 403, 422])('throws ApiError on %i', async (status) => {
     respond(status, { detail: 'x' });
     await expect(getMe()).rejects.toMatchObject({ status });
+  });
+});
+
+describe('unregisterDevice', () => {
+  it('sends POST /auth/unregister with the session token and no body, and returns device_id', async () => {
+    respond(200, { message: 'Device unregistered.', data: { device_id: 'dev-1' } });
+    expect(await unregisterDevice()).toBe('dev-1');
+    const [url, init] = fetchMock.mock.calls.at(-1)!;
+    expect(url).toBe('http://server.test:8000/auth/unregister');
+    expect(init.method).toBe('POST');
+    expect(init.body).toBeUndefined();
+    expect(init.headers.Authorization).toBe('Bearer secret-token');
+  });
+
+  it.each([401, 403, 409, 422])('throws ApiError on %i', async (status) => {
+    respond(status, { detail: 'x' });
+    const error = await unregisterDevice().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status, detail: 'x' });
   });
 });

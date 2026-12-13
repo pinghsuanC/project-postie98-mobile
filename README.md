@@ -40,7 +40,9 @@ flowchart LR
 
 From then on, the app checks the server and signs in by itself each time it starts, and
 opens Home. If the tunnel ever turns the phone away (say the key was replaced), it goes back
-to Connect to scan a new server code. On a local server (`EXPO_PUBLIC_APP_ENV=local`) there's
+to Connect to scan a new server code. To start over, **Delete registry from server** on the
+Properties screen removes the phone from your server (once the PC has downloaded every file
+it was sent), forgets everything the phone kept, and goes back to Connect. On a local server (`EXPO_PUBLIC_APP_ENV=local`) there's
 no tunnel, so Connect only shows on a phone that isn't registered yet. These are the
 main screens only; every screen and error state is in
 [`context/prototypes/`](context/prototypes/) (see [Prototype](#prototype)).

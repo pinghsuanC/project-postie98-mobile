@@ -1,11 +1,14 @@
 // The Properties screen (context/details/1110): a read-only sheet of the user, this phone, the
 // paired PC, the server (address from .env, status from the shared connection check) and the
-// app, with Unpair, Storage and Delete registry greyed out as "Soon to come".
+// app, with Unpair and Storage greyed out as "Soon to come", and Delete registry from server
+// (context/details/1055): a confirm Dialog, then unregister and on to the server-config screen.
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { BackHandler } from 'react-native';
 
 import { PropertiesState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
 import { checkConnection } from '@/lib/homeCheck';
+import { unregisterPhone, type UnregisterOutcome } from '@/lib/unregister';
 import { getSession } from '@/state/session';
 
 // Landing runs start-up on mount; keep it pending so nothing calls the server.
@@ -13,6 +16,11 @@ jest.mock('@/lib/startup', () => ({ runStartup: jest.fn(() => new Promise(() => 
 // The shared connection check (tested in lib/homeCheck.test.ts); each test picks its result.
 jest.mock('@/lib/homeCheck', () => ({ checkConnection: jest.fn() }));
 const checkMock = jest.mocked(checkConnection);
+// Unregister itself is tested in lib/unregister.test.ts; each test picks its outcome.
+jest.mock('@/lib/unregister', () => ({ unregisterPhone: jest.fn() }));
+const unregisterMock = jest.mocked(unregisterPhone);
+// The server-config screen (where a done unregister goes) checks nothing until a scan.
+jest.mock('@/lib/serverConfig', () => ({ applyServerConfig: jest.fn() }));
 
 const ADDRESS = 'http://192.168.1.20:8000';
 let mockAddress: string | null = ADDRESS;
@@ -60,6 +68,7 @@ beforeEach(() => {
   mockAddress = ADDRESS;
   getSession().reset();
   checkMock.mockReset().mockResolvedValue('paired');
+  unregisterMock.mockReset();
 });
 
 describe('a registered, paired phone', () => {
@@ -113,22 +122,21 @@ describe('a registered, paired phone', () => {
     expect(screen.getByRole('progressbar').props.accessibilityValue).toEqual({ min: 0, max: 100, now: 0 });
   });
 
-  test('Unpair and Delete registry are disabled and do nothing', async () => {
+  test('Unpair is disabled and does nothing', async () => {
     await open();
-    for (const name of [p.unpair, p.deleteRegistry]) {
-      const button = screen.getByRole('button', { name });
-      expect(button.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
-      await fireEvent.press(button);
-    }
+    const button = screen.getByRole('button', { name: p.unpair });
+    expect(button.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    await fireEvent.press(button);
     expect(screen).toHavePathname('/properties');
   });
 
-  test('Delete registry carries "Soon to come" as its hint; the tag beside it is not read again', async () => {
+  test('Delete registry is enabled, with no "Soon to come" hint or tag', async () => {
     await open();
-    expect(screen.getByRole('button', { name: p.deleteRegistry }).props.accessibilityHint).toBe(strings.ui.soon);
-    // Both tags are drawn; only the Storage group's is a screen-reader element of its own.
-    expect(screen.getAllByText(strings.ui.soon, { includeHiddenElements: true })).toHaveLength(2);
-    expect(screen.getAllByText(strings.ui.soon)).toHaveLength(1);
+    const button = screen.getByRole('button', { name: p.deleteRegistry });
+    expect(button.props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+    expect(button.props.accessibilityHint).toBeUndefined();
+    // Only the Storage group's tag is left.
+    expect(screen.getAllByText(strings.ui.soon, { includeHiddenElements: true })).toHaveLength(1);
   });
 
   test('the title bar\'s _ and ▫ are off', async () => {
@@ -217,5 +225,179 @@ describe('testing menu: not paired', () => {
     expect(row(p.rows.status, p.notApplicable)).toBeTruthy();
     expect(queryRow(p.rows.name, 'friend')).toBeNull();
     expect(checkMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('delete registry from server', () => {
+  const u = p.unregister;
+  type BackListener = Parameters<typeof BackHandler.addEventListener>[1];
+  const BACK_EVENT = {} as Parameters<BackListener>[0];
+  let backHandlers: BackListener[] = [];
+  /** Android's Back: the newest listener first, as React Native does. */
+  const pressBack = () => act(async () => {
+    [...backHandlers].reverse().some((handler) => handler(BACK_EVENT));
+  });
+
+  beforeEach(() => {
+    registered();
+    backHandlers = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      backHandlers.push(handler);
+      return {
+        remove: () => {
+          backHandlers = backHandlers.filter((h) => h !== handler);
+        },
+      };
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+  const dialog = () => screen.queryByTestId('unregister-dialog');
+
+  async function openConfirm() {
+    await open();
+    await settle();
+    await press(p.deleteRegistry);
+    expect(dialog()).toBeTruthy();
+  }
+
+  test('opens the warning confirm Dialog and sends nothing yet', async () => {
+    await openConfirm();
+    expect(dialog()).toBeTruthy();
+    expect(screen.getByTestId('unregister-dialog-icon-warning', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getAllByText(u.heading).length).toBeGreaterThan(0);
+    expect(screen.getByText(u.confirm)).toBeTruthy();
+    expect(screen.getByRole('button', { name: u.yes })).toBeTruthy();
+    expect(screen.getByRole('button', { name: u.no })).toBeTruthy();
+    expect(unregisterMock).not.toHaveBeenCalled();
+  });
+
+  test('the screen behind is hidden from screen readers while the Dialog is open', async () => {
+    await openConfirm();
+    expect(screen.getByTestId('properties-content', { includeHiddenElements: true }).props.importantForAccessibility).toBe('no-hide-descendants');
+  });
+
+  test.each([
+    ['No', () => press(p.unregister.no)],
+    ['✕', () => press(strings.ui.titleBar.close)],
+    ['Android Back', () => pressBack()],
+  ])('%s closes it and changes nothing', async (_name, close) => {
+    await openConfirm();
+    await close();
+    expect(dialog()).toBeNull();
+    expect(unregisterMock).not.toHaveBeenCalled();
+    expect(screen).toHavePathname('/properties');
+    expect(getSession().deviceId).toBe(DEVICE_ID);
+  });
+
+  test('Yes unregisters, then goes to the server-config screen', async () => {
+    unregisterMock.mockResolvedValue({ kind: 'done' });
+    await openConfirm();
+    await press(u.yes);
+    await settle();
+    expect(unregisterMock).toHaveBeenCalledTimes(1);
+    expect(screen).toHavePathname('/update-server-config');
+  });
+
+  test('opened from Home: afterwards the server-config screen is the only screen left', async () => {
+    unregisterMock.mockResolvedValue({ kind: 'done' });
+    const router = await renderRouter('./src/app', { initialUrl: '/home' });
+    await settle();
+    await press(strings.taskbar.properties);
+    await press(p.deleteRegistry);
+    await press(u.yes);
+    await settle();
+    expect(screen).toHavePathname('/update-server-config');
+    // Every route in the history, nested stacks included: nothing left to go Back to.
+    type Nav = { routes?: { name: string; state?: Nav }[] };
+    const names = (state: Nav | undefined): string[] =>
+      (state?.routes ?? []).flatMap((route) => [route.name, ...names(route.state)]);
+    expect(names(router.getRouterState() as Nav)).toEqual(['__root', 'update-server-config']);
+  });
+
+  test('while it runs, Yes, No and ✕ are off and Back does nothing; it is sent once', async () => {
+    let finish: (o: UnregisterOutcome) => void = () => {};
+    unregisterMock.mockImplementation(() => new Promise((res) => (finish = res)));
+    await openConfirm();
+    await press(u.yes);
+    for (const name of [u.yes, u.no, strings.ui.titleBar.close]) {
+      expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+      await press(name);
+    }
+    await pressBack();
+    expect(dialog()).toBeTruthy();
+    expect(screen).toHavePathname('/properties');
+    expect(unregisterMock).toHaveBeenCalledTimes(1);
+    await act(async () => finish({ kind: 'done' }));
+    expect(screen).toHavePathname('/update-server-config');
+  });
+
+  test('409 (files still waiting): "try again later", OK closes it, the phone stays as it was', async () => {
+    unregisterMock.mockResolvedValue({ kind: 'filesWaiting' });
+    await openConfirm();
+    await press(u.yes);
+    await settle();
+    expect(screen.getByText(u.filesWaiting)).toBeTruthy();
+    expect(screen.getByTestId('unregister-dialog-icon', { includeHiddenElements: true })).toBeTruthy();
+    await press(u.ok);
+    expect(dialog()).toBeNull();
+    expect(screen).toHavePathname('/properties');
+    expect(getSession().deviceId).toBe(DEVICE_ID);
+  });
+
+  test('unreachable: its error, and Back closes it', async () => {
+    unregisterMock.mockResolvedValue({ kind: 'unreachable' });
+    await openConfirm();
+    await press(u.yes);
+    await settle();
+    expect(screen.getByText(u.unreachable)).toBeTruthy();
+    await pressBack();
+    expect(dialog()).toBeNull();
+    expect(screen).toHavePathname('/properties');
+  });
+
+  test('any other refusal: the error with its code and details', async () => {
+    unregisterMock.mockResolvedValue({ kind: 'rejected', status: 401, detail: 'Invalid session' });
+    await openConfirm();
+    await press(u.yes);
+    await settle();
+    expect(screen.getByText(u.failed)).toBeTruthy();
+    expect(screen.getByText('401')).toBeTruthy();
+    expect(screen.getByText('Invalid session')).toBeTruthy();
+  });
+
+  test('a failed attempt can be tried again', async () => {
+    unregisterMock.mockResolvedValueOnce({ kind: 'unreachable' }).mockResolvedValueOnce({ kind: 'done' });
+    await openConfirm();
+    await press(u.yes);
+    await settle();
+    await press(u.ok);
+    await press(p.deleteRegistry);
+    await press(u.yes);
+    await settle();
+    expect(unregisterMock).toHaveBeenCalledTimes(2);
+    expect(screen).toHavePathname('/update-server-config');
+  });
+});
+
+describe('delete registry: a phone with nothing to delete', () => {
+  test('not registered: the button is off', async () => {
+    await open();
+    await settle();
+    expect(screen.getByRole('button', { name: p.deleteRegistry }).props.accessibilityState).toEqual(
+      expect.objectContaining({ disabled: true }),
+    );
+  });
+
+  test('the testing menu\'s not-paired look: the button is off', async () => {
+    registered();
+    await open(`?state=${PropertiesState.NOT_PAIRED}`);
+    await settle();
+    await fireEvent.press(screen.getByRole('button', { name: p.deleteRegistry }));
+    expect(screen.getByRole('button', { name: p.deleteRegistry }).props.accessibilityState).toEqual(
+      expect.objectContaining({ disabled: true }),
+    );
+    expect(screen.queryByTestId('unregister-dialog')).toBeNull();
   });
 });
