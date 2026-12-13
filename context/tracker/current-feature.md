@@ -75,7 +75,6 @@ Grouped by the app's sections (the same ones as the prototype's dev menu).
 - Cancel during upload
 
 ## Device & User (Properties)
-- Delete registry from server: un-registers the phone, deletes the local key (PEM) and device ID, and so disconnects it from the PC. Asks for confirmation first
 
 ## Whole app
 - iOS compatibility (turn it into a web app)
