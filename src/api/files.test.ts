@@ -1,7 +1,8 @@
 // Files routes (the server repo's API.md). `GET /files/sent`: the files this phone sent that
 // the PC hasn't downloaded yet (the sender is the session's device; nothing identifies it in the
 // request). `prepare-batch-upload` / `finish-batch-upload`: sending the Upload queue (1090).
-import { finishBatchUpload, getSentFiles, prepareBatchUpload } from '@/api/files';
+// `rename-file`: a new name (without extension) for one file, from Server status (1070).
+import { finishBatchUpload, getSentFiles, prepareBatchUpload, renameFile } from '@/api/files';
 import { getSession } from '@/state/session';
 
 jest.mock('@/constants/config', () => ({
@@ -106,5 +107,29 @@ describe('finishBatchUpload', () => {
   it.each([401, 403, 404, 409, 422])('throws ApiError on %i', async (status) => {
     respond(status, { detail: 'x' });
     await expect(finishBatchUpload(['f-0'])).rejects.toMatchObject({ name: 'ApiError', status });
+  });
+});
+
+describe('renameFile', () => {
+  const FILE_ID = '5f0c7a8e-aaaa-4bbb-8ccc-9ddddeeeefff';
+
+  it('sends POST /files/rename-file with the token and exactly { file_id, file_name }', async () => {
+    respond(200, { message: 'File renamed.', data: { file_id: FILE_ID, file_name: 'holiday.png' } });
+    await renameFile(FILE_ID, 'holiday');
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe('http://server.test:8000/files/rename-file');
+    expect(init.method).toBe('POST');
+    expect(init.headers.Authorization).toBe('Bearer secret-token');
+    expect(JSON.parse(init.body)).toEqual({ file_id: FILE_ID, file_name: 'holiday' });
+  });
+
+  it("returns the envelope's data: the id and the server's full name", async () => {
+    respond(200, { message: 'File renamed.', data: { file_id: FILE_ID, file_name: 'holiday.png' } });
+    expect(await renameFile(FILE_ID, 'holiday')).toEqual({ file_id: FILE_ID, file_name: 'holiday.png' });
+  });
+
+  it.each([400, 401, 403, 404, 409, 422])('throws ApiError on %i', async (status) => {
+    respond(status, { detail: 'x' });
+    await expect(renameFile(FILE_ID, 'holiday')).rejects.toMatchObject({ name: 'ApiError', status });
   });
 });

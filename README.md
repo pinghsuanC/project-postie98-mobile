@@ -101,7 +101,7 @@ change, newest first.
 
 ## Future features
 
-Listed under `# Future Features` in `context/tracker/current-feature.md`.
+Listed under `## Future features` in [`context/tracker/open-decisions.md`](context/tracker/open-decisions.md).
 
 ## Open decisions
 

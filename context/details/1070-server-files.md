@@ -1,6 +1,6 @@
 # 1070: Server files
 
-Accepted, implemented · 2026-11-17 · updated 2026-12-14 (rename popup) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-17 · updated 2026-12-15 (rename on the server) · Part of [1000 App](1000-app.md)
 
 The "Server status" screen (`/server-files`, in the `(taskbar)` group), opened from Home's
 "View server files". It lists the files **this phone sent that the PC hasn't downloaded
@@ -81,16 +81,44 @@ A tap on a row (any status, `pending` too: the server allows both) opens **Renam
 - Cancel, ✕ and Android's Back close it, except while busy. While it's open the screen behind
   is hidden from screen readers (`no-hide-descendants`), as with Dialog.
 
-Part 1 (UI) built: OK only closes the popup. Part 2 sends `POST /files/rename-file` and keeps
-the popup busy until the server answers.
+### Sending the new name (2026-12-15)
+
+OK sends `POST /files/rename-file` (`renameFile`, `api/files.ts`) with `{ file_id, file_name }`,
+the trimmed name without extension. `renameServerFile` (`lib/renameFile.ts`) turns the answer
+into an outcome and never throws, like `unregisterPhone` (1055). Until the answer the popup is
+busy: "Renaming…", field and buttons off, ✕ / Cancel / Back do nothing, and a second OK sends
+nothing.
+
+| Answer | Outcome | Popup | List |
+|---|---|---|---|
+| 200 | `done` | closes | that row shows the returned `file_name` (the server's, with the old extension lower-cased), same place; search uses the new name; no reload |
+| 400 | `badName` | stays, error line "Use only letters…", typed name kept | unchanged |
+| 404 | `gone` | closes; error Dialog "This file is no longer on the server." | reloads |
+| 409 | `locked` | closes; error Dialog "Your PC already downloaded this file…" | reloads |
+| 401 / 403 / 422 / Cloudflare / no envelope | `rejected` | stays, error line "The server refused the rename (status)." | unchanged |
+| no answer / timeout / 5xx | `unreachable` | stays, error line "Can't reach your server. Try again." | unchanged |
+
+Decided 2026-12-15: failures that leave the popup open use its one error line (OK tries
+again), not an error Dialog with code and details; after a 404 / 409 the whole list reloads
+(it also picks up anything else that changed), not just that row.
+
+The error Dialog (`kind="error"`, heading "Error", OK) closes on OK or Android's Back; while
+it's open the screen behind is hidden from screen readers. The reload runs behind it, with
+"Loading…" as on opening. An answer that arrives after the screen has closed changes nothing.
+In a testing-menu state OK only closes the popup (the list is a mock).
+
+The popup's and the Dialog's state, the request, Back and the outcomes live in
+`useRenameFile` (`lib/useRenameFile.ts`), as Properties keeps Delete registry in
+`useUnregisterDialog` (1110); the screen passes it the loaded files, `reload` and an
+`onRenamed(fileId, fileName)` that swaps the name into its list.
 
 ## Testing menu
 
 `?state=files` shows `mockSentFiles(now)` (`components/dev/`, the prototype's six files,
 one `pending`, times counted back from now); `?state=empty` shows "No files on server".
 `?state=renameOpen`, `renameBusy` and `renameError` show the mock list with the rename popup
-open on its first file: as tapped, "Renaming…" (can't be closed), and the refused-name line.
-None calls the server; prod builds ignore them all.
+open on its first file: as tapped, "Renaming…" (can't be closed), and the refused-name line;
+OK there only closes the popup. None calls the server; prod builds ignore them all.
 
 ## Not built yet
 

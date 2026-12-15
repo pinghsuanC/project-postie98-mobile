@@ -22,10 +22,11 @@ Related material lives under `context/`:
   name and feature branch), the current part (status, branch, implementation details) and
   the history. `context/tracker/current-feature-parts.md` holds the feature's parts still
   to do and done. Both are managed by the `/current-feature` skill; don't edit them by hand
-  during a feature. The tracker's `# Future Features` section is the planned-features list:
-  change it only when the user asks, through `/current-feature future`.
-- `context/tracker/open-decisions.md`: questions not decided yet. A decided one becomes a
-  numbered record in `context/details/` and leaves the list.
+  during a feature.
+- `context/tracker/open-decisions.md`: questions not decided yet (a decided one becomes a
+  numbered record in `context/details/` and leaves the list), then `## Future features`,
+  the planned-features list: change that only when the user asks, through
+  `/current-feature future`.
 
 ## Skills
 
@@ -41,8 +42,8 @@ Related material lives under `context/`:
 - `/current-feature complete`: wrap up the whole feature (after approval) and open a PR
   into `main`, from a wrap-up branch cut from the feature branch (or, for a single-part
   feature, from its branch).
-- `/current-feature future <description>`: append planned features to the tracker's
-  `# Future Features` section.
+- `/current-feature future <description>`: append planned features to `## Future features`
+  in `context/tracker/open-decisions.md`.
 - `/code-reviewer [path | --changed]`: read-only report of exposed secrets, unused code,
   values outside `src/constants/`, text outside `strings.ts`, and components to refactor.
 
@@ -111,7 +112,7 @@ Behind the deployed server's Cloudflare Access, every request (public routes too
 `CF-Access-Client-Id` / `CF-Access-Client-Secret` (from secure storage, never `.env`); never
 send them to R2 either.
 
-Built routes the phone uses (from `API.md`, 2026-12-13). Every route can also return 422.
+Built routes the phone uses (from `API.md`, 2026-12-15). Every route can also return 422.
 Protected routes can also return 401 (no or expired session) and 403 (device revoked).
 Sessions are meant to expire after 24 h, but the server doesn't enforce it yet (`docs/auth.md`,
 Known gaps), so today a 401 means an unknown or revoked session.
@@ -131,6 +132,7 @@ Known gaps), so today a 401 means an unknown or revoked session.
 | `POST /files/finish-upload` | ✓ | `file_id` | `{ file_id }` | 404 not found / not yours · 409 not `pending`, or upload missing / wrong size |
 | `POST /files/prepare-batch-upload` → 201 | ✓ | `receiver_id, files: [{ client_ref, file_name, size, content_type, checksum }]` | `{ files: [{ client_ref, file_id, upload_url }] }` | 404 receiver unknown / revoked |
 | `POST /files/finish-batch-upload` | ✓ | `file_ids` | `{ file_ids }` | 404 some ids not found / not yours / not `pending` · 409 an upload missing / wrong size (none marked; partial success is planned, see `docs/file-transfer.md` Enhancements) |
+| `POST /files/rename-file` | ✓ | `file_id, file_name` (the new name without extension: 1–255 letters, digits, spaces, `-`, `_`) | `{ file_id, file_name }` (the stored name: old extension kept, lower-cased) | 400 bad name · 403 not sender / receiver · 404 not found · 409 can no longer be renamed (`downloaded` / `deleted`) |
 
 Not built yet (🚧 in `API.md`): `POST /devices/{device_id}/revoke`,
 `POST /files/cancel`, `welcome_gif` in `/auth/me`, and a pairing code on register (M7).

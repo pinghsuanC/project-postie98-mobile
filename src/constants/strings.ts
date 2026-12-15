@@ -188,6 +188,14 @@ export const strings = {
       extensionLabel: (extension: string) => `Extension ${extension}, kept`,
       /** The server refused the name (400); shown under the field. */
       badName: "Use only letters, digits, spaces, '-' and '_'.",
+      /** No answer from the server (or a 5xx); shown under the field, OK tries again. */
+      unreachable: "Can't reach your server. Try again.",
+      /** Any other refusal (401, 403, 422, Cloudflare); shown under the field. */
+      rejected: (status: number) => `The server refused the rename (${status}).`,
+      /** 404: the error Dialog after the popup closes. */
+      gone: 'This file is no longer on the server.',
+      /** 409: the error Dialog after the popup closes. */
+      locked: "Your PC already downloaded this file, so it can't be renamed.",
     },
   },
   /** File sizes and times in file lists (lib/format.ts). */
