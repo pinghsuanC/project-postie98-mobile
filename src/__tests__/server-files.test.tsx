@@ -2,8 +2,10 @@
 // that the PC hasn't downloaded yet, from GET /files/sent, with search, an empty state,
 // loading and failure looks, and Back to Home.
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { BackHandler } from 'react-native';
 
 import type { SentFile } from '@/api/types';
+import { mockSentFiles } from '@/components/dev/mockSentFiles';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { checkConnection, type ConnectionResult } from '@/lib/homeCheck';
@@ -266,5 +268,124 @@ describe('testing-menu states', () => {
     await open('?state=empty');
     expect(mockGetSentFiles).not.toHaveBeenCalled();
     expect(screen.getByText(s.empty)).toBeTruthy();
+  });
+});
+
+describe('rename popup (Part 1: the UI only)', () => {
+  const r = s.rename;
+  type BackListener = Parameters<typeof BackHandler.addEventListener>[1];
+  const BACK_EVENT = {} as Parameters<BackListener>[0];
+  let backHandlers: BackListener[] = [];
+  /** Android's Back: the newest listener first, as React Native does. */
+  const pressBack = () =>
+    act(async () => {
+      [...backHandlers].reverse().some((handler) => handler(BACK_EVENT));
+    });
+
+  const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}, `) });
+  const popup = () => screen.queryByText(r.title);
+  const field = () => screen.getByLabelText(r.label);
+  const hidden = () => screen.getByTestId('server-files-content', { includeHiddenElements: true }).props.importantForAccessibility;
+
+  beforeEach(() => {
+    backHandlers = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      backHandlers.push(handler);
+      return {
+        remove: () => {
+          backHandlers = backHandlers.filter((h) => h !== handler);
+        },
+      };
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test('no popup until a file is tapped', async () => {
+    await open();
+    expect(popup()).toBeNull();
+  });
+
+  test('tapping a file opens the popup with its name, without the extension', async () => {
+    await open();
+    await fireEvent.press(row('report-final.pdf'));
+    expect(popup()).toBeTruthy();
+    expect(field().props.value).toBe('report-final');
+    expect(screen.getByText('.pdf')).toBeTruthy();
+  });
+
+  test('a pending file can be renamed too', async () => {
+    await open();
+    await fireEvent.press(row('notes.txt'));
+    expect(field().props.value).toBe('notes');
+  });
+
+  test('while it is open, the screen behind is hidden from screen readers', async () => {
+    await open();
+    expect(hidden()).toBe('auto');
+    await fireEvent.press(row('notes.txt'));
+    expect(hidden()).toBe('no-hide-descendants');
+  });
+
+  test('Cancel closes it and the list is unchanged', async () => {
+    await open();
+    await fireEvent.press(row('holiday-photo.jpg'));
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.cancel);
+    expect(popup()).toBeNull();
+    expect(screen.getByText('holiday-photo.jpg')).toBeTruthy();
+    expect(hidden()).toBe('auto');
+  });
+
+  test("Android's Back closes the popup, not the screen", async () => {
+    await open();
+    await fireEvent.press(row('holiday-photo.jpg'));
+    await pressBack();
+    expect(popup()).toBeNull();
+    expect(screen).toHavePathname('/server-files');
+  });
+
+  test('the popup listens for Back only while it is open', async () => {
+    await open();
+    const before = backHandlers.length;
+    await fireEvent.press(row('holiday-photo.jpg'));
+    expect(backHandlers).toHaveLength(before + 1);
+    await press(r.cancel);
+    expect(backHandlers).toHaveLength(before);
+  });
+
+  test('OK closes it without calling the server (the request comes in Part 2)', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch');
+    await open();
+    await fireEvent.press(row('holiday-photo.jpg'));
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.ok);
+    expect(popup()).toBeNull();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(mockGetSentFiles).toHaveBeenCalledTimes(1);
+  });
+
+  describe('testing-menu looks (mock list, popup on its first file)', () => {
+    const first = () => mockSentFiles(NOW)[0].file_name;
+
+    test('?state=renameOpen', async () => {
+      await open('?state=renameOpen');
+      expect(mockGetSentFiles).not.toHaveBeenCalled();
+      expect(popup()).toBeTruthy();
+      expect(field().props.value).toBe(first().slice(0, first().lastIndexOf('.')));
+      expect(screen.queryByText(r.busy)).toBeNull();
+    });
+
+    test('?state=renameBusy: "Renaming…", and Back does not close it', async () => {
+      await open('?state=renameBusy');
+      expect(screen.getByText(r.busy)).toBeTruthy();
+      expect(field().props.editable).toBe(false);
+      await pressBack();
+      expect(popup()).toBeTruthy();
+    });
+
+    test('?state=renameError: the error line under the field', async () => {
+      await open('?state=renameError');
+      expect(screen.getByText(r.badName)).toBeTruthy();
+    });
   });
 });

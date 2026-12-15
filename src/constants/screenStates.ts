@@ -43,6 +43,10 @@ export type PairingWaitState = (typeof PairingWaitState)[keyof typeof PairingWai
 export const ServerFilesState = {
   EMPTY: 'empty',
   FILES: 'files',
+  /** The mock list with the rename popup open on its first file (1070). */
+  RENAME_OPEN: 'renameOpen',
+  RENAME_BUSY: 'renameBusy',
+  RENAME_ERROR: 'renameError',
 } as const;
 export type ServerFilesState = (typeof ServerFilesState)[keyof typeof ServerFilesState];
 

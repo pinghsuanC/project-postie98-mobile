@@ -26,6 +26,10 @@ type Props = {
   editable?: boolean;
   /** Drawn inside the field, before the text (e.g. the search icon). */
   icon?: ReactNode;
+  /** Drawn inside the field, after the text (e.g. a file's kept extension when renaming). */
+  suffix?: ReactNode;
+  /** Focus the field when it first shows, opening the keyboard (e.g. in a popup). */
+  autoFocus?: boolean;
   /** No visible label (the placeholder says it); screen readers still get `label`. */
   labelHidden?: boolean;
   testID?: string;
@@ -44,6 +48,8 @@ export function TextField({
   filter,
   editable = true,
   icon,
+  suffix,
+  autoFocus = false,
   labelHidden = false,
   testID,
 }: Props) {
@@ -67,12 +73,14 @@ export function TextField({
           placeholder={placeholder}
           placeholderTextColor={colors.muted}
           editable={editable}
+          autoFocus={autoFocus}
           accessibilityLabel={label}
           accessibilityHint={hint}
           accessibilityState={{ disabled: !editable }}
           maxFontSizeMultiplier={maxFontSizeMultiplier}
           style={[styles.input, inputStyle]}
         />
+        {suffix}
       </Bevel>
       {hint || maxLength !== undefined ? (
         <View style={styles.footer} testID={testID ? `${testID}-footer` : undefined}>

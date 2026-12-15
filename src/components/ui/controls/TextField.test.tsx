@@ -15,6 +15,8 @@ type HarnessProps = {
   filter?: (text: string) => string;
   editable?: boolean;
   icon?: ReactNode;
+  suffix?: ReactNode;
+  autoFocus?: boolean;
   labelHidden?: boolean;
   onChange?: (text: string) => void;
 };
@@ -159,4 +161,17 @@ test('labelHidden: no visible label, but screen readers still get it', async () 
   await render(<Harness labelHidden />);
   expect(screen.queryByText('Your name')).toBeNull();
   expect(input().props.accessibilityLabel).toBe('Your name');
+});
+
+test('a suffix shows inside the field, after the text', async () => {
+  await render(<Harness suffix={<Text testID="field-suffix">.jpg</Text>} />);
+  expect(screen.getByTestId('field-suffix')).toBeTruthy();
+});
+
+test('autoFocus focuses the field when it shows; off by default', async () => {
+  await render(<Harness autoFocus />);
+  expect(input().props.autoFocus).toBe(true);
+  screen.unmount();
+  await render(<Harness />);
+  expect(input().props.autoFocus).toBe(false);
 });

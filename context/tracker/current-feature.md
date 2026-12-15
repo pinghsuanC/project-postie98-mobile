@@ -2,8 +2,8 @@
 
 ## Scope
 
-- Feature:
-- Feature branch:
+- Feature: Rename files on the Server status page: tap a file, edit its name in a popup, Ok sends `POST /files/rename-file` and the popup closes once the server answers
+- Feature branch: feature-branch-rename-server-files
 - Parts: [current-feature-parts.md](current-feature-parts.md)
 
 ## Current part

@@ -1,7 +1,8 @@
 // A ListBox of files (2010), in two variants:
 // - server (default): each row is the name, cut to FILE_NAME_MAX, over a muted
 //   "size · type · Uploaded when · status" line (type from the name's extension; type and
-//   status left out when missing).
+//   status left out when missing). With `onPressRow`, each row is a button (Server status
+//   opens its rename popup, 1070).
 // - upload: one line per file, name and size, then by status: a ✕ (queued), the percent in a
 //   fixed-width box (sending), "Waiting", or "Failed" in the error tone.
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -35,6 +36,10 @@ type ServerProps = Common & {
   files: FileRow[];
   /** "Today" and "Yesterday" are counted from here. */
   now: Date;
+  /** Makes each row a button; called with its id. */
+  onPressRow?: (id: string) => void;
+  /** What screen readers add to a pressable row (what a press does). */
+  rowHint?: string;
 };
 type UploadProps = Common & {
   variant: 'upload';
@@ -56,7 +61,7 @@ export function FileList(props: ServerProps | UploadProps) {
       />
     );
   }
-  const { now } = props;
+  const { now, onPressRow, rowHint } = props;
   return (
     <ListBox
       items={props.files}
@@ -70,13 +75,29 @@ export function FileList(props: ServerProps | UploadProps) {
           when: formatWhen(file.createdAt, now),
           status: file.status,
         });
-        return (
-          // One stop for screen readers, with the full name.
-          <View accessible accessibilityLabel={strings.format.rowLabel(file.name, detail)} style={styles.serverRow}>
+        const label = strings.format.rowLabel(file.name, detail);
+        const content = (
+          <>
             <Text>{trimName(file.name)}</Text>
             <Text variant="caption" tone="muted">
               {detail}
             </Text>
+          </>
+        );
+        // One stop for screen readers, with the full name.
+        return onPressRow ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityHint={rowHint}
+            onPress={() => onPressRow(file.id)}
+            style={[styles.serverRow, styles.pressableRow]}
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View accessible accessibilityLabel={label} style={styles.serverRow}>
+            {content}
           </View>
         );
       }}
@@ -131,6 +152,8 @@ function UploadFileRow({ file, onRemove }: { file: UploadRow; onRemove: (id: str
 
 const styles = StyleSheet.create({
   serverRow: { gap: spacing.xxs },
+  // A tappable row is at least a touch target tall, its two lines centred in it.
+  pressableRow: { minHeight: sizes.touchTarget, justifyContent: 'center' },
   uploadRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   uploadInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { flex: 1 },
