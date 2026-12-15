@@ -12,7 +12,8 @@ const [file, dpiArg] = process.argv.slice(2);
 const scale = Number(dpiArg || 160) / 160;
 const xml = fs.readFileSync(file, 'utf8');
 
-const MIN_TARGET_DP = 48;
+// sizes.touchTarget in src/theme.ts.
+const MIN_TARGET_DP = 44;
 const nodes = [];
 
 for (const match of xml.matchAll(/<node\s([^>]*?)\/?>/g)) {

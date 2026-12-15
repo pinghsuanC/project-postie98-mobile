@@ -2,8 +2,8 @@
 
 ## Scope
 
-- Feature:
-- Feature branch:
+- Feature: House cleaning: make the documents consistent with the code and each other, and fix what the project review found
+- Feature branch: feature-branch-house-cleaning
 - Parts: [current-feature-parts.md](current-feature-parts.md)
 
 ## Current part

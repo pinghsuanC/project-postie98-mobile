@@ -1,5 +1,5 @@
 // The small "Soon to come" tag on a feature that isn't built yet (2010): pale-yellow tooltip
-// fill, 1px black edge, bold caption. Used by GroupBox `soon` and beside disabled buttons.
+// fill, 1px black edge, bold caption. Only GroupBox `soon` uses it now.
 import { StyleSheet, View } from 'react-native';
 
 import { strings } from '@/constants/strings';

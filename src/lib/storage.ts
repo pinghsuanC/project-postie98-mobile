@@ -35,8 +35,8 @@ export async function saveDevice({ deviceId, userName, deviceName }: DeviceToSav
 }
 
 /**
- * Forget the device_id, names and private key (after unregister). The server keeps the
- * revoked row with this public key, so registering again needs a new key (else 409).
+ * Forget the device_id, names and private key (after unregister). Register then makes a
+ * new key; the server cleared the old one, so it could register again but isn't kept.
  */
 export async function clearDevice(): Promise<void> {
   await Promise.all([

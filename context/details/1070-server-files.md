@@ -109,7 +109,7 @@ In a testing-menu state OK only closes the popup (the list is a mock).
 
 The popup's and the Dialog's state, the request, Back and the outcomes live in
 `useRenameFile` (`lib/useRenameFile.ts`), as Properties keeps Delete registry in
-`useUnregisterDialog` (1110); the screen passes it the loaded files, `reload` and an
+`useUnregisterDialog` ([1055](1055-unregister.md)); the screen passes it the loaded files, `reload` and an
 `onRenamed(fileId, fileName)` that swaps the name into its list.
 
 ## Testing menu

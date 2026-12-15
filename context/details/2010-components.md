@@ -1,6 +1,6 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
@@ -9,7 +9,8 @@ Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and 
 (2026-12-14), exported from
 `src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14);
 `QrCamera`, `QrScanStep` in `src/components/pairing/` (2026-11-17, 2026-11-22). Every
-component planned here is built; `PropertySheet` was dropped (As built 2026-11-28).
+component planned here is built, except Dialog's `loading` kind and ListBox selection (see
+their rows); `PropertySheet` was dropped (As built 2026-11-28).
 
 The tables below are the components as they are now; the "As built" sections keep the
 history of how each one got there.
@@ -54,12 +55,12 @@ src/components/
 | **TitleBar** | Navy bar, title, _ ▫ ✕ | A button is enabled **only if its handler is passed**, otherwise greyed out |
 | **Button** | Bevel, press, disabled, icon | `variant`: `default` · `large` (icon above label) · `start` (taskbar). **Pressed:** bevel sinks, content moves 1px via `transform`, padding never changes (no resize). **Disabled:** `disabled` tone + `accessibilityState.disabled`. Touch target ≥ 44×44. **Width:** give a `large` button a width (its `style`, or a parent that stretches it): an auto-width large button with an icon stretched down the screen on Android (Pairing step 1, 1080) |
 | **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
-| **ListBox** | Sunken scrolling list | `items`, `renderRow`, `emptyText`, `packed?`, `selectedId?`, `onSelect?`. Selected row: `titleBar` / `titleText` |
+| **ListBox** | Sunken scrolling list | `items`, `keyOf`, `renderRow`, `emptyText`, `packed?`, `testID?`. Planned, not built: `selectedId?`, `onSelect?`, a selected row in `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
 | **StatusBar** | Sunken strip, `|`-separated | `segments` |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
 | **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `action?` |
-| **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Local fallback if the URL fails. `expo-image` ([2040](2040-gifs.md)) |
+| **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Shows the slot's local GIF; session picks from the server aren't built yet, so there's no URL to fall back from. `expo-image` ([2040](2040-gifs.md)) |
 | **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `warning` · `info` · `search` · `close`; `size`: `default` · `start` · `dialog` ([2030 icons](2030-colors.md#icons)). The Dialog's error icon isn't an `Icon` yet: it's drawn with views (As built 2026-11-15) |
 
 ## Patterns
@@ -263,14 +264,15 @@ Props added while building, beyond the tables above:
   over the whole screen (seen on the phone; Jest doesn't lay out, so the test pins the
   fixed height).
 - **Taskbar** (patterns): `onProperties`. A `face` strip, 2px `bevelLight` top edge,
-  `minHeight: sizes.taskbarHeight`, with a `start` Button (gear icon, "Properties"). In
+  a fixed `height: sizes.taskbarHeight + inset` (was `minHeight`, see Button `start` above),
+  with a `start` Button (gear icon, "Properties"). In
   normal layout at the bottom of the `(taskbar)` layout. **Changed 2026-11-28:** it reaches
   the screen's bottom edge: it grows taller by the bottom inset (`useSafeAreaInsets().bottom`,
   Android's navigation buttons or gesture bar), as `minHeight: sizes.taskbarHeight + inset`
   and `paddingBottom: spacing.xs + inset`, so its grey fills that area and the button stays
   above it; no inset, normal height. (Superseded the same day: the bar's bottom padding is
   back to `spacing.xs`; the start button fills the inset and lifts its content, see Button
-  `start` below.) The root layout no longer pads the bottom: it's a plain
+  `start` above.) The root layout no longer pads the bottom: it's a plain
   view (`app-root`) padded by the top, left and right insets, and the root Stack pads each
   screen's content by the bottom inset (`contentStyle`), except the `(taskbar)` group's
   (its own `Stack.Screen` options). The inset belongs to each screen, not to a spacer under

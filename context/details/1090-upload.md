@@ -168,8 +168,8 @@ and the screen shows the same state on return. It never throws.
   nothing is sending, it takes Upload's place and Clear all and Add… are hidden. It sends only
   the failed files, as a new send (fresh checksum and prepare); its look and outcomes are
   Upload's.
-- **No message per status:** a 401 (session over 24 h, once the server enforces that; see its
-  `docs/auth.md` Known gaps), 403 (revoked) or 404 (PC gone) is a
+- **No message per status:** a 401 (the session is over 24 h old: the server enforces
+  that since 2026-12-13), 403 (revoked) or 404 (PC gone) is a
   failure like any other, as on Home (1060) and Server status (1070); logging in again is left
   for later.
 - **Leaving** `/upload` (losing focus: Yes, ✕, the taskbar, Android Back) drops the
@@ -184,7 +184,7 @@ and the screen shows the same state on return. It never throws.
 
 Each send has a run id in `uploadSending`. After every wait (checksum, prepare, a PUT, its
 progress, finish) the send checks it's still the running one; if a reset replaced it (the
-phone sent back to Register, 1010) it stops and writes nothing more, so a stale send never
+phone sent back to Register, 1010, or Delete registry from Properties, 1055) it stops and writes nothing more, so a stale send never
 refills a reset queue or touches a newer send's files.
 
 A testing-menu look keeps its own mock queue: it never reads or changes the store, and its
