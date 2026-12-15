@@ -1,6 +1,6 @@
 # 1070: Server files
 
-Accepted, implemented · 2026-11-17 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-17 · updated 2026-12-15 (rename on the server) · Part of [1000 App](1000-app.md)
 
 The "Server status" screen (`/server-files`, in the `(taskbar)` group), opened from Home's
 "View server files". It lists the files **this phone sent that the PC hasn't downloaded
@@ -14,6 +14,7 @@ Components are in [2010](2010-components.md); the GIF slot in [2040](2040-gifs.m
    - **Search field**: TextField with the `search` icon, placeholder "Search files", no
      visible label (`labelHidden`; screen readers still hear "Search files").
    - **FileList** (fixed height, scrolls inside): name over "size · type · Uploaded when · status".
+     Each row is a button: a tap opens the rename popup (see Rename).
    - **Buttons**: Back (always), Retry (only after a failed load).
    - **StatusBar** (added 2026-11-18, as on Upload, 1090): the connection ("Checking…",
      then "Connected" with the green dot, "Not connected" or "Can't reach server") ·
@@ -64,12 +65,61 @@ server takes the sender from the session: the request names no device. It return
 Filters as you type, by name, ignoring case on both sides, ignoring spaces around the
 query. Clearing it shows every file again.
 
+## Rename (2026-12-14)
+
+A tap on a row (any status, `pending` too: the server allows both) opens **RenameDialog**
+([2010](2010-components.md)) over the screen, for that file:
+
+- The field holds the name **without its extension**; the extension shows after it, muted,
+  as the server will keep it (`splitFileName`, `lib/fileName.ts`, mirroring the server's
+  `file_helper.extension_of`): lower-cased, the last suffix, `.tar.gz` whole; none for
+  `README`, `.gitignore` or `notes.`. The extension can't be changed from the phone.
+- The field keeps only what the server accepts (`filterFileStem`): letters and digits of any
+  script, spaces, `-` and `_` (Python's `\w` has no combining marks, so neither does the
+  filter), as typed or pasted, at most `RENAME_MAX_LENGTH` (255) characters, with the counter.
+- OK is off while the trimmed name is blank or the same as before. OK sends the trimmed name.
+- Cancel, ✕ and Android's Back close it, except while busy. While it's open the screen behind
+  is hidden from screen readers (`no-hide-descendants`), as with Dialog.
+
+### Sending the new name (2026-12-15)
+
+OK sends `POST /files/rename-file` (`renameFile`, `api/files.ts`) with `{ file_id, file_name }`,
+the trimmed name without extension. `renameServerFile` (`lib/renameFile.ts`) turns the answer
+into an outcome and never throws, like `unregisterPhone` (1055). Until the answer the popup is
+busy: "Renaming…", field and buttons off, ✕ / Cancel / Back do nothing, and a second OK sends
+nothing.
+
+| Answer | Outcome | Popup | List |
+|---|---|---|---|
+| 200 | `done` | closes | that row shows the returned `file_name` (the server's, with the old extension lower-cased), same place; search uses the new name; no reload |
+| 400 | `badName` | stays, error line "Use only letters…", typed name kept | unchanged |
+| 404 | `gone` | closes; error Dialog "This file is no longer on the server." | reloads |
+| 409 | `locked` | closes; error Dialog "Your PC already downloaded this file…" | reloads |
+| 401 / 403 / 422 / Cloudflare / no envelope | `rejected` | stays, error line "The server refused the rename (status)." | unchanged |
+| no answer / timeout / 5xx | `unreachable` | stays, error line "Can't reach your server. Try again." | unchanged |
+
+Decided 2026-12-15: failures that leave the popup open use its one error line (OK tries
+again), not an error Dialog with code and details; after a 404 / 409 the whole list reloads
+(it also picks up anything else that changed), not just that row.
+
+The error Dialog (`kind="error"`, heading "Error", OK) closes on OK or Android's Back; while
+it's open the screen behind is hidden from screen readers. The reload runs behind it, with
+"Loading…" as on opening. An answer that arrives after the screen has closed changes nothing.
+In a testing-menu state OK only closes the popup (the list is a mock).
+
+The popup's and the Dialog's state, the request, Back and the outcomes live in
+`useRenameFile` (`lib/useRenameFile.ts`), as Properties keeps Delete registry in
+`useUnregisterDialog` (1110); the screen passes it the loaded files, `reload` and an
+`onRenamed(fileId, fileName)` that swaps the name into its list.
+
 ## Testing menu
 
 `?state=files` shows `mockSentFiles(now)` (`components/dev/`, the prototype's six files,
 one `pending`, times counted back from now); `?state=empty` shows "No files on server".
-Neither calls the server; prod builds ignore both.
+`?state=renameOpen`, `renameBusy` and `renameError` show the mock list with the rename popup
+open on its first file: as tapped, "Renaming…" (can't be closed), and the refused-name line;
+OK there only closes the popup. None calls the server; prod builds ignore them all.
 
 ## Not built yet
 
-Refreshing while the screen stays open, selecting a row, and acting on `pending` files.
+Refreshing while the screen stays open, and acting on `pending` files beyond renaming them.

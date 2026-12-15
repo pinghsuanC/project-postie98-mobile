@@ -15,6 +15,7 @@
 
 # History
 
+- 2026-12-15: Rename files by tapping them, on Server status (sent to the server) and in the Upload queue
 - 2026-12-13: Delete registry from server on Properties: a warning confirm, then POST /auth/unregister; on success (or already revoked) the phone forgets its device, key, Cloudflare values and session and starts over at Server config with no history behind it; a refusal while files wait says to try again later and changes nothing
 - 2026-11-29: House cleaning: the design records match the code (session fields, routes, components, icons, GIF slots), CLAUDE.md and the README link the server's auth and file-transfer write-ups, the pairing QR is { pairing_token } everywhere, and enums.ts mirrors every server enum
 - 2026-11-28: The taskbar's Properties button fills the bar from top to bottom, navigation area included, at least 160 px wide with its label centred; the bar has a fixed height so the button can't stretch it
@@ -49,36 +50,3 @@
 - 2026-11-13: Add a route and placeholder page for every screen, and a Zustand session store for app state
 - 2026-11-13: Add CI that lints, type checks and tests every PR and push to main, and auto-merges passing PRs
 - 2026-11-13: Discussed and built the HTML prototype, and captured a screenshot of each screen into `context/prototypes/` (numbered frames for timed flows)
-
-# Future Features
-
-<!-- Only change this section when the user asks, through /current-feature future. -->
-
-Grouped by the app's sections (the same ones as the prototype's dev menu).
-
-## Register
-- User register and login
-
-## Pairing
-- Cancel button on Pairing step 2 (while waiting for the server)
-
-## Server
-- Storage size limit (keep the total below 30 GB)
-- Storage free tier checking (stop working if the current month's quota has been met)
-- Live file statuses on Server status: refresh the list while the screen is open, so a status change (e.g. the PC downloading a file) shows without reopening it
-- Check R2 in the server's `/health` (e.g. a `head_bucket` on the configured bucket), so a wrong bucket name or an R2 token without access fails the deploy's health step right away, not at the phone's first upload (a server repo change)
-
-## Upload
-- Rename files on the phone
-- File previews
-- Chunking larger files (allow up to 10 GB)
-- Cancel during upload
-
-## Device & User (Properties)
-
-## Whole app
-- iOS compatibility (turn it into a web app)
-- Multi-language support (all text is already in `strings.ts`; CJK fonts noted in `context/details/2020-typography.md`)
-- Custom splash screen: Win98 teal background and a pixel-art icon, matching Landing so the handoff doesn't flash. Android 12+ allows only a colour and one centred image (masked to a circle); no text or GIFs. Check it in a release build, not Expo Go
-- Clean up the app's routes, so each screen has one clear route
-- Define how the app handles each kind of error (an expired Cloudflare service token, a revoked device, the server unreachable, and so on), so every screen shows a clear message and what to do next

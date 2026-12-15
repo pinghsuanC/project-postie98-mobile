@@ -2,8 +2,12 @@
 // that the PC hasn't downloaded yet, from GET /files/sent, with search, an empty state,
 // loading and failure looks, and Back to Home.
 import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { BackHandler } from 'react-native';
 
-import type { SentFile } from '@/api/types';
+import { ApiError, CloudflareRefusedError, UnreachableError } from '@/api/client';
+import type { RenameFileData, SentFile } from '@/api/types';
+import { mockSentFiles } from '@/components/dev/mockSentFiles';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { checkConnection, type ConnectionResult } from '@/lib/homeCheck';
@@ -25,9 +29,14 @@ jest.mock('@/constants/config', () =>
   ),
 );
 
-// The route is unit tested in api/files.test.ts; here each test decides its answer.
+// The routes are unit tested in api/files.test.ts; here each test decides its answer. The rename
+// answers go through the real lib/renameFile.ts, so these tests throw the client's own errors.
 const mockGetSentFiles = jest.fn<Promise<SentFile[]>, []>();
-jest.mock('@/api/files', () => ({ getSentFiles: () => mockGetSentFiles() }));
+const mockRenameFile = jest.fn<Promise<RenameFileData>, [string, string]>();
+jest.mock('@/api/files', () => ({
+  getSentFiles: () => mockGetSentFiles(),
+  renameFile: (fileId: string, fileName: string) => mockRenameFile(fileId, fileName),
+}));
 
 const s = strings.serverFiles;
 const NOW = new Date(2026, 10, 13, 18, 0);
@@ -72,6 +81,7 @@ beforeEach(() => {
   checkMock.mockReset().mockResolvedValue('paired');
   getSession().reset();
   mockGetSentFiles.mockReset().mockResolvedValue(FILES);
+  mockRenameFile.mockReset();
 });
 
 afterEach(() => {
@@ -266,5 +276,254 @@ describe('testing-menu states', () => {
     await open('?state=empty');
     expect(mockGetSentFiles).not.toHaveBeenCalled();
     expect(screen.getByText(s.empty)).toBeTruthy();
+  });
+});
+
+describe('rename popup', () => {
+  const r = s.rename;
+  type BackListener = Parameters<typeof BackHandler.addEventListener>[1];
+  const BACK_EVENT = {} as Parameters<BackListener>[0];
+  let backHandlers: BackListener[] = [];
+  /** Android's Back: the newest listener first, as React Native does. */
+  const pressBack = () =>
+    act(async () => {
+      [...backHandlers].reverse().some((handler) => handler(BACK_EVENT));
+    });
+
+  const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}, `) });
+  const popup = () => screen.queryByText(r.title);
+  const field = () => screen.getByLabelText(r.label);
+  const hidden = () => screen.getByTestId('server-files-content', { includeHiddenElements: true }).props.importantForAccessibility;
+
+  beforeEach(() => {
+    backHandlers = [];
+    jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
+      backHandlers.push(handler);
+      return {
+        remove: () => {
+          backHandlers = backHandlers.filter((h) => h !== handler);
+        },
+      };
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  test('no popup until a file is tapped', async () => {
+    await open();
+    expect(popup()).toBeNull();
+  });
+
+  test('tapping a file opens the popup with its name, without the extension', async () => {
+    await open();
+    await fireEvent.press(row('report-final.pdf'));
+    expect(popup()).toBeTruthy();
+    expect(field().props.value).toBe('report-final');
+    expect(screen.getByText('.pdf')).toBeTruthy();
+  });
+
+  test('a pending file can be renamed too', async () => {
+    await open();
+    await fireEvent.press(row('notes.txt'));
+    expect(field().props.value).toBe('notes');
+  });
+
+  test('while it is open, the screen behind is hidden from screen readers', async () => {
+    await open();
+    expect(hidden()).toBe('auto');
+    await fireEvent.press(row('notes.txt'));
+    expect(hidden()).toBe('no-hide-descendants');
+  });
+
+  test('Cancel closes it and the list is unchanged', async () => {
+    await open();
+    await fireEvent.press(row('holiday-photo.jpg'));
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.cancel);
+    expect(popup()).toBeNull();
+    expect(screen.getByText('holiday-photo.jpg')).toBeTruthy();
+    expect(hidden()).toBe('auto');
+  });
+
+  test("Android's Back closes the popup, not the screen", async () => {
+    await open();
+    await fireEvent.press(row('holiday-photo.jpg'));
+    await pressBack();
+    expect(popup()).toBeNull();
+    expect(screen).toHavePathname('/server-files');
+  });
+
+  test('the popup listens for Back only while it is open', async () => {
+    await open();
+    const before = backHandlers.length;
+    await fireEvent.press(row('holiday-photo.jpg'));
+    expect(backHandlers).toHaveLength(before + 1);
+    await press(r.cancel);
+    expect(backHandlers).toHaveLength(before);
+  });
+
+  describe('renaming on the server', () => {
+    /** Make the next rename wait until answer() or fail() is called. */
+    function holdRename() {
+      let resolve: (data: RenameFileData) => void = () => {};
+      let reject: (error: Error) => void = () => {};
+      mockRenameFile.mockImplementation(() => new Promise((res, rej) => ((resolve = res), (reject = rej))));
+      return {
+        answer: async (fileName: string) => act(async () => resolve({ file_id: 'f-1', file_name: fileName })),
+        fail: async (error: Error) => act(async () => reject(error)),
+      };
+    }
+    /** Open the popup on holiday-photo.jpg, type a new name and press OK. */
+    async function renameHoliday(stem = 'summer') {
+      await open();
+      await fireEvent.press(row('holiday-photo.jpg'));
+      await fireEvent.changeText(field(), stem);
+      await press(r.ok);
+    }
+    const notice = () => screen.queryByTestId('rename-notice');
+
+    test('OK sends the file id and the new name without the extension, once', async () => {
+      holdRename();
+      await renameHoliday('  summer ');
+      expect(mockRenameFile).toHaveBeenCalledTimes(1);
+      expect(mockRenameFile).toHaveBeenCalledWith('f-1', 'summer');
+    });
+
+    test('until the server answers: "Renaming…", the field off, and OK sends nothing more', async () => {
+      holdRename();
+      await renameHoliday();
+      expect(screen.getByText(r.busy)).toBeTruthy();
+      expect(field().props.editable).toBe(false);
+      await press(r.ok);
+      expect(mockRenameFile).toHaveBeenCalledTimes(1);
+    });
+
+    test('until the server answers, Cancel and Back do not close the popup', async () => {
+      holdRename();
+      await renameHoliday();
+      await press(r.cancel);
+      await pressBack();
+      expect(popup()).toBeTruthy();
+    });
+
+    test("200: the popup closes and the row shows the server's name, in the same place", async () => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.answer('summer.jpg');
+      expect(popup()).toBeNull();
+      expect(hidden()).toBe('auto');
+      expect(screen.queryByText('holiday-photo.jpg')).toBeNull();
+      const names = within(screen.getByTestId('server-files-list')).getAllByText(/\.(jpg|pdf|txt)$/);
+      expect(names.map((n) => n.props.children)).toEqual(['summer.jpg', 'report-final.pdf', 'notes.txt']);
+      expect(mockGetSentFiles).toHaveBeenCalledTimes(1);
+    });
+
+    test('200: the search finds the file by its new name', async () => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.answer('summer.jpg');
+      await search('summ');
+      expect(screen.getByText('summer.jpg')).toBeTruthy();
+    });
+
+    test('400: the popup stays open with the error line and what was typed', async () => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.fail(new ApiError(400, 'File name must be 1-255 letters'));
+      expect(popup()).toBeTruthy();
+      expect(screen.getByText(r.badName)).toBeTruthy();
+      expect(screen.queryByText(r.busy)).toBeNull();
+      expect(field().props.value).toBe('summer');
+    });
+
+    test.each([
+      [409, 'File can no longer be renamed', 'locked'],
+      [404, 'File not found.', 'gone'],
+    ] as const)('%i: the popup closes, an error Dialog says why, and the list reloads', async (status, detail, kind) => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.fail(new ApiError(status, detail));
+      expect(popup()).toBeNull();
+      expect(within(notice()!).getByText(r[kind])).toBeTruthy();
+      expect(mockGetSentFiles).toHaveBeenCalledTimes(2);
+    });
+
+    test('the Dialog: OK closes it; while open the screen is hidden and Back closes it', async () => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.fail(new ApiError(409, 'File can no longer be renamed'));
+      expect(hidden()).toBe('no-hide-descendants');
+      await pressBack();
+      expect(notice()).toBeNull();
+      expect(hidden()).toBe('auto');
+      expect(screen).toHavePathname('/server-files');
+    });
+
+    test('the Dialog closes on its OK button', async () => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.fail(new ApiError(404, 'File not found.'));
+      await fireEvent.press(within(notice()!).getByRole('button', { name: r.ok }));
+      expect(notice()).toBeNull();
+    });
+
+    test.each([
+      ['no connection', new UnreachableError(), r.unreachable],
+      ['401', new ApiError(401, 'Not authenticated'), r.rejected(401)],
+      ['403', new ApiError(403, 'Unauthorized.'), r.rejected(403)],
+      ['a Cloudflare refusal', new CloudflareRefusedError(403), r.rejected(403)],
+    ])('%s: the popup stays open with an error line, keeps the name, and OK tries again', async (_label, error, line) => {
+      const rename = holdRename();
+      await renameHoliday();
+      await rename.fail(error);
+      expect(screen.getByText(line)).toBeTruthy();
+      expect(field().props.value).toBe('summer');
+      expect(field().props.editable).toBe(true);
+      await press(r.ok);
+      expect(mockRenameFile).toHaveBeenCalledTimes(2);
+    });
+
+    test('an answer after the screen has closed changes nothing', async () => {
+      const rename = holdRename();
+      await renameHoliday();
+      await act(async () => router.dismissTo('/home'));
+      expect(screen).toHavePathname('/home');
+      // A 409 would close the popup, open the Dialog and reload the list: none of that happens.
+      await rename.fail(new ApiError(409, 'File can no longer be renamed'));
+      expect(screen.queryByTestId('rename-notice')).toBeNull();
+      expect(mockGetSentFiles).toHaveBeenCalledTimes(1);
+    });
+
+    test('in a testing-menu state, OK closes the popup without calling the server', async () => {
+      await open('?state=renameOpen');
+      await fireEvent.changeText(field(), 'summer');
+      await press(r.ok);
+      expect(popup()).toBeNull();
+      expect(mockRenameFile).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('testing-menu looks (mock list, popup on its first file)', () => {
+    const first = () => mockSentFiles(NOW)[0].file_name;
+
+    test('?state=renameOpen', async () => {
+      await open('?state=renameOpen');
+      expect(mockGetSentFiles).not.toHaveBeenCalled();
+      expect(popup()).toBeTruthy();
+      expect(field().props.value).toBe(first().slice(0, first().lastIndexOf('.')));
+      expect(screen.queryByText(r.busy)).toBeNull();
+    });
+
+    test('?state=renameBusy: "Renaming…", and Back does not close it', async () => {
+      await open('?state=renameBusy');
+      expect(screen.getByText(r.busy)).toBeTruthy();
+      expect(field().props.editable).toBe(false);
+      await pressBack();
+      expect(popup()).toBeTruthy();
+    });
+
+    test('?state=renameError: the error line under the field', async () => {
+      await open('?state=renameError');
+      expect(screen.getByText(r.badName)).toBeTruthy();
+    });
   });
 });

@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { strings } from '@/constants/strings';
-import { sizes, tones } from '@/theme';
+import { sizes, spacing, tones } from '@/theme';
 
 import { FileList, type FileRow, type UploadRow } from './FileList';
 
@@ -48,6 +48,42 @@ it('a name without an extension leaves the type out', async () => {
 it('shows emptyText when there are no files', async () => {
   await show([]);
   expect(screen.getByText('No files')).toBeTruthy();
+});
+
+describe('pressable rows (server variant, 1070 rename)', () => {
+  const detail = '2.3 MB · JPG · Uploaded Today 4:12 PM';
+
+  test('without onPressRow, rows are not buttons', async () => {
+    await show();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  test('with onPressRow, each row is a button with the full name, its line and a hint', async () => {
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={jest.fn()} rowHint="Opens rename" />);
+    expect(screen.getAllByRole('button')).toHaveLength(FILES.length);
+    const row = screen.getByRole('button', { name: strings.format.rowLabel('holiday-photo.jpg', detail) });
+    expect(row.props.accessibilityHint).toBe('Opens rename');
+  });
+
+  test("a press calls onPressRow with that row's id", async () => {
+    const onPressRow = jest.fn();
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={onPressRow} />);
+    await fireEvent.press(screen.getByRole('button', { name: strings.format.rowLabel('holiday-photo.jpg', detail) }));
+    expect(onPressRow).toHaveBeenCalledWith('f-1');
+  });
+
+  test('a pressable row is at least a touch target tall, its lines centred', async () => {
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={jest.fn()} />);
+    const row = StyleSheet.flatten(screen.getAllByRole('button')[0].props.style);
+    expect(row.minHeight).toBe(sizes.touchTarget);
+    expect(row.justifyContent).toBe('center');
+  });
+
+  test('a plain row is not stretched to a touch target', async () => {
+    await show();
+    const plain = StyleSheet.flatten(screen.getByLabelText(strings.format.rowLabel('holiday-photo.jpg', detail)).props.style);
+    expect(plain.minHeight).toBeUndefined();
+  });
 });
 
 describe('upload variant', () => {
@@ -125,6 +161,45 @@ describe('upload variant', () => {
     expect(screen.getByLabelText(u.rowLabel('report-final.pdf', '845 KB', u.percent(45)))).toBeTruthy();
   });
 
+  describe('pressable rows (1090 rename)', () => {
+    async function showPressable(onPressRow = jest.fn(), onRemove = jest.fn()) {
+      await render(
+        <FileList variant="upload" files={rows} onRemove={onRemove} onPressRow={onPressRow} rowHint="Opens rename" emptyText="Empty" />,
+      );
+      return { onPressRow, onRemove };
+    }
+    const info = (name: string, size: string, status?: string) => screen.getByRole('button', { name: u.rowLabel(name, size, status) });
+
+    it("a queued row's name and size are a button with the hint; a press calls onPressRow with its id", async () => {
+      const { onPressRow, onRemove } = await showPressable();
+      const row = info('holiday-photo.jpg', '2.3 MB');
+      expect(row.props.accessibilityHint).toBe('Opens rename');
+      await fireEvent.press(row);
+      expect(onPressRow).toHaveBeenCalledWith('u-1');
+      expect(onRemove).not.toHaveBeenCalled();
+    });
+
+    it('the ✕ still only removes the file', async () => {
+      const { onPressRow, onRemove } = await showPressable();
+      await fireEvent.press(screen.getByRole('button', { name: u.remove('holiday-photo.jpg') }));
+      expect(onRemove).toHaveBeenCalledWith('u-1');
+      expect(onPressRow).not.toHaveBeenCalled();
+    });
+
+    it('sending, waiting and failed rows are not buttons', async () => {
+      await showPressable();
+      // The queued row's info and its ✕: nothing else.
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+      expect(screen.getByLabelText(u.rowLabel('notes.txt', '2 KB', u.failed)).props.accessibilityRole).toBeUndefined();
+    });
+
+    it('the button part is at least a touch target tall', async () => {
+      await showPressable();
+      const style = StyleSheet.flatten(info('holiday-photo.jpg', '2.3 MB').props.style);
+      expect(style.minHeight).toBe(sizes.touchTarget);
+    });
+  });
+
   it('long names are cut', async () => {
     await render(
       <FileList
@@ -140,5 +215,24 @@ describe('upload variant', () => {
   it('no rows: the empty text', async () => {
     await render(<FileList variant="upload" files={[]} onRemove={jest.fn()} emptyText="Your upload queue is empty" />);
     expect(screen.getByText('Your upload queue is empty')).toBeTruthy();
+  });
+});
+
+describe('row spacing: tappable rows are packed (2010)', () => {
+  const gapOf = () => StyleSheet.flatten(screen.getByTestId('files').props.contentContainerStyle).gap;
+  const upload: UploadRow[] = [{ id: 'u-1', name: 'a.txt', size: 1, status: 'queued' }];
+
+  test('server rows: a gap without onPressRow, none with it', async () => {
+    await show();
+    expect(gapOf()).toBe(spacing.md);
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={jest.fn()} testID="files" />);
+    expect(gapOf()).toBe(0);
+  });
+
+  test('upload rows: a gap without onPressRow, none with it', async () => {
+    await render(<FileList variant="upload" files={upload} onRemove={jest.fn()} emptyText="" testID="files" />);
+    expect(gapOf()).toBe(spacing.md);
+    await render(<FileList variant="upload" files={upload} onRemove={jest.fn()} onPressRow={jest.fn()} emptyText="" testID="files" />);
+    expect(gapOf()).toBe(0);
   });
 });

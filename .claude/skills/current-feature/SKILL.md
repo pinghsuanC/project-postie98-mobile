@@ -11,9 +11,12 @@ Manage the feature that is being worked on in this repo. Only one feature is tra
 time. Two files hold its state:
 
 - `context/tracker/current-feature.md`: the feature's **Scope**, the part being worked on,
-  its details, the history and the planned features.
+  its details and the history.
 - `context/tracker/current-feature-parts.md`: the feature's parts, the ones still to do
   and the ones done.
+
+The planned features live in `context/tracker/open-decisions.md`, under
+`## Future features`; only the `future` action writes there.
 
 Action: `$ARGUMENTS`
 
@@ -63,12 +66,6 @@ Keep `current-feature.md` in exactly this shape. `## Details` is empty between p
 # History
 
 - YYYY-MM-DD: <details>
-
-# Future Features
-
-<!-- Only change this section when the user asks, through /current-feature future. -->
-
-<planned features, grouped by app section>
 ```
 
 Keep `current-feature-parts.md` in this shape:
@@ -91,11 +88,12 @@ Keep `current-feature-parts.md` in this shape:
 
 `## Next` is in the order the parts will be built; `## Done` is newest first.
 
-History is newest first and gets one entry per part. Never edit or remove existing history
-entries.
+History is newest first and gets one entry per **feature**, written only by `complete` when
+the whole feature is done. Parts get no history entry: `complete-part` records them under
+`## Done` in the parts file instead. Never edit or remove existing history entries.
 
-`# Future Features` belongs to the user. Only the `future` action changes it, and only by
-appending. No other action edits it or removes an item because it was built. Edit or remove
+`## Future features` in `open-decisions.md` belongs to the user. Only the `future` action
+changes it, and only by appending. No other action edits it or removes an item because it was built. Edit or remove
 an existing item only when the user asks for that change in words.
 
 ## Shared steps
@@ -293,13 +291,10 @@ Finish the current part and merge it into the **feature branch**. Scope stays as
 1. Confirm `Feature branch:` is set, and you're on the tracker's `Branch:` with
    `Status: In Progress`. With no feature branch, stop and use `complete` instead.
 2. Run **Checks**. If tests, type check or lint fail, stop and report. Do not open a PR.
-3. Draft, but don't write or commit yet:
-   - The history entry: `- YYYY-MM-DD: <details>`, using today's date and a one-line,
-     plain-English summary of what the part added (for example
-     `2026-11-11: Pair with the desktop by scanning its QR code`).
-   - The commit message, following **Commit messages**.
+3. Draft, but don't write or commit yet, the commit message, following
+   **Commit messages**. Don't draft a history entry: a part gets none (only `complete`
+   writes one, for the whole feature).
 4. Show the user, and wait for approval:
-   - The history entry.
    - The commit message.
    - The files that will go into the commit (`git status --short`). Point out any that look
      unrelated to the part.
@@ -307,8 +302,8 @@ Finish the current part and merge it into the **feature branch**. Scope stays as
 
    Apply any changes the user asks for. Continue only after the user approves.
 5. Update the tracker files:
-   - `current-feature.md`: add the approved history entry at the top of `# History`, clear
-     `## Details`, set `Status: Not Started` and empty `Branch:`. Leave `## Scope` alone.
+   - `current-feature.md`: clear `## Details`, set `Status: Not Started` and empty
+     `Branch:`. Leave `## Scope` and `# History` alone.
    - `current-feature-parts.md`: add `- YYYY-MM-DD: Part N: <title>` at the top of
      `## Done`.
 6. Stage the approved files and both tracker files, and make one commit with the approved
@@ -323,8 +318,17 @@ Finish the **whole feature** and merge it into `main`.
 
 ### Feature with no feature branch (a single part)
 
-Do `complete-part` steps 2–6 on the part branch, except that step 5 also clears `## Scope`
-(empty `Feature:` and `Feature branch:`) and empties both sections of the parts file. Then
+Do `complete-part` steps 2–6 on the part branch, with these differences, because finishing
+this part finishes the feature:
+
+- Step 3 also drafts the history entry: `- YYYY-MM-DD: <details>`, using today's date and a
+  one-line, plain-English summary of what the feature added (for example
+  `2026-11-11: Pair with the desktop by scanning its QR code`). Step 4 shows it for approval
+  with the rest.
+- Step 5 also adds the approved history entry at the top of `# History`, clears `## Scope`
+  (empty `Feature:` and `Feature branch:`) and empties both sections of the parts file.
+
+Then
 **Open a PR** with head = the part branch, base = `main`.
 
 ### Feature with a feature branch
@@ -367,13 +371,13 @@ Do `complete-part` steps 2–6 on the part branch, except that step 5 also clear
 
 ## future
 
-Append planned features to `# Future Features`. Works at any time, including while a
-feature or part is in progress, because it never touches `## Scope`, `## Current part`,
-`## Details` or the parts file.
+Append planned features to `## Future features` in `context/tracker/open-decisions.md`.
+Works at any time, including while a feature or part is in progress, because it never
+touches `current-feature.md` or the parts file.
 
 1. Take the description after `future`. It may hold several items. If there is none, ask
    what to add and stop.
-2. For each item, pick its group from the section's headings (the prototype's dev-menu
+2. For each item, pick its group from the section's `###` headings (the prototype's dev-menu
    sections, plus `Whole app`). If none fits or the choice is unclear, ask: offer the closest
    group or a new heading.
 3. Write each item as one plain-English line. Keep the user's meaning and details; don't add

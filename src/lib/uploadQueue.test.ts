@@ -9,6 +9,7 @@ import {
   outcomePopup,
   pickProblem,
   removeFile,
+  renameQueued,
   type PickedFile,
   type QueuedFile,
 } from './uploadQueue';
@@ -80,6 +81,12 @@ describe('addPicked', () => {
   test('same name, other size: a different file, added', () => {
     const { queue } = addPicked([queued('a.txt', 10)], [picked('a.txt', 11, 'file:///other/a.txt')]);
     expect(queue).toHaveLength(2);
+  });
+
+  test('the same picker link (a renamed file picked again) is skipped too: ids stay unique', () => {
+    const renamed = renameQueued([queued('a.txt', 10)], 'file:///cache/a.txt', 'summer');
+    const { queue } = addPicked(renamed, [picked('a.txt', 10)]);
+    expect(queue.map((f) => f.name)).toEqual(['summer.txt']);
   });
 });
 
@@ -176,5 +183,29 @@ describe('outcomePopup', () => {
 
   test('none sent: "0 of 3 sent. Please retry."', () => {
     expect(outcomePopup({ kind: 'partial', sent: 0, total: 3 }).message).toBe('0 of 3 sent. Please retry.');
+  });
+});
+
+describe('renameQueued (Upload rename, 1090)', () => {
+  const queue = [queued('Dog.PNG', 10), queued('backup.tar.gz', 20), queued('README', 30)];
+
+  test('renames only that file: the stem plus its extension, lower-cased as the popup shows it', () => {
+    const next = renameQueued(queue, queue[0].id, 'summer');
+    expect(next.map((f) => f.name)).toEqual(['summer.png', 'backup.tar.gz', 'README']);
+  });
+
+  test('.tar.gz is kept whole; a name without an extension gets none', () => {
+    expect(renameQueued(queue, queue[1].id, 'old')[1].name).toBe('old.tar.gz');
+    expect(renameQueued(queue, queue[2].id, 'notes')[2].name).toBe('notes');
+  });
+
+  test('keeps the order, the id, the link and every other field', () => {
+    const next = renameQueued(queue, queue[0].id, 'summer');
+    expect(next[0]).toEqual({ ...queue[0], name: 'summer.png' });
+    expect(next[1]).toBe(queue[1]);
+  });
+
+  test('an unknown id changes nothing', () => {
+    expect(renameQueued(queue, 'nope', 'x')).toEqual(queue);
   });
 });

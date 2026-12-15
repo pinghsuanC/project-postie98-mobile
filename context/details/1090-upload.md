@@ -1,6 +1,6 @@
 # 1090: Upload
 
-Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry) · 2026-11-17 · Part of [1000 App](1000-app.md)
+Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry; rename 2026-12-15) · 2026-11-17 · Part of [1000 App](1000-app.md)
 
 The "Pending upload" screen (`/upload`, in the `(taskbar)` group), opened from Home's
 "Do you want to upload? Yes". The user picks files into a queue and sends them to the
@@ -53,17 +53,41 @@ outlives the screen. Not kept across app restarts.
   cache copies to clean up. The link stays readable while the app runs (the queue isn't
   kept across restarts anyway).
 - Picked files join the **end** of the queue in pick order, status `queued`. The picker's
-  `uri` is the id; the same document picked again is skipped as the same name and size.
+  `uri` is the id; the same document picked again is skipped (see below).
 - **Size limit:** `MAX_UPLOAD_BYTES` in `config.ts`, 500 MB counted in 1024s (as sizes are
   shown; raised from 100 MB on 2026-11-18). The server has no limit. A file **over** it is
   never added; exactly 500 MB is.
   The rest of the same pick is added.
 - A file the picker gives **no size** for is never added (it can't be checked).
-- A file already queued (same name and size), or twice in one pick, is skipped silently.
+- A file already queued, or twice in one pick, is skipped silently: the same picker link
+  (still true after a rename; added 2026-12-15) or the same name and size (the same document
+  reached another way). Showing the skipped files is an open decision.
+  Why name and size: the queue first used the picker's cache copies, a new path on every pick,
+  so the link couldn't tell a document picked again; name and size could. The links have been
+  the picker's own since 2026-11-17 (above), so both checks now apply.
 - One error popup per pick for files left out (`pickProblem`): one too large → "x is too
   large (2.4 GB). Files can be up to 500 MB."; several → "N files are too large…"; else
   the no-size messages. Too large wins when both happen.
 - ✕ removes a file; Clear all empties the queue; search filters what's shown, not the queue.
+
+## Rename (2026-12-15)
+
+A tap on a **queued** file's name and size (not its ✕) opens **RenameDialog**, the same popup
+as Server status ([1070](1070-server-files.md#rename-2026-12-14), [2010](2010-components.md)),
+with its text (`strings.serverFiles.rename`): the name without its extension in the field,
+the extension after it as `splitFileName` gives it (lower-cased, `.tar.gz` whole). OK
+(`renameQueued`) sets the file's `name` to the stem plus that extension, so `Dog.PNG` becomes
+`summer.png`; the id and the link stay, the row keeps its place, search uses the new name, and
+Upload sends it as `file_name`. Nothing is sent to the server on OK.
+
+- Only `queued` files: waiting, sending and failed rows aren't buttons, and none are while a
+  send runs (FileList gets no `onPressRow` then).
+- Cancel, ✕ and Android's Back close it (Back closes it before anything else). While it's
+  open the screen is hidden from screen readers. Leaving Upload closes it, also when the
+  taskbar opens Properties over it (Upload stays mounted underneath; a focus-effect cleanup
+  closes the popup).
+- Decided 2026-12-15: queued files only; the extension lower-cased as the popup shows it (no
+  change to `RenameDialog`); the popup's text reused from Server status.
 
 ## Connection
 
@@ -88,7 +112,8 @@ Back closes it.
 
 ## Testing menu
 
-`?state=inProgress | partialFailed | tooLarge | success` opens that look with a mock queue
+`?state=inProgress | partialFailed | tooLarge | success | renameOpen` opens that look with a mock queue
+(`renameOpen`: two queued files, the rename popup open on the first; OK renames the mock file)
 (`components/dev/mockUploadQueue.ts`), skipping the connection check (shown as
 Connected). Plain `/upload` is the real empty start.
 

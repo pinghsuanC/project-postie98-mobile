@@ -75,6 +75,11 @@ export type PrepareBatchUploadData = { files: PreparedUpload[] };
 export type FinishBatchUploadRequest = { file_ids: string[] };
 export type FinishBatchUploadData = { file_ids: string[] };
 
+/** `POST /files/rename-file`: `file_name` is the new name without its extension. */
+export type RenameFileRequest = { file_id: string; file_name: string };
+/** The stored name: the new one plus the file's old extension, lower-cased (`holiday.png`). */
+export type RenameFileData = { file_id: string; file_name: string };
+
 /** `GET /health`: no envelope (the server repo's API.md). */
 export type HealthResponse = { status: string };
 

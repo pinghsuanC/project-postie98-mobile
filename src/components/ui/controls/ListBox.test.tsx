@@ -1,6 +1,8 @@
 // ListBox (2010): a sunken white scrolling list of rows, or a line of text when it's empty.
 import { render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+
+import { spacing } from '@/theme';
 
 import { ListBox } from './ListBox';
 
@@ -45,4 +47,20 @@ it('is a list for screen readers, with each row its own stop', async () => {
   await show();
   expect(screen.getByTestId('list').props.accessibilityRole).toBe('list');
   expect(screen.getByTestId('list').props.accessible).not.toBe(true);
+});
+
+describe('row spacing (2010)', () => {
+  const gapOf = () => StyleSheet.flatten(screen.getByTestId('list').props.contentContainerStyle).gap;
+
+  it('rows have a gap between them by default', async () => {
+    await show();
+    expect(gapOf()).toBe(spacing.md);
+  });
+
+  it('packed: rows touch (touch-target rows already space themselves); the padding stays', async () => {
+    await render(<ListBox items={ITEMS} keyOf={keyOf} renderRow={row} emptyText="Nothing" testID="list" packed />);
+    const style = StyleSheet.flatten(screen.getByTestId('list').props.contentContainerStyle);
+    expect(style.gap).toBe(0);
+    expect(style.padding).toBe(spacing.md);
+  });
 });

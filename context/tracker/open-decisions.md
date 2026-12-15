@@ -1,7 +1,8 @@
 # Open Decisions
 
-Not decided yet. Once one is, it becomes a numbered record in `context/details/` (and a row
-in its `README.md`) and leaves this list. Questions already written up in a record stay
+Questions not decided yet, then the planned features. Once a question is decided, it
+becomes a numbered record in `context/details/` (and a row in its `README.md`) and leaves
+this list. Questions already written up in a record stay
 there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (1020).
 
 ## Server routes
@@ -20,6 +21,11 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
   Home, Pairing and Upload errors still need theirs.
 - **Narrow screens:** check every screen at ~360 px wide; the Upload button row is the
   tightest.
+- **Duplicate picks on Upload are skipped silently:** a file already in the queue (same name
+  and size; with the rename part, also the same picker link) isn't added again, and nothing
+  says so (1090). Show which files were skipped, e.g. a popup listing them, like the "too
+  large" one? And should a different file with the same name and size still count as a
+  duplicate?
 - **App icon:** `app.json` still has Expo's default icon, which Android shows on the home
   screen and in its Share menu (the name is now `Postie98`).
 
@@ -27,3 +33,38 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
 
 - **Expo Go → dev build:** when to switch. Sharing (receiving files from the Share menu)
   needs a dev build.
+
+## Future features
+
+<!-- Only change this section when the user asks, through /current-feature future. -->
+
+Planned features, not built yet, grouped by the app's sections (the same ones as the
+prototype's dev menu). Unlike the questions above, these are already wanted, and an item
+stays until the user asks to change or remove it, even once it's built.
+
+### Register
+- User register and login
+
+### Pairing
+- Cancel button on Pairing step 2 (while waiting for the server)
+
+### Server
+- Storage size limit (keep the total below 30 GB)
+- Storage free tier checking (stop working if the current month's quota has been met)
+- Live file statuses on Server status: refresh the list while the screen is open, so a status change (e.g. the PC downloading a file) shows without reopening it
+- Check R2 in the server's `/health` (e.g. a `head_bucket` on the configured bucket), so a wrong bucket name or an R2 token without access fails the deploy's health step right away, not at the phone's first upload (a server repo change)
+
+### Upload
+- Rename files on the phone
+- File previews
+- Chunking larger files (allow up to 10 GB)
+- Cancel during upload
+
+### Device & User (Properties)
+
+### Whole app
+- iOS compatibility (turn it into a web app)
+- Multi-language support (all text is already in `strings.ts`; CJK fonts noted in `context/details/2020-typography.md`)
+- Custom splash screen: Win98 teal background and a pixel-art icon, matching Landing so the handoff doesn't flash. Android 12+ allows only a colour and one centred image (masked to a circle); no text or GIFs. Check it in a release build, not Expo Go
+- Clean up the app's routes, so each screen has one clear route
+- Define how the app handles each kind of error (an expired Cloudflare service token, a revoked device, the server unreachable, and so on), so every screen shows a clear message and what to do next

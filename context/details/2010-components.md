@@ -1,11 +1,12 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
 `Taskbar` (2026-11-16), `ListBox`, `FileList`, `StatusBar`, `ProgressBar`, `Notice`
-(2026-11-17), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28), exported from
+(2026-11-17), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28), `RenameDialog`
+(2026-12-14), exported from
 `src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14);
 `QrCamera`, `QrScanStep` in `src/components/pairing/` (2026-11-17, 2026-11-22). Every
 component planned here is built; `PropertySheet` was dropped (As built 2026-11-28).
@@ -26,7 +27,8 @@ src/components/
 │   ├── controls/     Window, TitleBar, Button, TextField, ListBox, ProgressBar,
 │   │                 StatusBar, StatusDot, GroupBox, PropertyRow, SoonTag, Gif, Icon
 │   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, Balloon,
-│   │                 Terminal, Taskbar, Notice, FileList
+│   │                 Terminal, Taskbar, Notice, FileList, RenameDialog
+│   │                 (+ popupStyles.ts: the overlay both popups share)
 │   └── index.ts      re-exports all of ui/
 ├── pairing/          QrCamera, QrScanStep (camera logic, not ui/; 1080, 1100)
 └── dev/              DevMenu, DevButton (testing menu, see 1020)
@@ -51,8 +53,8 @@ src/components/
 | **Window** | Raised face box + `TitleBar` + padded body | `title`, `onClose?`, `onMinimize?`, `onMaximize?` |
 | **TitleBar** | Navy bar, title, _ ▫ ✕ | A button is enabled **only if its handler is passed**, otherwise greyed out |
 | **Button** | Bevel, press, disabled, icon | `variant`: `default` · `large` (icon above label) · `start` (taskbar). **Pressed:** bevel sinks, content moves 1px via `transform`, padding never changes (no resize). **Disabled:** `disabled` tone + `accessibilityState.disabled`. Touch target ≥ 44×44. **Width:** give a `large` button a width (its `style`, or a parent that stretches it): an auto-width large button with an icon stretched down the screen on Android (Pairing step 1, 1080) |
-| **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` |
-| **ListBox** | Sunken scrolling list | `items`, `renderRow`, `emptyText`, `selectedId?`, `onSelect?`. Selected row: `titleBar` / `titleText` |
+| **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
+| **ListBox** | Sunken scrolling list | `items`, `renderRow`, `emptyText`, `packed?`, `selectedId?`, `onSelect?`. Selected row: `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
 | **StatusBar** | Sunken strip, `|`-separated | `segments` |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
@@ -65,13 +67,14 @@ src/components/
 | Component | What it is |
 |---|---|
 | **Dialog** | Modal popup. `kind`: `error` · `info` · `warning` (built). Not built: `loading` (Gif instead of icon, no buttons, ✕ disabled, closed by the app), planned for Sharing's "Please wait" popup. `disabled` turns off both buttons and the ✕. `heading` (default "Error"), `message`, optional `code` / `details`, `primary`, optional `secondary`. ✕ = secondary, or primary if alone. Focus on primary; `accessibilityRole="alert"` |
+| **RenameDialog** | Modal rename popup on the Dialog's overlay (`popupStyles`): "Rename file", a TextField with the name without its extension, the extension as a muted `suffix`, OK / Cancel. `fileName`, `onSubmit(stem)` (trimmed), `onCancel` (Cancel and ✕), `busy?` (greyed field, "Renaming…", OK / Cancel / ✕ off), `error?` (error-tone line under the field). OK off while the name is blank or unchanged. The field filters to what the server accepts and holds 255 characters (1070) |
 | **ConfirmWindow** | Inline (non-modal) question: prompt, optional note, two buttons |
 | **ResultPopup** | Landing result over the terminal: Gif, message, optional button, title-bar buttons disabled; `offset` hangs it off-screen, content centred in the visible part |
 | **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `text` |
 | **Terminal** | POSTIE98.EXE black window, blinking cursor. `lines` |
 | **Taskbar** | Bottom strip with the Properties "Start" button; lives in the `(taskbar)` layout (Home in every look, Server files, Upload) |
 | **Notice** | One-line icon + text (e.g. bold warning) |
-| **FileList** | ListBox of files, name cut to 20 chars. Server variant: name over "size · type · Uploaded when · status". Upload variant: name · size, then ✕ (queued), % (sending), Waiting or Failed |
+| **FileList** | ListBox of files, name cut to 20 chars. Server variant: name over "size · type · Uploaded when · status". `onPressRow?(id)` makes each server row a button at least `sizes.touchTarget` tall (`rowHint?` for screen readers). Upload variant: name · size, then ✕ (queued), % (sending), Waiting or Failed; `onPressRow?(id)` makes a queued row's name and size a button (the ✕ stays its own) |
 
 The **Unknown** (exists, not known) / **N/A** (doesn't exist) rule for missing values,
 first planned as a `PropertySheet` pattern, lives in `lib/properties.ts` (1110).
@@ -216,6 +219,10 @@ Props added while building, beyond the tables above:
   scrolls inside a scrolling screen). `accessibilityRole="list"`, not `accessible`, so each
   row stays its own screen-reader stop. `emptyText` also carries "Loading…" and error lines.
   `selectedId` / `onSelect` from the table above come when something needs selection.
+  Rows are `spacing.md` (8) apart inside `spacing.md` padding; `packed` (2026-12-15) drops the
+  gap, keeping the padding. **FileList** packs its rows whenever they can be tapped
+  (`onPressRow`, both variants): a tappable row is already `sizes.touchTarget` (44) tall, and
+  the gap on top made Upload's one-line rows about 52 apart, nearly twice what they were.
 - **FileList** (patterns), server variant: `files: FileRow[]` (`{ id, name, size, createdAt,
   status? }`, its own shape: screens map server types to it; `status` is text from
   `strings.ts`), `emptyText`, `now`. Row: name (`trimName`) over a muted caption "size ·
@@ -327,3 +334,23 @@ Props added while building, beyond the tables above:
 - **SoonTag** is no longer beside Properties' Delete registry button (the button works); only
   GroupBox `soon` uses it now. The Button `hint` prop (2026-11-28) is removed: no screen used it
   any more.
+
+## As built (2026-12-14, Rename on Server status, part 1)
+
+- **RenameDialog** (patterns, new): chosen over giving `Dialog` a content slot, since a rename
+  is a small form (typed text, an OK that is sometimes off, a busy look) and `Dialog` stays a
+  message box. Focus goes to the field (`autoFocus`, opening the keyboard), not to OK as in
+  `Dialog`. Same screen-reader rule as `Dialog`: the screen hides its own content while it's
+  open and handles Android's Back. First used by Server status ([1070](1070-server-files.md)).
+- **popupStyles** (`patterns/popupStyles.ts`, new): the overlay, the centred window at
+  `sizes.dialogWidth`, and the button row, moved out of `Dialog` so both popups share them.
+  `Dialog` looks the same.
+- **TextField**: `suffix?` (drawn inside the field after the text) and `autoFocus?`.
+- **FileList**, server variant: `onPressRow?(id)` turns each row into a `Pressable` button with
+  the same label (full name and detail line) and `rowHint?` as its accessibility hint. Without
+  it, rows are plain views as before. A button row is at least `sizes.touchTarget` (44) tall,
+  its two lines centred, so it meets the touch-target rule; plain rows keep their height.
+- **FileList**, upload variant (2026-12-15, Upload rename, 1090): `onPressRow?(id)` and
+  `rowHint?` make a **queued** row's name, size and status one button (its label as before,
+  the hint added, at least `sizes.touchTarget` tall); the ✕ stays a separate button, and
+  waiting / sending / failed rows stay plain. `RenameDialog` is reused there unchanged.

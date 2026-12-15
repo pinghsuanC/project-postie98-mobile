@@ -7,6 +7,8 @@ import type {
   PrepareBatchUploadData,
   PrepareBatchUploadRequest,
   PreparedUpload,
+  RenameFileData,
+  RenameFileRequest,
   SentFilesData,
 } from '@/api/types';
 import { API_PATHS } from '@/constants/config';
@@ -38,4 +40,14 @@ export async function finishBatchUpload(fileIds: string[]): Promise<string[]> {
   const body: FinishBatchUploadRequest = { file_ids: fileIds };
   const data = await request<FinishBatchUploadData>(API_PATHS.finishBatchUpload, { method: 'POST', body, auth: true });
   return data.file_ids;
+}
+
+/**
+ * `POST /files/rename-file` (protected): a new name for one file this phone sent or receives.
+ * `fileName` is the name without its extension; the server keeps the old extension
+ * (lower-cased) and returns the full stored name.
+ */
+export async function renameFile(fileId: string, fileName: string): Promise<RenameFileData> {
+  const body: RenameFileRequest = { file_id: fileId, file_name: fileName };
+  return request<RenameFileData>(API_PATHS.renameFile, { method: 'POST', body, auth: true });
 }

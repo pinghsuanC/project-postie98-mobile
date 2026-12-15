@@ -43,6 +43,10 @@ export type PairingWaitState = (typeof PairingWaitState)[keyof typeof PairingWai
 export const ServerFilesState = {
   EMPTY: 'empty',
   FILES: 'files',
+  /** The mock list with the rename popup open on its first file (1070). */
+  RENAME_OPEN: 'renameOpen',
+  RENAME_BUSY: 'renameBusy',
+  RENAME_ERROR: 'renameError',
 } as const;
 export type ServerFilesState = (typeof ServerFilesState)[keyof typeof ServerFilesState];
 
@@ -51,6 +55,8 @@ export const UploadState = {
   PARTIAL_FAILED: 'partialFailed',
   TOO_LARGE: 'tooLarge',
   SUCCESS: 'success',
+  /** The mock queue with the rename popup open on its first file. */
+  RENAME_OPEN: 'renameOpen',
 } as const;
 export type UploadState = (typeof UploadState)[keyof typeof UploadState];
 

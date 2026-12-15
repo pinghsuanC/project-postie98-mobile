@@ -175,6 +175,28 @@ export const strings = {
     back: 'Back',
     /** The status bar's middle segment once the list has loaded. */
     fileCount: (n: number) => (n === 1 ? '1 file' : `${n} files`),
+    /** What screen readers add to a file row: a tap opens the rename popup. */
+    rowHint: 'Opens rename',
+    /** The rename popup (RenameDialog, 2010). */
+    rename: {
+      title: 'Rename file',
+      label: 'File name',
+      ok: 'OK',
+      cancel: 'Cancel',
+      busy: 'Renaming…',
+      /** What screen readers say for the extension after the field. */
+      extensionLabel: (extension: string) => `Extension ${extension}, kept`,
+      /** The server refused the name (400); shown under the field. */
+      badName: "Use only letters, digits, spaces, '-' and '_'.",
+      /** No answer from the server (or a 5xx); shown under the field, OK tries again. */
+      unreachable: "Can't reach your server. Try again.",
+      /** Any other refusal (401, 403, 422, Cloudflare); shown under the field. */
+      rejected: (status: number) => `The server refused the rename (${status}).`,
+      /** 404: the error Dialog after the popup closes. */
+      gone: 'This file is no longer on the server.',
+      /** 409: the error Dialog after the popup closes. */
+      locked: "Your PC already downloaded this file, so it can't be renamed.",
+    },
   },
   /** File sizes and times in file lists (lib/format.ts). */
   format: {
@@ -210,6 +232,8 @@ export const strings = {
     retryFailed: 'Retry failed',
     /** A queued row's ✕, for screen readers. */
     remove: (name: string) => `Remove ${name}`,
+    /** What screen readers add to a queued row: a tap opens the rename popup (1090). */
+    rowHint: 'Opens rename',
     waiting: 'Waiting',
     failed: 'Failed',
     percent: (n: number) => `${n}%`,
@@ -327,11 +351,15 @@ export const strings = {
       pairingWaitError: 'Step 2 - error',
       serverEmpty: 'Server status - empty',
       serverFiles: 'Server status - files',
+      serverRenameOpen: 'Server status - rename',
+      serverRenameBusy: 'Server status - renaming',
+      serverRenameError: 'Server status - rename error',
       uploadStart: 'Upload - start',
       uploadInProgress: 'Upload - in progress',
       uploadPartialFailed: 'Upload - partial failed',
       uploadTooLarge: 'Upload - file too large',
       uploadSuccess: 'Upload - success',
+      uploadRenameOpen: 'Upload - rename',
       shareReady: 'Shared file to PC',
       shareLoading: 'Shared file - loading',
       shareError: 'Shared file - error',

@@ -21,6 +21,7 @@ export { Balloon } from './patterns/Balloon';
 export { ConfirmWindow } from './patterns/ConfirmWindow';
 export { Dialog, type DialogKind } from './patterns/Dialog';
 export { FileList, type FileRow, type UploadRow } from './patterns/FileList';
+export { RenameDialog } from './patterns/RenameDialog';
 export { Notice } from './patterns/Notice';
 export { ResultPopup } from './patterns/ResultPopup';
 export { Taskbar } from './patterns/Taskbar';
