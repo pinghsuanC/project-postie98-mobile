@@ -40,6 +40,7 @@ export const API_PATHS = {
   sentFiles: '/files/sent',
   prepareBatchUpload: '/files/prepare-batch-upload',
   finishBatchUpload: '/files/finish-batch-upload',
+  renameFile: '/files/rename-file',
 } as const;
 
 /** The headers that carry the Cloudflare Access service token (the server repo's API.md). */
