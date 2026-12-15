@@ -114,6 +114,9 @@ export const STORAGE_LIMIT_GB = 30;
 /** File names longer than this are cut, with "…", in file lists (2010 FileList). */
 export const FILE_NAME_MAX = 20;
 
+/** Most characters in a new file name, without its extension (the server's rename-file limit, 1070). */
+export const RENAME_MAX_LENGTH = 255;
+
 /** expo-secure-store keys. Allowed characters: letters, digits, `.`, `-`, `_`. */
 export const STORAGE_KEYS = {
   privateKey: 'device.private_key',

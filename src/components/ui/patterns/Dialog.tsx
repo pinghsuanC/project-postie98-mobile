@@ -1,5 +1,5 @@
-// Modal popup (2010). `kind`: `error` (drawn red icon), `info` or `warning` (those Icons). Drawn as a full-screen overlay, not an RN
-// `Modal`: a Modal is its own native window and would cover the DEV button, which must stay
+// Modal popup (2010). `kind`: `error` (drawn red icon), `info` or `warning` (those Icons).
+// Drawn as a full-screen overlay (popupStyles), not an RN `Modal`, so the DEV button stays
 // above popups. ✕ does what the secondary button does, or the primary when it's alone.
 // `code` / `details` show in a sunken mono box, each row only when given. `disabled` turns off
 // both buttons and the ✕ (e.g. while the request a confirm started is running).
@@ -12,13 +12,15 @@ import { useEffect, useRef, type ComponentRef } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 
 import { strings } from '@/constants/strings';
-import { colors, layers, sizes, spacing } from '@/theme';
+import { colors, sizes, spacing } from '@/theme';
 
 import { Button } from '../controls/Button';
 import { Icon } from '../controls/Icon';
 import { Window } from '../controls/Window';
 import { Bevel } from '../primitives/Bevel';
 import { Text } from '../primitives/Text';
+
+import { popupStyles } from './popupStyles';
 
 export type DialogKind = 'error' | 'info' | 'warning';
 
@@ -65,8 +67,8 @@ export function Dialog({
   }, []);
 
   return (
-    <View style={styles.overlay} testID={id('overlay')}>
-      <View accessibilityRole="alert" accessibilityViewIsModal style={styles.window} testID={testID}>
+    <View style={popupStyles.overlay} testID={id('overlay')}>
+      <View accessibilityRole="alert" accessibilityViewIsModal style={popupStyles.window} testID={testID}>
         <Window
           title={title ?? heading}
           // No handler = the ✕ is drawn greyed out (TitleBar).
@@ -89,10 +91,10 @@ export function Dialog({
               {hasDetails ? <Row label={strings.ui.dialog.details} value={details} /> : null}
             </Bevel>
           ) : null}
-          <View style={styles.buttons}>
-            <Button ref={primaryRef} label={primary.label} onPress={primary.onPress} disabled={disabled} style={styles.button} />
+          <View style={popupStyles.buttons}>
+            <Button ref={primaryRef} label={primary.label} onPress={primary.onPress} disabled={disabled} style={popupStyles.button} />
             {secondary ? (
-              <Button label={secondary.label} onPress={secondary.onPress} disabled={disabled} style={styles.button} />
+              <Button label={secondary.label} onPress={secondary.onPress} disabled={disabled} style={popupStyles.button} />
             ) : null}
           </View>
         </Window>
@@ -129,28 +131,12 @@ function ErrorIcon({ testID }: { testID?: string }) {
 const icon = sizes.dialogIcon;
 
 const styles = StyleSheet.create({
-  // Covers the screen (no dimming, as in the prototype) and centres the dialog.
-  overlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
-    zIndex: layers.dialog,
-    elevation: layers.dialog,
-  },
-  window: { width: sizes.dialogWidth, maxWidth: '100%' },
   body: { alignItems: 'center' },
   box: { alignSelf: 'stretch' },
   boxInner: { padding: spacing.md, gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.md },
   rowLabel: { width: sizes.dialogLabelWidth },
   rowValue: { flex: 1 },
-  buttons: { flexDirection: 'row', justifyContent: 'center', gap: spacing.md },
-  button: { minWidth: sizes.dialogButtonWidth },
   icon: {
     width: icon.size,
     height: icon.size,

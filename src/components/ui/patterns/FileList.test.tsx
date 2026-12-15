@@ -50,6 +50,42 @@ it('shows emptyText when there are no files', async () => {
   expect(screen.getByText('No files')).toBeTruthy();
 });
 
+describe('pressable rows (server variant, 1070 rename)', () => {
+  const detail = '2.3 MB · JPG · Uploaded Today 4:12 PM';
+
+  test('without onPressRow, rows are not buttons', async () => {
+    await show();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  test('with onPressRow, each row is a button with the full name, its line and a hint', async () => {
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={jest.fn()} rowHint="Opens rename" />);
+    expect(screen.getAllByRole('button')).toHaveLength(FILES.length);
+    const row = screen.getByRole('button', { name: strings.format.rowLabel('holiday-photo.jpg', detail) });
+    expect(row.props.accessibilityHint).toBe('Opens rename');
+  });
+
+  test("a press calls onPressRow with that row's id", async () => {
+    const onPressRow = jest.fn();
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={onPressRow} />);
+    await fireEvent.press(screen.getByRole('button', { name: strings.format.rowLabel('holiday-photo.jpg', detail) }));
+    expect(onPressRow).toHaveBeenCalledWith('f-1');
+  });
+
+  test('a pressable row is at least a touch target tall, its lines centred', async () => {
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={jest.fn()} />);
+    const row = StyleSheet.flatten(screen.getAllByRole('button')[0].props.style);
+    expect(row.minHeight).toBe(sizes.touchTarget);
+    expect(row.justifyContent).toBe('center');
+  });
+
+  test('a plain row is not stretched to a touch target', async () => {
+    await show();
+    const plain = StyleSheet.flatten(screen.getByLabelText(strings.format.rowLabel('holiday-photo.jpg', detail)).props.style);
+    expect(plain.minHeight).toBeUndefined();
+  });
+});
+
 describe('upload variant', () => {
   const rows: UploadRow[] = [
     { id: 'u-1', name: 'holiday-photo.jpg', size: 2.3 * 1024 ** 2, status: 'queued' },

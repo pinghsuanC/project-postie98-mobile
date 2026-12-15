@@ -50,8 +50,8 @@ test('lists the prototype sections in order, after the server config (1100)', ()
   ]);
 });
 
-test('each section has the prototype number of entries (Landing: one, it runs for real)', () => {
-  expect(DEV_ROUTES.map((s) => s.entries.length)).toEqual([5, 1, 3, 4, 6, 2, 5, 3, 2]);
+test('each section has the prototype number of entries, plus Server status\'s rename looks (Landing: one, it runs for real)', () => {
+  expect(DEV_ROUTES.map((s) => s.entries.length)).toEqual([5, 1, 3, 4, 6, 5, 5, 3, 2]);
 });
 
 test('every entry has a label, and no two entries share one', () => {

@@ -71,6 +71,9 @@ export const DEV_ROUTES: DevSection[] = [
     entries: [
       { label: entries.serverEmpty, href: { pathname: '/server-files', params: { state: ServerFilesState.EMPTY } } },
       { label: entries.serverFiles, href: { pathname: '/server-files', params: { state: ServerFilesState.FILES } } },
+      { label: entries.serverRenameOpen, href: { pathname: '/server-files', params: { state: ServerFilesState.RENAME_OPEN } } },
+      { label: entries.serverRenameBusy, href: { pathname: '/server-files', params: { state: ServerFilesState.RENAME_BUSY } } },
+      { label: entries.serverRenameError, href: { pathname: '/server-files', params: { state: ServerFilesState.RENAME_ERROR } } },
     ],
   },
   {

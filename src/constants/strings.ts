@@ -175,6 +175,20 @@ export const strings = {
     back: 'Back',
     /** The status bar's middle segment once the list has loaded. */
     fileCount: (n: number) => (n === 1 ? '1 file' : `${n} files`),
+    /** What screen readers add to a file row: a tap opens the rename popup. */
+    rowHint: 'Opens rename',
+    /** The rename popup (RenameDialog, 2010). */
+    rename: {
+      title: 'Rename file',
+      label: 'File name',
+      ok: 'OK',
+      cancel: 'Cancel',
+      busy: 'Renaming…',
+      /** What screen readers say for the extension after the field. */
+      extensionLabel: (extension: string) => `Extension ${extension}, kept`,
+      /** The server refused the name (400); shown under the field. */
+      badName: "Use only letters, digits, spaces, '-' and '_'.",
+    },
   },
   /** File sizes and times in file lists (lib/format.ts). */
   format: {
@@ -327,6 +341,9 @@ export const strings = {
       pairingWaitError: 'Step 2 - error',
       serverEmpty: 'Server status - empty',
       serverFiles: 'Server status - files',
+      serverRenameOpen: 'Server status - rename',
+      serverRenameBusy: 'Server status - renaming',
+      serverRenameError: 'Server status - rename error',
       uploadStart: 'Upload - start',
       uploadInProgress: 'Upload - in progress',
       uploadPartialFailed: 'Upload - partial failed',
