@@ -12,6 +12,8 @@ export type UploadLook = {
   /** A running upload: which file of how many. */
   sending: { current: number; total: number } | null;
   popup: UploadPopup | null;
+  /** The queued file the rename popup is open on. */
+  rename?: { fileId: string; fileName: string };
 };
 
 const file = (name: string, size: number, status: QueueStatus = 'queued', progress?: number): QueuedFile => ({
@@ -43,6 +45,10 @@ export function mockUploadLook(state: UploadState): UploadLook {
         sending: null,
         popup: pickProblem({ tooLarge: [{ name: 'family-video.mov', uri: 'mock://video', size: 2.4 * 1024 * MB }], unknownSize: [] }),
       };
+    case UploadState.RENAME_OPEN: {
+      const queue = [file('holiday-photo.jpg', 2.3 * MB), file('report-final.pdf', 845 * 1024)];
+      return { queue, sending: null, popup: null, rename: { fileId: queue[0].id, fileName: queue[0].name } };
+    }
     case UploadState.SUCCESS:
       return {
         queue: [],

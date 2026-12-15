@@ -2,6 +2,7 @@
 // the session store (1030); the screen and lib/sendQueue call these.
 import { MAX_UPLOAD_BYTES } from '@/constants/config';
 import { strings } from '@/constants/strings';
+import { splitFileName } from '@/lib/fileName';
 import { formatSize } from '@/lib/format';
 import { matchesName } from '@/lib/search';
 import type { UploadOutcome } from '@/state/session';
@@ -35,9 +36,12 @@ export type AddResult = {
   unknownSize: PickedFile[];
 };
 
-/** Same name and size: taken as the same file picked again. */
-const sameFile = (a: { name: string; size?: number }, b: { name: string; size?: number }) =>
-  a.name === b.name && a.size === b.size;
+/**
+ * Taken as the same file picked again: the same picker link (still true after a rename), or the
+ * same name and size (the same document reached another way, e.g. from Recent or its folder).
+ */
+const sameFile = (a: { uri: string; name: string; size?: number }, b: { uri: string; name: string; size?: number }) =>
+  a.uri === b.uri || (a.name === b.name && a.size === b.size);
 
 /**
  * Adds picked files to the end of the queue, in pick order. Files over the limit or without a
@@ -59,6 +63,15 @@ export function addPicked(queue: QueuedFile[], picked: PickedFile[]): AddResult 
 
 export function removeFile(queue: QueuedFile[], id: string): QueuedFile[] {
   return queue.filter((file) => file.id !== id);
+}
+
+/**
+ * Renames one queued file (1090, Rename): the new stem plus its extension as the rename popup
+ * shows it (`splitFileName`: lower-cased, `.tar.gz` whole). Only the name changes, so the id and
+ * the link stay, and Upload sends the new name as `file_name`.
+ */
+export function renameQueued(queue: QueuedFile[], id: string, stem: string): QueuedFile[] {
+  return queue.map((file) => (file.id === id ? { ...file, name: stem + splitFileName(file.name).extension } : file));
 }
 
 /** The files whose name matches the search. */

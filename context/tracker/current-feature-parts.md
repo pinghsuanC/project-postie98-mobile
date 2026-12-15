@@ -11,5 +11,6 @@ the first one into ## Details of current-feature.md. -->
 
 ## Done
 
+- 2026-12-15: Part 3: Rename queued files on Upload
 - 2026-12-15: Part 2: Rename a file on the server
 - 2026-12-14: Part 1: Rename popup UI
