@@ -62,6 +62,8 @@ export function FileList(props: ServerProps | UploadProps) {
         items={props.files}
         keyOf={(file) => file.id}
         emptyText={props.emptyText}
+        // Tappable rows are touch targets: they space themselves, so no gap (2010).
+        packed={!!onPressRow}
         testID={props.testID}
         renderRow={(file) => <UploadFileRow file={file} onRemove={onRemove} onPress={onPressRow} hint={rowHint} />}
       />
@@ -73,6 +75,7 @@ export function FileList(props: ServerProps | UploadProps) {
       items={props.files}
       keyOf={(file) => file.id}
       emptyText={props.emptyText}
+      packed={!!props.onPressRow}
       testID={props.testID}
       renderRow={(file) => {
         const detail = strings.format.fileDetail({

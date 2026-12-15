@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { strings } from '@/constants/strings';
-import { sizes, tones } from '@/theme';
+import { sizes, spacing, tones } from '@/theme';
 
 import { FileList, type FileRow, type UploadRow } from './FileList';
 
@@ -215,5 +215,24 @@ describe('upload variant', () => {
   it('no rows: the empty text', async () => {
     await render(<FileList variant="upload" files={[]} onRemove={jest.fn()} emptyText="Your upload queue is empty" />);
     expect(screen.getByText('Your upload queue is empty')).toBeTruthy();
+  });
+});
+
+describe('row spacing: tappable rows are packed (2010)', () => {
+  const gapOf = () => StyleSheet.flatten(screen.getByTestId('files').props.contentContainerStyle).gap;
+  const upload: UploadRow[] = [{ id: 'u-1', name: 'a.txt', size: 1, status: 'queued' }];
+
+  test('server rows: a gap without onPressRow, none with it', async () => {
+    await show();
+    expect(gapOf()).toBe(spacing.md);
+    await render(<FileList files={FILES} emptyText="No files" now={NOW} onPressRow={jest.fn()} testID="files" />);
+    expect(gapOf()).toBe(0);
+  });
+
+  test('upload rows: a gap without onPressRow, none with it', async () => {
+    await render(<FileList variant="upload" files={upload} onRemove={jest.fn()} emptyText="" testID="files" />);
+    expect(gapOf()).toBe(spacing.md);
+    await render(<FileList variant="upload" files={upload} onRemove={jest.fn()} onPressRow={jest.fn()} emptyText="" testID="files" />);
+    expect(gapOf()).toBe(0);
   });
 });

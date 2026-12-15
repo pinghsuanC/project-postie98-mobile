@@ -54,7 +54,7 @@ src/components/
 | **TitleBar** | Navy bar, title, _ ▫ ✕ | A button is enabled **only if its handler is passed**, otherwise greyed out |
 | **Button** | Bevel, press, disabled, icon | `variant`: `default` · `large` (icon above label) · `start` (taskbar). **Pressed:** bevel sinks, content moves 1px via `transform`, padding never changes (no resize). **Disabled:** `disabled` tone + `accessibilityState.disabled`. Touch target ≥ 44×44. **Width:** give a `large` button a width (its `style`, or a parent that stretches it): an auto-width large button with an icon stretched down the screen on Android (Pairing step 1, 1080) |
 | **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
-| **ListBox** | Sunken scrolling list | `items`, `renderRow`, `emptyText`, `selectedId?`, `onSelect?`. Selected row: `titleBar` / `titleText` |
+| **ListBox** | Sunken scrolling list | `items`, `renderRow`, `emptyText`, `packed?`, `selectedId?`, `onSelect?`. Selected row: `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
 | **StatusBar** | Sunken strip, `|`-separated | `segments` |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
@@ -219,6 +219,10 @@ Props added while building, beyond the tables above:
   scrolls inside a scrolling screen). `accessibilityRole="list"`, not `accessible`, so each
   row stays its own screen-reader stop. `emptyText` also carries "Loading…" and error lines.
   `selectedId` / `onSelect` from the table above come when something needs selection.
+  Rows are `spacing.md` (8) apart inside `spacing.md` padding; `packed` (2026-12-15) drops the
+  gap, keeping the padding. **FileList** packs its rows whenever they can be tapped
+  (`onPressRow`, both variants): a tappable row is already `sizes.touchTarget` (44) tall, and
+  the gap on top made Upload's one-line rows about 52 apart, nearly twice what they were.
 - **FileList** (patterns), server variant: `files: FileRow[]` (`{ id, name, size, createdAt,
   status? }`, its own shape: screens map server types to it; `status` is text from
   `strings.ts`), `emptyText`, `now`. Row: name (`trimName`) over a muted caption "size ·
