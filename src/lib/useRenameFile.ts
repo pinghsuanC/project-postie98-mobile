@@ -1,13 +1,14 @@
 // The Server status rename (context/details/1070, Rename): the RenameDialog's state, the
 // request (lib/renameFile.ts) and the error Dialog after a 404 / 409, kept out of the screen.
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler } from 'react-native';
 
 import type { SentFile } from '@/api/types';
 import { mockSentFiles } from '@/components/dev/mockSentFiles';
 import { ServerFilesState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
 import { renameServerFile, type RenameOutcome } from '@/lib/renameFile';
+import { usePopupBack } from '@/lib/usePopupBack';
 
 const r = strings.serverFiles.rename;
 
@@ -51,8 +52,11 @@ function testRename(state: ServerFilesState | undefined, now: Date): Rename | nu
  * The rename popup and its error Dialog (1070, Rename). OK sends the new name and keeps the
  * popup busy until the server answers: 200 → `onRenamed` and close; 404 / 409 → close, the
  * Dialog, and `reload`; anything else → the popup's error line, OK tries again. While either
- * is open, Android's Back closes it (the Dialog first), never while busy. In a testing-menu
- * state the list is a mock, so OK only closes the popup.
+ * is open, Android's Back closes it (the Dialog first), never while busy. Leaving the screen
+ * (another one opened on top) closes both; an answer to a rename sent before that still
+ * updates the list but touches no popup, not even one opened since. Once the screen has
+ * closed, an answer changes nothing. In a testing-menu state the list is a mock, so OK only
+ * closes the popup.
  */
 export function useRenameFile({
   testState,
@@ -77,6 +81,20 @@ export function useRenameFile({
       mounted.current = false;
     };
   }, []);
+  // Goes up each time the screen loses focus: an answer to a rename sent before then belongs to
+  // a popup that is gone, so it updates the list but touches no popup (a newer one may be open).
+  const visit = useRef(0);
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        visit.current += 1;
+        // The screen stays mounted under the one on top: coming back must not show these again.
+        setRename(null);
+        setNotice(null);
+      },
+      [],
+    ),
+  );
   const sending = useRef(false);
 
   const openRename = (fileId: string) => {
@@ -87,15 +105,10 @@ export function useRenameFile({
   const closeRename = useCallback(() => setRename((open) => (open?.busy ? open : null)), []);
   const closeNotice = useCallback(() => setNotice(null), []);
 
-  useEffect(() => {
-    if (!rename && !notice) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (notice) closeNotice();
-      else closeRename();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [rename, notice, closeRename, closeNotice]);
+  usePopupBack(!!rename || !!notice, () => {
+    if (notice) closeNotice();
+    else closeRename();
+  });
 
   const submitRename = useCallback(
     async (stem: string) => {
@@ -105,25 +118,30 @@ export function useRenameFile({
         return;
       }
       const { fileId } = rename;
+      const sentOn = visit.current;
       sending.current = true;
       setRename({ ...rename, busy: true, error: undefined });
       const outcome = await renameServerFile(fileId, stem);
       sending.current = false;
       if (!mounted.current) return;
+      // Left the screen meanwhile: the popup was closed then; only the list catches up.
+      const here = visit.current === sentOn;
       switch (outcome.kind) {
         case 'done':
-          setRename(null);
+          if (here) setRename(null);
           onRenamed(fileId, outcome.fileName);
           return;
         case 'gone':
         case 'locked':
           // The list is out of date: say why, and load it again behind the Dialog.
-          setRename(null);
-          setNotice(outcome.kind);
+          if (here) {
+            setRename(null);
+            setNotice(outcome.kind);
+          }
           void reload();
           return;
         default:
-          setRename({ ...rename, busy: false, error: errorLine(outcome) });
+          if (here) setRename({ ...rename, busy: false, error: errorLine(outcome) });
       }
     },
     [rename, testState, onRenamed, reload],

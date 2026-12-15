@@ -5,8 +5,8 @@
 // then unregisters and goes to the server-config screen. The testing menu's not-paired look
 // shows the prototype's Unknown / N/A sheet without checking.
 import { router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Dialog, GroupBox, ProgressBar, PropertyRow, Text, Window } from '@/components/ui';
 import { STORAGE_LIMIT_GB } from '@/constants/config';
@@ -24,6 +24,7 @@ import { useScreenState } from '@/lib/screenState';
 import { unregisterPhone, type UnregisterOutcome } from '@/lib/unregister';
 import { useResetHistory } from '@/lib/useResetHistory';
 import { useConnection } from '@/lib/useConnection';
+import { usePopupBack } from '@/lib/usePopupBack';
 import { useSession } from '@/state/session';
 import { spacing } from '@/theme';
 
@@ -151,14 +152,7 @@ function useUnregisterDialog() {
   }, [resetTo]);
 
   // While a dialog is open, Android's Back closes it (or, while sending, does nothing).
-  useEffect(() => {
-    if (!dialog) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeDialog();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [dialog, closeDialog]);
+  usePopupBack(!!dialog, closeDialog);
 
   return { dialog, openConfirm, closeDialog, confirm };
 }

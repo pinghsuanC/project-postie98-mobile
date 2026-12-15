@@ -56,7 +56,7 @@ fields + button disabled
 | unreachable | "Couldn't reach your server, so this phone wasn't registered. Make sure the server is running, then try again." | none |
 | rejected | "The server couldn't register this phone." | Code = status; Details = `detailText(detail)` (`api/client.ts`: a 422 list becomes `field: message` lines) |
 
-- OK, ✕ or Android Back (`BackHandler`, only while the dialog is open) closes it,
+- OK, ✕ or Android Back (`usePopupBack`, only while the dialog is open and Register is in focus) closes it,
   re-enables the form and clears the status. The names typed stay.
 - While it's open, the form's `ScrollView` has `importantForAccessibility="no-hide-descendants"`
   so TalkBack stays in the dialog (2010 "Dialog and screen readers").

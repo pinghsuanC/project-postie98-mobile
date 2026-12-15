@@ -9,20 +9,6 @@ Managed by `/current-feature`; cleared by `complete` once the whole feature is i
 the notes worked out so far (source, goal, requirements, open questions). `load` moves
 the first one into ## Details of current-feature.md. -->
 
-### Part 2: Popups own Back only while their screen is in focus
-
-- **Source**: `context/reports/2026-12-15-code-review.md`: High "Back on Properties is swallowed",
-  Medium "popup Back logic written five times", Medium "Taskbar reachable while a popup is open".
-- **Goal**: Android Back on Properties always leaves Properties, and a popup on Upload or
-  Server status never acts while another screen is on top.
-- **Requirements (draft)**
-  - One focus-aware hook in `lib/` registers a popup's Back handler only while its screen is
-    focused; Register, Properties, Upload, `useRenameFile` and `QrScanStep` use it.
-  - Server status closes its rename popup and error Dialog when it loses focus, as Upload does.
-  - While a popup is open, the Taskbar can't be tapped or reached by TalkBack.
-- **Open questions**: how the layout learns a popup is open (a session flag, or drawing popups
-  at layout level).
-
 ### Part 3: Log in again after a 401
 
 - **Source**: `context/reports/2026-12-15-code-review.md`: High "no log-in again after a 401". The server enforces
@@ -63,6 +49,8 @@ the first one into ## Details of current-feature.md. -->
   - `localDayNumber` moves to a date helper.
   - Text joined from pieces in `GroupBox` and `StatusBar`; `ID_MASK` into `strings.ts`.
   - `PRESS_SHIFT` and `ON_TOP` into `theme.ts`.
+  - The `QueuedFile.id` comment (`src/lib/uploadQueue.ts`): a re-picked file is caught by its
+    picker link now, not by name and size.
   - Accessibility: a reason for the disabled Unpair; TitleBar wraps, is a header, and hides
     disabled buttons from TalkBack; Back held while server config is checking.
   - To confirm first (unverified): Register dead end after a fingerprint 401; pairing claim
@@ -70,4 +58,5 @@ the first one into ## Details of current-feature.md. -->
 
 ## Done
 
+- 2026-12-15: Part 2: Popups own Back only while their screen is in focus
 - 2026-12-15: Part 1: Document consistency

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Dialog, Gif, Text, TextField, Window } from '@/components/ui';
 import { NAME_MAX_LENGTH, REGISTERED_REDIRECT_MS } from '@/constants/config';
@@ -9,6 +9,7 @@ import { strings } from '@/constants/strings';
 import { cleanName } from '@/lib/names';
 import { registerPhone, validateNames, type RegisterStep } from '@/lib/register';
 import { useScreenState } from '@/lib/screenState';
+import { usePopupBack } from '@/lib/usePopupBack';
 import { sizes, spacing, type TextTone } from '@/theme';
 
 // Register (context/details/1050): two names, then lib/register makes or reuses the key,
@@ -97,14 +98,7 @@ export default function Register() {
   }, [registered]);
 
   // While a dialog is open, Android's Back closes it instead of leaving the screen (2010).
-  useEffect(() => {
-    if (!dialog) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeDialog();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [dialog, closeDialog]);
+  usePopupBack(!!dialog, closeDialog);
 
   return (
     <View style={styles.screen}>

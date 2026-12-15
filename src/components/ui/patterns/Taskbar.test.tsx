@@ -75,3 +75,23 @@ test('the bar has a fixed height, so the filling button cannot stretch it', asyn
   expect(style.height).toBe(sizes.taskbarHeight + 48);
   expect(style.minHeight).toBeUndefined();
 });
+
+describe('disabled (a popup is open on the screen above)', () => {
+  test('the button is off and pressing it does nothing', async () => {
+    const onProperties = jest.fn();
+    await render(<Taskbar onProperties={onProperties} disabled testID="t" />);
+    const button = screen.getByRole('button', { name: strings.taskbar.properties, ...HIDDEN });
+    expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+    await fireEvent.press(button);
+    expect(onProperties).not.toHaveBeenCalled();
+  });
+
+  test('the bar is hidden from screen readers while off, and not otherwise', async () => {
+    await render(<Taskbar onProperties={jest.fn()} disabled testID="t" />);
+    expect(screen.getByTestId('t', HIDDEN).props.importantForAccessibility).toBe('no-hide-descendants');
+    expect(screen.getByTestId('t', HIDDEN).props.accessibilityElementsHidden).toBe(true);
+    await screen.rerender(<Taskbar onProperties={jest.fn()} testID="t" />);
+    expect(screen.getByTestId('t').props.importantForAccessibility).toBe('auto');
+    expect(screen.getByTestId('t').props.accessibilityElementsHidden).toBe(false);
+  });
+});

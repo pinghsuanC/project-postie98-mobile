@@ -7,7 +7,7 @@
 // Screen readers: the overlay blocks touches on the screen behind, but on Android TalkBack can
 // still move into it (`accessibilityViewIsModal` is iOS only). So while a Dialog is open, the
 // screen must hide its own content: `importantForAccessibility="no-hide-descendants"` on the
-// view that holds it. Android's Back button is the screen's to handle too (BackHandler).
+// view that holds it. Android's Back button is the screen's to handle too (usePopupBack).
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
 

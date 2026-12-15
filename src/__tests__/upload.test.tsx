@@ -845,3 +845,45 @@ describe('rename a queued file (1090, Rename)', () => {
     expect(getSession().uploadQueue).toEqual([queued('real.txt')]);
   });
 });
+
+// Another screen on top of Upload (2010, Dialog notes): Back is that screen's, never the
+// hidden popup's; while a popup is open, the Taskbar can't be used to leave it behind.
+describe('popups and the screen on top', () => {
+  const pressBack = () =>
+    act(async () => {
+      [...backHandlers].reverse().some((handler) => handler(BACK_EVENT));
+    });
+  const taskbarButton = () => screen.getByRole('button', { name: strings.taskbar.properties, ...HIDDEN });
+  const taskbarHidden = () => screen.getByTestId('taskbar', HIDDEN).props.importantForAccessibility;
+
+  test('result popup open, Properties on top: Back leaves Properties and the popup is untouched', async () => {
+    getSession().setUploadOutcome({ kind: 'sent', count: 2 });
+    await open();
+    expect(dialog()).toBeTruthy();
+    await act(async () => router.push('/properties'));
+    await pressBack();
+    expect(screen).toHavePathname('/upload');
+    expect(getSession().uploadOutcome).toEqual({ kind: 'sent', count: 2 });
+  });
+
+  test('rename popup open, Properties on top: Back leaves Properties', async () => {
+    getSession().setUploadQueue([queued('Dog.PNG')]);
+    await open();
+    await fireEvent.press(screen.getByRole('button', { name: u.rowLabel('Dog.PNG', '2 KB') }));
+    await act(async () => router.push('/properties'));
+    await pressBack();
+    expect(screen).toHavePathname('/upload');
+  });
+
+  test('while a popup is open the Taskbar button is off and hidden from screen readers', async () => {
+    await open();
+    expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: false });
+    expect(taskbarHidden()).toBe('auto');
+    await act(async () => getSession().setUploadOutcome({ kind: 'sent', count: 1 }));
+    expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: true });
+    expect(taskbarHidden()).toBe('no-hide-descendants');
+    await act(async () => getSession().setUploadOutcome(null));
+    expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: false });
+    expect(taskbarHidden()).toBe('auto');
+  });
+});

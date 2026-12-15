@@ -9,8 +9,8 @@
 // with no request (1090, Rename).
 import { getDocumentAsync } from 'expo-document-picker';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { mockUploadLook } from '@/components/dev/mockUploadQueue';
 import {
@@ -45,6 +45,7 @@ import {
 } from '@/lib/uploadQueue';
 import { connectionSegment, useConnection } from '@/lib/useConnection';
 import { useNow } from '@/lib/useNow';
+import { usePopupBack } from '@/lib/usePopupBack';
 import { getSession, useSession, type UploadSending } from '@/state/session';
 import { spacing } from '@/theme';
 
@@ -101,15 +102,10 @@ export default function Upload() {
 
   // Android Back closes a popup first (Dialog notes, 2010): the rename popup, else the Dialog.
   // (They're never open together: a send can't start or end while renaming.)
-  useEffect(() => {
-    if (!popup && !rename) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (rename) setRename(null);
-      else closePopup();
-      return true;
-    });
-    return () => sub.remove();
-  }, [popup, rename, closePopup]);
+  usePopupBack(!!popup || !!rename, () => {
+    if (rename) setRename(null);
+    else closePopup();
+  });
 
   // FileList makes only queued rows tappable, and none while a send runs (it would send the
   // old name: onPressRow is off then).

@@ -39,6 +39,7 @@ jest.mock('@/api/files', () => ({
 }));
 
 const s = strings.serverFiles;
+const HIDDEN = { includeHiddenElements: true };
 const NOW = new Date(2026, 10, 13, 18, 0);
 const at = (date: Date) => Math.floor(date.getTime() / 1000);
 
@@ -499,6 +500,108 @@ describe('rename popup', () => {
       await press(r.ok);
       expect(popup()).toBeNull();
       expect(mockRenameFile).not.toHaveBeenCalled();
+    });
+
+    // Another screen on top of Server status (2010, Dialog notes): Back is that screen's, and
+    // leaving closes the popups; a rename already sent still lands in the list.
+    describe('with another screen on top', () => {
+      const taskbarButton = () => screen.getByRole('button', { name: strings.taskbar.properties, ...HIDDEN });
+      const taskbarHidden = () => screen.getByTestId('taskbar', HIDDEN).props.importantForAccessibility;
+
+      test('popup open, Properties on top: Back leaves Properties, and coming back the popup is closed', async () => {
+        await open();
+        await fireEvent.press(row('holiday-photo.jpg'));
+        await act(async () => router.push('/properties'));
+        await pressBack();
+        expect(screen).toHavePathname('/server-files');
+        expect(popup()).toBeNull();
+        expect(hidden()).toBe('auto');
+      });
+
+      test('the error Dialog closes too when another screen opens on top', async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await rename.fail(new ApiError(404, 'File not found.'));
+        expect(notice()).toBeTruthy();
+        await act(async () => router.push('/properties'));
+        await pressBack();
+        expect(screen).toHavePathname('/server-files');
+        expect(notice()).toBeNull();
+      });
+
+      test('a rename sent before leaving still updates the list, and opens nothing', async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await rename.answer('summer.jpg');
+        await pressBack();
+        expect(screen).toHavePathname('/server-files');
+        expect(popup()).toBeNull();
+        expect(screen.getByText('summer.jpg')).toBeTruthy();
+      });
+
+      test('a refused name answered after leaving opens nothing', async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await rename.fail(new ApiError(400, 'File name must be 1-255 letters'));
+        await pressBack();
+        expect(popup()).toBeNull();
+        expect(notice()).toBeNull();
+      });
+
+      test("a 404 answered after leaving opens no Dialog", async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await rename.fail(new ApiError(404, 'File not found.'));
+        await pressBack();
+        expect(notice()).toBeNull();
+      });
+
+      // Leave while renaming, come back and open another file before the first answer comes.
+      async function leaveAndOpenAnother() {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await pressBack();
+        await fireEvent.press(row('report-final.pdf'));
+        return rename;
+      }
+
+      test("a late 200 updates the list but leaves the other file's popup open", async () => {
+        const rename = await leaveAndOpenAnother();
+        await rename.answer('summer.jpg');
+        expect(popup()).toBeTruthy();
+        expect(field().props.value).toBe('report-final');
+        expect(screen.getByText('summer.jpg', HIDDEN)).toBeTruthy();
+      });
+
+      test("a late refusal leaves the other file's popup as it was", async () => {
+        const rename = await leaveAndOpenAnother();
+        await rename.fail(new ApiError(400, 'File name must be 1-255 letters'));
+        expect(field().props.value).toBe('report-final');
+        expect(screen.queryByText(r.badName)).toBeNull();
+      });
+
+      test('a late 404 opens no Dialog over the other popup', async () => {
+        const rename = await leaveAndOpenAnother();
+        await rename.fail(new ApiError(404, 'File not found.'));
+        expect(notice()).toBeNull();
+        expect(field().props.value).toBe('report-final');
+      });
+
+      test('while a popup is open the Taskbar button is off and hidden from screen readers', async () => {
+        await open();
+        expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: false });
+        expect(taskbarHidden()).toBe('auto');
+        await fireEvent.press(row('holiday-photo.jpg'));
+        expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: true });
+        expect(taskbarHidden()).toBe('no-hide-descendants');
+        await press(r.cancel);
+        expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: false });
+        expect(taskbarHidden()).toBe('auto');
+      });
     });
   });
 
