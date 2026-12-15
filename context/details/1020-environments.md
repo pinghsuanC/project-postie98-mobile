@@ -8,8 +8,8 @@ of `__DEV__` (which hides it in every installed build).
 ## Variables
 
 Both need the `EXPO_PUBLIC_` prefix to reach the app, are public (readable from the APK),
-and are read **only** in `src/constants/config.ts`. Set them in `.env` locally and in each
-`eas.json` profile's `env` block; `.env*` stay gitignored, with a committed `.env.example`.
+and are read **only** in `src/constants/config.ts`. Set them in `.env` locally (and, once EAS builds start, in each
+`eas.json` profile's `env` block: there's no `eas.json` yet); `.env*` stay gitignored, with a committed `.env.example`.
 
 | Variable | Meaning | Example |
 |---|---|---|

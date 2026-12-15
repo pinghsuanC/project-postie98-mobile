@@ -110,7 +110,7 @@ stretches to its window's width, never had it. See the Button note in 2010.
   `router.dismissTo('/home')`: back to the Home under Pairing, or Home when there is none.
   That Home checked before pairing and found no PC, so `useConnection` shows "paired" when the
   check said "unpaired" but the session now has a paired PC (no second check, no flash of
-  "Checking…"). Upload and Server status read the same hook.
+  "Checking…"). Upload, Server status and Properties read the same hook.
 - **Any failure** (404 invalid / expired / used code, 409 this phone or that PC already
   paired, 401, 403, 5xx, no answer): the one message, decided 2026-11-19 (the prototype's).
   Back returns to step 1 (`router.back()`, or step 1 when there's nothing behind), where Open

@@ -35,8 +35,10 @@ flowchart LR
    phone pairs with one PC.
 4. **Home**: greets you with a quote of the day, checks the connection to your server, and
    asks whether you want to upload.
-5. **Server files**: see and search the files already on the server.
-6. **Upload**: add files to the queue and send them to your PC, with progress for each file.
+5. **Server files**: see and search the files you sent that your PC hasn't downloaded yet,
+   and tap one to rename it on the server.
+6. **Upload**: add files to the queue, tap one to rename it, and send them to your PC, with
+   progress for each file.
 
 From then on, the app checks the server and signs in by itself each time it starts, and
 opens Home. If the tunnel ever turns the phone away (say the key was replaced), it goes back

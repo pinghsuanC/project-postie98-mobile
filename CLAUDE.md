@@ -11,8 +11,10 @@ through my own FastAPI server. Server + desktop client live in a separate repo
 ## Context
 
 Related material lives under `context/`:
-- `context/prototypes/`: screenshots of the planned screens, named after the page they show.
-- `context/requirements/`: requirements for specific features.
+- `context/prototypes/`: screenshots of the planned screens, named after the page they show,
+  and an HTML prototype in `temp/index.html` (the `prototype` entry in `.claude/launch.json`).
+- `context/requirements/`: requirements for specific features, created when a feature has a
+  prompt file (none yet).
 - `context/details/`: numbered design details by area (1000s app and app state,
   2000s UI: components, typography, colours, GIFs). Its `README.md`
   lists them. Read the relevant one before changing those areas.
@@ -27,25 +29,24 @@ Related material lives under `context/`:
   numbered record in `context/details/` and leaves the list), then `## Future features`,
   the planned-features list: change that only when the user asks, through
   `/current-feature future`.
+- `context/reports/` (gitignored): dated review reports from the agents below, e.g.
+  `2026-12-15-code-review.md`. Working notes; decisions go to the tracker and records.
 
-## Skills
+## Skills and agents
 
-- `/current-feature load [prompt-file | description]`: plan the next part of a feature into
-  the tracker (or the next stored part, with no input); a large feature is split into parts
-  with a `feature-branch-*` branch.
-- `/current-feature start`: create the part branch from the feature branch (or `main`),
-  write tests first, implement.
-- `/current-feature review`: run checks, show coverage, review scope, quality, reusability
-  and exposed env variables. Read-only.
-- `/current-feature complete-part`: make the part's single commit (after approval), push
-  and open a PR into the feature branch. The scope stays.
-- `/current-feature complete`: wrap up the whole feature (after approval) and open a PR
-  into `main`, from a wrap-up branch cut from the feature branch (or, for a single-part
-  feature, from its branch).
-- `/current-feature future <description>`: append planned features to `## Future features`
-  in `context/tracker/open-decisions.md`.
-- `/code-reviewer [path | --changed]`: read-only report of exposed secrets, unused code,
-  values outside `src/constants/`, text outside `strings.ts`, and components to refactor.
+Skills (`.claude/skills/`; each `SKILL.md` lists its actions):
+- `/current-feature`: plan, build, review and merge a feature in parts (`load`, `start`,
+  `review`, `complete-part`, `complete`, `future`). Its `SKILL.md` has the branch and PR flow.
+- `/code-reviewer [path | --changed]`: rule-by-rule cleanup report: exposed secrets, unused
+  code, values outside `src/constants/`, text outside `strings.ts`, components to refactor.
+- `/ui-reviewer [route ... | --changed]`: screens on a running Android device: UI rules,
+  layout and accessibility.
+
+Agents (`.claude/agents/`, read-only, run as subagents; save reports in `context/reports/`):
+- `project-reviewer`: whole-project review with a fresh eye, graded High / Medium / Low.
+- `docs-checker <levels>`: README and `context/` records against the code, by level
+  (`1000`, `2000`, a record number, `readme`, `index`, `all`).
+- `self-cleansing`: CLAUDE.md, the skills, the agents and `.claude` settings.
 
 ## Commands
 
@@ -63,29 +64,28 @@ npx expo-doctor           # check dependency versions and config
 On Windows PowerShell, pass npm flags through `expo install` as `"--" --dev`, or they're
 dropped.
 
-Server for local dev runs on my PC: `uvicorn server:app --host 0.0.0.0 --port 8000`.
+The local server runs on my PC from the server repo's `server/` folder; how to start it
+(host and port, Tailscale or LAN) is in `../file-dropper/CLAUDE.md`.
 The app reads the server URL from `EXPO_PUBLIC_API_BASE_URL` (in `.env`), only in
 `src/constants/config.ts`, never hard-coded.
 
 ## How the app works
 
-0. **Server config** (1100): before Landing, a phone with no `device_id`, no Cloudflare values
-   (except on local), or refused by Cloudflare scans the PC's server-config QR
-   (`{ cloudflare_client_id, cloudflare_access_key }`), checks it with `GET /health`, and keeps
-   it in secure storage. Every launch then calls `GET /health` first.
-1. **Device identity**: on first launch, generate an Ed25519 key pair. The private key is stored
-   ONLY in `expo-secure-store`. Device fingerprint = SHA-256 hex of the Android ID (`expo-application`).
-2. **Register**: `POST /auth/register` → save `device_id` in secure storage.
-3. **Login**: `POST /auth/challenge` → sign → `POST /auth/verify-challenge` → session token (kept in memory).
-   Verify-challenge also sends the same `fingerprint` as register.
-   If `/auth/challenge` or `/auth/verify-challenge` returns 404, the server forgot this device: clear the device storage
-   (`device_id`, names, key) and go to Register (1010).
-4. **Pairing** (M7): scan the desktop's pairing QR (`{ pairing_token }`) → claim it on the server.
-5. **Send files** (1090): pick files → `POST /files/prepare-batch-upload` → PUT each file to its
-   `upload_url`, one at a time → `POST /files/finish-batch-upload` with the ids whose PUT worked.
-6. **Unregister** (1055): Properties' Delete registry from server → confirm → `POST /auth/unregister`.
-   On 200 (or 403, already revoked) clear the device, the Cloudflare values and the session, and
-   reset the history to Server config. A 409 (files still waiting) changes nothing.
+Each step's details are in its record (`context/details/`); 1000 has the screen map and 1010
+the start-up order.
+
+0. **Server config** (1100): scan the PC's server-config QR, check it with `GET /health`, keep
+   the Cloudflare values in secure storage. Every launch calls `GET /health` first.
+1. **Register** (1050): make an Ed25519 key pair (or reuse a stored key), `POST /auth/register`,
+   save `device_id`. Fingerprint = SHA-256 hex of the Android ID (`expo-application`).
+2. **Log in** (1010): `POST /auth/challenge` → sign → `POST /auth/verify-challenge` → session
+   token, kept in memory. A 404 from either means the server forgot this phone: clear the
+   device and go to Register.
+3. **Pairing** (1080): scan the PC's pairing QR (`{ pairing_token }`), claim it on the server.
+4. **Send files** (1090): `prepare-batch-upload` → PUT each file to its `upload_url`, one at a
+   time → `finish-batch-upload` with the ids whose PUT worked.
+5. **Unregister** (1055): Delete registry from server on Properties → `POST /auth/unregister`;
+   on 200 or 403 the phone forgets the device, the Cloudflare values and the session.
 
 The same flows from the server's side, with sequence diagrams, what each check protects
 against and known gaps: `../file-dropper/docs/auth.md` and `../file-dropper/docs/file-transfer.md`
@@ -114,28 +114,25 @@ send them to R2 either.
 
 Built routes the phone uses (from `API.md`, 2026-12-15). Every route can also return 422.
 Protected routes can also return 401 (no or expired session) and 403 (device revoked).
-Sessions are meant to expire after 24 h, but the server doesn't enforce it yet (`docs/auth.md`,
-Known gaps), so today a 401 means an unknown or revoked session.
+Sessions expire after 24 h, so a 401 means an expired, unknown or revoked session.
 
 | Route | Auth | Body | Returns `data` | Errors |
 |---|---|---|---|---|
-| `GET /health` | — | — | `{ "status": "ok" }` (no envelope) | — |
+| `GET /health` | — | — | `{ "status": "ok" }` (no envelope) | 503 database unavailable |
 | `POST /auth/register` → 201 | — | `name, platform ("android"), public_key, fingerprint` | `{ device_id }` | 400 bad / non-Ed25519 key · 409 key already registered |
 | `POST /auth/challenge` | — | `device_id` | `{ challenge }` | 404 unknown device (clear the device, go to Register) · 403 revoked |
 | `POST /auth/verify-challenge` | — | `device_id, challenge, signature, fingerprint` | `{ token }` | 401 any failure (incl. fingerprint mismatch) · 403 revoked · 404 unknown device (clear the device, go to Register) |
 | `GET /auth/me` | ✓ | — | `{ device_id, name, platform }` | |
 | `POST /auth/unregister` | ✓ | — | `{ device_id }` | 409 files still `pending` / `uploaded` (nothing changed) · 403 already revoked |
 | `GET /devices/paired` | ✓ | — | `{ device: { device_id, name, platform, paired_at } \| null }` (null = not paired, still 200) | |
-| `POST /pairing-request/claim` | ✓ | `pairing_token` (from the PC's QR: JSON `{ pairing_token }`; a `server_url` key, if any, is ignored) | `{ paired_with: { device_id, name, platform } }` | 404 invalid / expired / used code · 409 this phone or that PC already paired |
+| `POST /pairing-request/claim` | ✓ | `pairing_token` (from the PC's QR: JSON `{ pairing_token }`, 1080) | `{ paired_with: { device_id, name, platform } }` | 404 invalid / expired / used code · 409 this phone or that PC already paired |
 | `GET /files/sent` | ✓ | — | `[{ file_id, file_name, size, status ("pending" \| "uploaded"), receiver_name, created_at }]` (newest first; `[]` when none) | |
-| `POST /files/prepare-upload` → 201 | ✓ | `file_name, size, content_type, checksum, receiver_id` | `{ file_id, upload_url }` | 404 receiver unknown / revoked |
-| `POST /files/finish-upload` | ✓ | `file_id` | `{ file_id }` | 404 not found / not yours · 409 not `pending`, or upload missing / wrong size |
 | `POST /files/prepare-batch-upload` → 201 | ✓ | `receiver_id, files: [{ client_ref, file_name, size, content_type, checksum }]` | `{ files: [{ client_ref, file_id, upload_url }] }` | 404 receiver unknown / revoked |
 | `POST /files/finish-batch-upload` | ✓ | `file_ids` | `{ file_ids }` | 404 some ids not found / not yours / not `pending` · 409 an upload missing / wrong size (none marked; partial success is planned, see `docs/file-transfer.md` Enhancements) |
 | `POST /files/rename-file` | ✓ | `file_id, file_name` (the new name without extension: 1–255 letters, digits, spaces, `-`, `_`) | `{ file_id, file_name }` (the stored name: old extension kept, lower-cased) | 400 bad name · 403 not sender / receiver · 404 not found · 409 can no longer be renamed (`downloaded` / `deleted`) |
 
 Not built yet (🚧 in `API.md`): `POST /devices/{device_id}/revoke`,
-`POST /files/cancel`, `welcome_gif` in `/auth/me`, and a pairing code on register (M7).
+`POST /files/cancel` and `welcome_gif` in `/auth/me`.
 No GIF or quote routes.
 
 Field names are snake_case and must match the server's Pydantic models — a mismatch is a 422.
@@ -198,27 +195,21 @@ Check the server's `/docs` page when unsure; do not guess field names.
   assertion before implementing.
 - Jest with the `jest-expo` preset, `@testing-library/react-native` for components.
   Test files end in `-test.ts(x)` or `.test.ts(x)`. `render` is async: `await render(...)`.
-- Unit test the logic first: PEM wrapping, sign/verify round trip, checksum, API client error handling.
+- Logic in `lib/` and `api/` gets unit tests; screens get `@testing-library/react-native` tests.
 - Mock `expo-secure-store` and `fetch`; tests never hit the real server or R2.
 
 ## Git workflow
 
-- Work on `feature/<name>` part branches created by `/current-feature start`. A feature
-  split into parts collects them on its `feature-branch-<name>` branch (named in the
-  tracker's `## Scope`) until `/current-feature complete` merges it into `main`. Don't
-  commit to `main` directly.
-- One commit per part, made by `/current-feature complete-part` (or `complete` for a
-  single-part feature), with a plain-English subject under 60 characters.
+The branch, commit and PR flow (part branches, feature branches, the wrap-up branch) is in
+the `/current-feature` skill. Rules for every session:
+
+- Don't commit to `main` directly; changes reach `main` through a PR. Never force-push.
+- `feature-branch-*` branches also take changes only through PRs: a repository rule requires
+  the 3 CI checks, so a direct push is refused (`GH013`).
 - No attribution in commits or PRs: no `Co-Authored-By` trailer, no "Generated with
   Claude Code" line.
-- Changes reach `main` through a PR. Never force-push.
-- `feature-branch-*` branches also take changes only through PRs: a repository rule
-  requires the 3 CI checks, so a direct push is refused (`GH013`).
-- CI (`.github/workflows/ci.yml`) runs lint, type check and unit tests on every PR into
-  `main` or a `feature-branch-*` middle branch, and every push to `main`. A same-repo,
-  non-draft PR is squash-merged into its base and its branch deleted once all three pass,
-  so don't merge PRs by hand. That auto-merge doesn't
-  start another run on `main` (GitHub doesn't trigger workflows from `GITHUB_TOKEN`
-  merges); the PR run already tested the merged result.
+- CI (`.github/workflows/ci.yml`) runs lint, type check and unit tests on PRs into `main` or a
+  `feature-branch-*`, and pushes to `main`, and squash-merges a passing same-repo, non-draft
+  PR. Don't merge PRs by hand.
 - Don't turn on Auto-fix for CI on a PR, and don't offer to. If a check fails, report it
   and fix it on the branch only when asked.

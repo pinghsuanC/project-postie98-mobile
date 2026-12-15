@@ -86,14 +86,13 @@ screen's source file and the components it uses.
 - **Expo Go's overlay**: the round gear button with a **Tools** label in the top right
   belongs to Expo Go, not the app. Leave it out of every check.
 
-### 1. UI rules (from `CLAUDE.md`)
+### 1. UI rules (from the design records)
 
-- Colors only from `theme.ts`: face `#c0c0c0`, desktop `#008080`, title bar `#000080`.
-- Square corners, no shadows, 2px bevels: raised is white top/left and black bottom/right;
-  sunken is the reverse with a white inside. Pressed buttons invert their bevel.
-- Text 11–13px, pixel-style font.
-- Screens built from `Window`, `TitleBar`, `Button`, `TextField`, `ListBox`, `StatusBar`,
-  `ProgressBar`.
+The rules live in `context/details/`, not here: read `2000-ui.md` (the look), then the
+record for what's on screen: `2010-components.md` (components, their props and looks),
+`2020-typography.md` (text roles, sizes, fonts), `2030-colors.md` (colour names, contrast).
+Values come from `src/theme.ts`; the shared components are listed in
+`src/components/ui/index.ts`. Report what differs from those, quoting the record line.
 
 ### 2. Layout
 
@@ -120,8 +119,8 @@ item with the node's text or label, so the user can find it.
    (shown as `enabled: false`); checkboxes, toggles and selected list items expose checked
    or selected. Progress bars expose their value (`aria-valuenow`, `aria-valuemin`,
    `aria-valuemax`, or `accessibilityValue`).
-4. **Touch targets.** At least 48×48dp. The small Windows 98 look can draw smaller buttons,
-   but `hitSlop` should bring the tap area up to 48dp.
+4. **Touch targets.** At least `sizes.touchTarget` (44×44dp, `src/theme.ts`). The small
+   Windows 98 look can draw smaller buttons, but `hitSlop` should bring the tap area up to 44dp.
 5. **Text fields.** Each `TextField` has a label (visible, or `aria-label`), and errors are
    announced (`aria-live` / `accessibilityLiveRegion="polite"` on the error text).
 6. **Contrast.** Text against its background meets 4.5:1 (3:1 for text 18px+ or bold

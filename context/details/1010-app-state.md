@@ -40,11 +40,11 @@ Unregister ([1055](1055-unregister.md)) also clears the Cloudflare values, the s
 |---|---|---|
 | `deviceId`, `userName`, `deviceName` | Start-up | Copies of the stored values (`setIdentity`); `deviceName` then replaced by `/auth/me`'s `name` |
 | Session token | Login (challenge → sign → verify) | **Never stored or logged**; every app start logs in again. `api/client.ts` reads it with `getSession()`; screens never pass it |
-| `pairedWith` (`{ pcName, deviceId }`, or none) | Home's connection check (`GET /devices/paired`, [1060](1060-home.md)), and Pairing step 2 ([1080](1080-pairing.md)) | Not stored, so it can't go stale. Start-up leaves it `null`. `deviceId` is the upload's `receiver_id` |
+| `pairedWith` (`{ pcName, deviceId }`, or none) | Every connection check (`GET /devices/paired`, [1060](1060-home.md)): Home, Upload, Server status and Properties, through `useConnection`; and Pairing step 2 ([1080](1080-pairing.md)) | Not stored, so it can't go stale. Start-up leaves it `null`. `deviceId` is the upload's `receiver_id` |
 | `pairingToken` | Pairing step 1 | The scanned code, from step 1 to step 2 only; step 2 clears it as it starts ([1080](1080-pairing.md)) |
 | Daily quote | Home, when it opens and when the day changes | Home bubble. No server route: `quoteForDate()` picks from `assets/quotes.json` ([1060](1060-home.md)); the store starts with the first entry |
 | GIF picks | Start-up, once | Added with its feature: [2040](2040-gifs.md) |
-| Upload queue | Upload screen | Sent files leave the queue as soon as they're done (they're on the Server page). On leaving `/upload`, failed files are dropped; only in-progress and waiting files are kept. Not kept across app restarts |
+| Upload queue | Upload screen | Sent files leave the queue as soon as they're done (they're on the Server page). On leaving `/upload`, failed files are dropped; queued, waiting and sending files are kept. Not kept across app restarts |
 | Upload send state (`uploadSending`, `uploadOutcome`) | A running send ([1090](1090-upload.md)) | Which send is running and how far it got; how the last one ended, until its popup closes |
 
 ## Start-up (what Landing does)

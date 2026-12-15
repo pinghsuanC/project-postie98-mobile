@@ -64,8 +64,9 @@ src/app/
 - Screen states (success, failed, errors, camera note) are states of one route, not
   routes, so Back never steps between states.
 - The taskbar is on Home, Server files and Upload only.
-- Landing stays the entry route; once start-up is built it moves on with
-  `router.replace`, so Back can't return to it.
+- Landing stays the entry route. Start-up moves on from it with `router.replace`, so Back
+  can't return to it; when the server config is needed it replaces Landing with
+  `/update-server-config` ([1100](1100-server-config.md)).
 - **No `index.tsx` in sub-folders (Windows):** Expo's typed-routes generator types
   `pairing\index.tsx` as `/pairing/index` on Windows (it strips `/index` before turning
   `\` into `/`). Routing works, but `href="/pairing"` fails the type check. Name

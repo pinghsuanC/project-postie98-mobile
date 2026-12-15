@@ -36,12 +36,14 @@ The desktop shows it as JSON, apart from the pairing QR code:
 `lib/startup.ts` returns `serverConfig`, and Landing does `router.replace('/update-server-config')`
 with no popup, when:
 
-1. no `device_id` is stored (a new phone, or one the server forgot), unless the config was
-   already done in this launch;
+1. no `device_id` is stored (a new phone, or one the server forgot);
 2. no Cloudflare values are stored and `CLOUDFLARE_ACCESS_REQUIRED` (`APP_ENV` isn't `local`:
    on local the phone talks to uvicorn directly);
 3. Cloudflare refused a start-up call: the `GET /health` every start-up now runs first, or
    challenge / verify / `/auth/me` after it.
+
+Conditions 1 and 2 don't apply once the config was already done in this launch; condition 3
+always does.
 
 It also shows after Delete registry from server ([1055](1055-unregister.md)): Properties
 resets the history to this screen, with the device, the Cloudflare values and the "done this

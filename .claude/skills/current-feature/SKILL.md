@@ -141,7 +141,6 @@ Run all of these and report each result:
 
 ```bash
 npm test
-npx jest --coverage
 npx tsc --noEmit
 npm run lint
 ```
@@ -170,7 +169,7 @@ Plan the next part into `## Details`.
 2. Run **Local branch cleanup**.
 3. Work out what to load:
    - **Prompt file given**: find it. Try the path as given, then search
-     `context/requirements/`, then the rest of `context/`. If several files match, ask which
+     `context/requirements/` (if it exists), then the rest of `context/`. If several files match, ask which
      one. If none match, say so and stop.
    - **Description given**: use it.
    - **Nothing given**: take the first part under `## Next` in the parts file. If that's
@@ -186,7 +185,9 @@ Plan the next part into `## Details`.
      into `main`.
 5. Read the related material:
    - matching screenshots in `context/prototypes/`
-   - the "How the app works", API contract, crypto and UI rules in `CLAUDE.md`
+   - the matching records in `context/details/` (its `README.md` lists them)
+   - the rules in `CLAUDE.md`, and the server's `A:/Coding/file-dropper/API.md` for any
+     route the part calls
    - existing code the part touches
 6. Write `## Details` for **this part only**, with these sections. Where the source is
    unclear, write the question under **Open questions** instead of guessing.
@@ -194,8 +195,8 @@ Plan the next part into `## Details`.
    - **Goal**: one or two sentences
    - **Requirements**: a checklist, one item per testable behavior
    - **Out of scope**: what this part does not include (name the later parts)
-   - **API routes**: each server route used, with request and response fields from the
-     contract in `CLAUDE.md`
+   - **API routes**: each server route used, with request and response fields from
+     `API.md` (CLAUDE.md's routes table is a summary; `API.md` wins)
    - **Screens and components**: Expo Router screens in `src/app/` and components to
      add or reuse
    - **Test plan**: the unit tests to write first, per requirement, per API route and per
