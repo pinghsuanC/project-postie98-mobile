@@ -1,6 +1,6 @@
 # 1010: App state and session
 
-Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · updated 2026-12-13 (unregister: the server wipes the public key; the phone also forgets the Cloudflare values, [1055](1055-unregister.md)) · Part of [1000 App](1000-app.md)
+Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · updated 2026-12-13 (unregister: the server wipes the public key; the phone also forgets the Cloudflare values, [1055](1055-unregister.md)) · updated 2026-12-15 (`openPopups`, the popup-open flag for the Taskbar) · Part of [1000 App](1000-app.md)
 
 Register's own flow (form, register → save → log in, error dialogs) is in
 [1050](1050-register.md).
@@ -46,6 +46,7 @@ Unregister ([1055](1055-unregister.md)) also clears the Cloudflare values, the s
 | GIF picks | Start-up, once | Added with its feature: [2040](2040-gifs.md) |
 | Upload queue | Upload screen | Sent files leave the queue as soon as they're done (they're on the Server page). On leaving `/upload`, failed files are dropped; queued, waiting and sending files are kept. Not kept across app restarts |
 | Upload send state (`uploadSending`, `uploadOutcome`) | A running send ([1090](1090-upload.md)) | Which send is running and how far it got; how the last one ended, until its popup closes |
+| `openPopups` (the popup-open flag) | `usePopupBack` ([2010](2010-components.md)): +1 while a popup is open on the focused screen, −1 when it closes, the screen loses focus or unmounts | Above 0, the `(taskbar)` layout turns the Taskbar's Properties button off. A count rather than a boolean, so one screen's blur and the next one's focus can't undo each other whatever order they run in; never below 0 (a reset can zero it while a popup is still mounted) |
 
 ## Start-up (what Landing does)
 

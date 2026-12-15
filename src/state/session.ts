@@ -39,6 +39,12 @@ type SessionState = {
   uploadQueue: QueuedFile[];
   uploadSending: UploadSending | null;
   uploadOutcome: UploadOutcome | null;
+  /**
+   * How many popups are open on the screen in focus (usePopupBack): over 0, the Taskbar's
+   * Properties button is off. A count, not a flag, so one screen's blur and the next one's
+   * focus can't undo each other whatever order they run in.
+   */
+  openPopups: number;
 };
 
 type SessionActions = {
@@ -51,6 +57,8 @@ type SessionActions = {
   updateQueuedFile: (id: string, change: Partial<Omit<QueuedFile, 'id'>>) => void;
   setUploadSending: (sending: UploadSending | null) => void;
   setUploadOutcome: (outcome: UploadOutcome | null) => void;
+  popupOpened: () => void;
+  popupClosed: () => void;
   reset: () => void;
 };
 
@@ -67,6 +75,7 @@ const initialState = (): SessionState => ({
   uploadQueue: [],
   uploadSending: null,
   uploadOutcome: null,
+  openPopups: 0,
 });
 
 export const useSessionStore = create<Session>()((set) => ({
@@ -81,6 +90,9 @@ export const useSessionStore = create<Session>()((set) => ({
     set((s) => ({ uploadQueue: s.uploadQueue.map((file) => (file.id === id ? { ...file, ...change } : file)) })),
   setUploadSending: (uploadSending) => set({ uploadSending }),
   setUploadOutcome: (uploadOutcome) => set({ uploadOutcome }),
+  popupOpened: () => set((s) => ({ openPopups: s.openPopups + 1 })),
+  // Never below 0: a reset (Delete registry) can zero it while a popup is still mounted.
+  popupClosed: () => set((s) => ({ openPopups: Math.max(0, s.openPopups - 1) })),
   reset: () => set(initialState()),
 }));
 

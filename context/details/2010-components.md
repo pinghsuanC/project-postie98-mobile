@@ -1,6 +1,6 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
@@ -305,7 +305,8 @@ Props added while building, beyond the tables above:
 - **Dialog and screen readers:** the window view has `accessibilityViewIsModal` (iOS only).
   On Android the overlay blocks touches but TalkBack can still reach the screen behind, so
   **a screen showing a Dialog sets `importantForAccessibility="no-hide-descendants"` on its
-  own content** while it's open, and handles Android's Back button (`BackHandler`) itself.
+  own content** while it's open, and handles Android's Back button itself through
+  `usePopupBack` (below), never a bare `BackHandler` effect.
 
 ## Notes
 
@@ -356,3 +357,24 @@ Props added while building, beyond the tables above:
   `rowHint?` make a **queued** row's name, size and status one button (its label as before,
   the hint added, at least `sizes.touchTarget` tall); the ✕ stays a separate button, and
   waiting / sending / failed rows stay plain. `RenameDialog` is reused there unchanged.
+
+## As built (2026-12-15, popups own Back only while their screen is in focus)
+
+- **`usePopupBack(open, onBack)`** (`src/lib/usePopupBack.ts`, new): the one way a screen's
+  popup takes Android's Back. While `open` is true **and** its screen is focused
+  (`useFocusEffect`), a `hardwareBackPress` listener calls `onBack` and returns `true`; blur,
+  close and unmount remove it. `onBack` decides what closes (or nothing, e.g. while busy); the
+  newest `onBack` is always called. Why: a screen under a Stack stays mounted when another
+  opens on top, so the old `useEffect` + `BackHandler` kept taking Back from the screen on top
+  (Back on Properties did nothing while Upload or Server status had a popup open). Used by
+  Register, Properties, Upload, Server status (`useRenameFile`) and `QrScanStep` (Pairing
+  step 1, Server config).
+- **Server status** closes its rename popup and error Dialog when another screen opens on
+  top, as Upload already did. A rename already sent keeps going: its answer still updates the
+  list (200) or reloads it (404 / 409), but opens nothing and leaves alone any popup opened
+  since (a count in `useRenameFile` that goes up on each blur tells the two apart). Once the
+  screen has closed, an answer changes nothing.
+- **Taskbar**: `disabled?` turns the Properties button off and hides the bar from screen
+  readers (`importantForAccessibility="no-hide-descendants"`, `accessibilityElementsHidden`).
+  The `(taskbar)` layout sets it while the session's `openPopups` is above 0
+  ([1010](1010-app-state.md)), so a popup can't be left open under Properties.
