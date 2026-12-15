@@ -711,3 +711,137 @@ describe('testing-menu looks', () => {
     expect(getSession().uploadQueue).toEqual([queued('real.txt')]);
   });
 });
+
+describe('rename a queued file (1090, Rename)', () => {
+  const r = strings.serverFiles.rename;
+  const popup = () => screen.queryByText(r.title);
+  const field = () => screen.getByLabelText(r.label);
+  const hidden = () => screen.getByTestId('upload-content', HIDDEN).props.importantForAccessibility;
+  /** The tappable name / size part of a queued row. */
+  const row = (name: string, size = '2 KB') => screen.getByRole('button', { name: u.rowLabel(name, size) });
+  const pressBack = () =>
+    act(async () => {
+      [...backHandlers].reverse().some((handler) => handler(BACK_EVENT));
+    });
+
+  async function withQueue() {
+    getSession().setUploadQueue([queued('Dog.PNG'), queued('report-final.pdf')]);
+    await open();
+  }
+
+  test("tapping a queued file opens the popup with its name, without the extension", async () => {
+    await withQueue();
+    expect(popup()).toBeNull();
+    await fireEvent.press(row('report-final.pdf'));
+    expect(popup()).toBeTruthy();
+    expect(field().props.value).toBe('report-final');
+    expect(screen.getByText('.pdf')).toBeTruthy();
+  });
+
+  test('the row says what a tap does to screen readers', async () => {
+    await withQueue();
+    expect(row('Dog.PNG').props.accessibilityHint).toBe(u.rowHint);
+  });
+
+  test('OK renames the file in the queue, lower-casing the extension, with no request', async () => {
+    const fetchSpy = jest.spyOn(globalThis, 'fetch');
+    await withQueue();
+    await fireEvent.press(row('Dog.PNG'));
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.ok);
+    expect(popup()).toBeNull();
+    expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['summer.png', 'report-final.pdf']);
+    expect(within(list()).getByText('summer.png', HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(u.fileCount(2), HIDDEN)).toBeTruthy();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  test('the search finds the file by its new name', async () => {
+    await withQueue();
+    await fireEvent.press(row('Dog.PNG'));
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.ok);
+    await fireEvent.changeText(screen.getByLabelText(u.search), 'summ');
+    expect(within(list()).getByText('summer.png', HIDDEN)).toBeTruthy();
+    expect(within(list()).queryByText('report-final.pdf', HIDDEN)).toBeNull();
+  });
+
+  test('Cancel closes it and changes nothing', async () => {
+    await withQueue();
+    await fireEvent.press(row('Dog.PNG'));
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.cancel);
+    expect(popup()).toBeNull();
+    expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['Dog.PNG', 'report-final.pdf']);
+  });
+
+  test("Android's Back closes the popup, not the screen", async () => {
+    await withQueue();
+    await fireEvent.press(row('Dog.PNG'));
+    await pressBack();
+    expect(popup()).toBeNull();
+    expect(screen).toHavePathname('/upload');
+  });
+
+  test('while it is open, the screen behind is hidden from screen readers', async () => {
+    await withQueue();
+    expect(hidden()).toBe('auto');
+    await fireEvent.press(row('Dog.PNG'));
+    expect(hidden()).toBe('no-hide-descendants');
+  });
+
+  test('leaving the screen closes it: opening another screen over Upload and coming back', async () => {
+    await withQueue();
+    await fireEvent.press(row('Dog.PNG'));
+    await act(async () => router.push('/properties'));
+    await act(async () => router.back());
+    expect(screen).toHavePathname('/upload');
+    expect(popup()).toBeNull();
+    expect(hidden()).toBe('auto');
+  });
+
+  test("the ✕ removes the file and doesn't open the popup", async () => {
+    await withQueue();
+    await press(u.remove('Dog.PNG'));
+    expect(popup()).toBeNull();
+    expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['report-final.pdf']);
+  });
+
+  test('failed files cannot be renamed', async () => {
+    getSession().setUploadQueue([queued('notes.txt', { status: 'failed' })]);
+    await open();
+    expect(screen.queryByRole('button', { name: u.rowLabel('notes.txt', '2 KB', u.failed) })).toBeNull();
+  });
+
+  test('while a send runs, nothing can be renamed', async () => {
+    getSession().setUploadQueue([queued('a.txt', { status: 'sending', progress: 0.4 }), queued('b.txt')]);
+    getSession().setUploadSending({ run: 1, current: 1, total: 2 });
+    await open();
+    expect(screen.queryByRole('button', { name: u.rowLabel('b.txt', '2 KB') })).toBeNull();
+  });
+
+  test('the renamed document picked again is not added twice', async () => {
+    await withQueue();
+    await fireEvent.press(row('report-final.pdf'));
+    await fireEvent.changeText(field(), 'report');
+    await press(r.ok);
+    pickMock.mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///cache/report-final.pdf', name: 'report-final.pdf', size: 2048, lastModified: 0 }],
+    } as Awaited<ReturnType<typeof picker.getDocumentAsync>>);
+    await press(u.add);
+    expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['Dog.PNG', 'report.pdf']);
+  });
+
+  test('?state=renameOpen: the popup on the mock queue, and OK leaves the store alone', async () => {
+    getSession().setUploadQueue([queued('real.txt')]);
+    await open('?state=renameOpen');
+    expect(popup()).toBeTruthy();
+    expect(field().props.value).toBe('holiday-photo');
+    await fireEvent.changeText(field(), 'summer');
+    await press(r.ok);
+    expect(within(list()).getByText('summer.jpg', HIDDEN)).toBeTruthy();
+    expect(getSession().uploadQueue).toEqual([queued('real.txt')]);
+  });
+});

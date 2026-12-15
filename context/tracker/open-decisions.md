@@ -21,6 +21,11 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
   Home, Pairing and Upload errors still need theirs.
 - **Narrow screens:** check every screen at ~360 px wide; the Upload button row is the
   tightest.
+- **Duplicate picks on Upload are skipped silently:** a file already in the queue (same name
+  and size; with the rename part, also the same picker link) isn't added again, and nothing
+  says so (1090). Show which files were skipped, e.g. a popup listing them, like the "too
+  large" one? And should a different file with the same name and size still count as a
+  duplicate?
 - **App icon:** `app.json` still has Expo's default icon, which Android shows on the home
   screen and in its Share menu (the name is now `Postie98`).
 

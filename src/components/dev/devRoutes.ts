@@ -84,6 +84,7 @@ export const DEV_ROUTES: DevSection[] = [
       { label: entries.uploadPartialFailed, href: { pathname: '/upload', params: { state: UploadState.PARTIAL_FAILED } } },
       { label: entries.uploadTooLarge, href: { pathname: '/upload', params: { state: UploadState.TOO_LARGE } } },
       { label: entries.uploadSuccess, href: { pathname: '/upload', params: { state: UploadState.SUCCESS } } },
+      { label: entries.uploadRenameOpen, href: { pathname: '/upload', params: { state: UploadState.RENAME_OPEN } } },
     ],
   },
   {

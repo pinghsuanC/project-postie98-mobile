@@ -74,7 +74,7 @@ src/components/
 | **Terminal** | POSTIE98.EXE black window, blinking cursor. `lines` |
 | **Taskbar** | Bottom strip with the Properties "Start" button; lives in the `(taskbar)` layout (Home in every look, Server files, Upload) |
 | **Notice** | One-line icon + text (e.g. bold warning) |
-| **FileList** | ListBox of files, name cut to 20 chars. Server variant: name over "size · type · Uploaded when · status". `onPressRow?(id)` makes each server row a button at least `sizes.touchTarget` tall (`rowHint?` for screen readers). Upload variant: name · size, then ✕ (queued), % (sending), Waiting or Failed |
+| **FileList** | ListBox of files, name cut to 20 chars. Server variant: name over "size · type · Uploaded when · status". `onPressRow?(id)` makes each server row a button at least `sizes.touchTarget` tall (`rowHint?` for screen readers). Upload variant: name · size, then ✕ (queued), % (sending), Waiting or Failed; `onPressRow?(id)` makes a queued row's name and size a button (the ✕ stays its own) |
 
 The **Unknown** (exists, not known) / **N/A** (doesn't exist) rule for missing values,
 first planned as a `PropertySheet` pattern, lives in `lib/properties.ts` (1110).
@@ -346,3 +346,7 @@ Props added while building, beyond the tables above:
   the same label (full name and detail line) and `rowHint?` as its accessibility hint. Without
   it, rows are plain views as before. A button row is at least `sizes.touchTarget` (44) tall,
   its two lines centred, so it meets the touch-target rule; plain rows keep their height.
+- **FileList**, upload variant (2026-12-15, Upload rename, 1090): `onPressRow?(id)` and
+  `rowHint?` make a **queued** row's name, size and status one button (its label as before,
+  the hint added, at least `sizes.touchTarget` tall); the ✕ stays a separate button, and
+  waiting / sending / failed rows stay plain. `RenameDialog` is reused there unchanged.

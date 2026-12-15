@@ -232,6 +232,8 @@ export const strings = {
     retryFailed: 'Retry failed',
     /** A queued row's ✕, for screen readers. */
     remove: (name: string) => `Remove ${name}`,
+    /** What screen readers add to a queued row: a tap opens the rename popup (1090). */
+    rowHint: 'Opens rename',
     waiting: 'Waiting',
     failed: 'Failed',
     percent: (n: number) => `${n}%`,
@@ -357,6 +359,7 @@ export const strings = {
       uploadPartialFailed: 'Upload - partial failed',
       uploadTooLarge: 'Upload - file too large',
       uploadSuccess: 'Upload - success',
+      uploadRenameOpen: 'Upload - rename',
       shareReady: 'Shared file to PC',
       shareLoading: 'Shared file - loading',
       shareError: 'Shared file - error',

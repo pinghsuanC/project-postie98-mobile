@@ -161,6 +161,45 @@ describe('upload variant', () => {
     expect(screen.getByLabelText(u.rowLabel('report-final.pdf', '845 KB', u.percent(45)))).toBeTruthy();
   });
 
+  describe('pressable rows (1090 rename)', () => {
+    async function showPressable(onPressRow = jest.fn(), onRemove = jest.fn()) {
+      await render(
+        <FileList variant="upload" files={rows} onRemove={onRemove} onPressRow={onPressRow} rowHint="Opens rename" emptyText="Empty" />,
+      );
+      return { onPressRow, onRemove };
+    }
+    const info = (name: string, size: string, status?: string) => screen.getByRole('button', { name: u.rowLabel(name, size, status) });
+
+    it("a queued row's name and size are a button with the hint; a press calls onPressRow with its id", async () => {
+      const { onPressRow, onRemove } = await showPressable();
+      const row = info('holiday-photo.jpg', '2.3 MB');
+      expect(row.props.accessibilityHint).toBe('Opens rename');
+      await fireEvent.press(row);
+      expect(onPressRow).toHaveBeenCalledWith('u-1');
+      expect(onRemove).not.toHaveBeenCalled();
+    });
+
+    it('the ✕ still only removes the file', async () => {
+      const { onPressRow, onRemove } = await showPressable();
+      await fireEvent.press(screen.getByRole('button', { name: u.remove('holiday-photo.jpg') }));
+      expect(onRemove).toHaveBeenCalledWith('u-1');
+      expect(onPressRow).not.toHaveBeenCalled();
+    });
+
+    it('sending, waiting and failed rows are not buttons', async () => {
+      await showPressable();
+      // The queued row's info and its ✕: nothing else.
+      expect(screen.getAllByRole('button')).toHaveLength(2);
+      expect(screen.getByLabelText(u.rowLabel('notes.txt', '2 KB', u.failed)).props.accessibilityRole).toBeUndefined();
+    });
+
+    it('the button part is at least a touch target tall', async () => {
+      await showPressable();
+      const style = StyleSheet.flatten(info('holiday-photo.jpg', '2.3 MB').props.style);
+      expect(style.minHeight).toBe(sizes.touchTarget);
+    });
+  });
+
   it('long names are cut', async () => {
     await render(
       <FileList

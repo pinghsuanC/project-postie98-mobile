@@ -4,7 +4,9 @@
 //   status left out when missing). With `onPressRow`, each row is a button (Server status
 //   opens its rename popup, 1070).
 // - upload: one line per file, name and size, then by status: a ✕ (queued), the percent in a
-//   fixed-width box (sending), "Waiting", or "Failed" in the error tone.
+//   fixed-width box (sending), "Waiting", or "Failed" in the error tone. With `onPressRow`, a
+//   queued row's name and size are a button (Upload opens its rename popup, 1090); the ✕ stays
+//   its own button.
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { strings } from '@/constants/strings';
@@ -46,18 +48,22 @@ type UploadProps = Common & {
   files: UploadRow[];
   /** A queued row's ✕. */
   onRemove: (id: string) => void;
+  /** Makes a queued row's name and size a button (not its ✕); called with its id. */
+  onPressRow?: (id: string) => void;
+  /** What screen readers add to that button (what a press does). */
+  rowHint?: string;
 };
 
 export function FileList(props: ServerProps | UploadProps) {
   if (props.variant === 'upload') {
-    const { onRemove } = props;
+    const { onRemove, onPressRow, rowHint } = props;
     return (
       <ListBox
         items={props.files}
         keyOf={(file) => file.id}
         emptyText={props.emptyText}
         testID={props.testID}
-        renderRow={(file) => <UploadFileRow file={file} onRemove={onRemove} />}
+        renderRow={(file) => <UploadFileRow file={file} onRemove={onRemove} onPress={onPressRow} hint={rowHint} />}
       />
     );
   }
@@ -107,34 +113,64 @@ export function FileList(props: ServerProps | UploadProps) {
 
 const u = strings.upload;
 
-function UploadFileRow({ file, onRemove }: { file: UploadRow; onRemove: (id: string) => void }) {
+function UploadFileRow({
+  file,
+  onRemove,
+  onPress,
+  hint,
+}: {
+  file: UploadRow;
+  onRemove: (id: string) => void;
+  onPress?: (id: string) => void;
+  hint?: string;
+}) {
   const size = formatSize(file.size);
   // Rounded down, so 100% shows only once every byte is written.
   const percent = Math.floor((file.progress ?? 0) * 100);
   const statusText =
     file.status === 'sending' ? u.percent(percent) : file.status === 'waiting' ? u.waiting : file.status === 'failed' ? u.failed : undefined;
 
+  const label = u.rowLabel(file.name, size, statusText);
+  const info = (
+    <>
+      <View style={styles.name}>
+        <Text numberOfLines={1}>{trimName(file.name)}</Text>
+      </View>
+      <Text tone="muted">{size}</Text>
+      {file.status === 'sending' ? (
+        // A fixed width, so the size beside it doesn't move as 9% becomes 10% and 100%.
+        <View testID="upload-row-percent" style={styles.percent}>
+          <Text align="right">{statusText}</Text>
+        </View>
+      ) : null}
+      {file.status === 'waiting' ? <Text tone="muted">{statusText}</Text> : null}
+      {file.status === 'failed' ? (
+        <Text bold tone="error">
+          {statusText}
+        </Text>
+      ) : null}
+    </>
+  );
+
   return (
     <View style={styles.uploadRow}>
-      {/* Name, size and status are one screen-reader stop; the ✕ is its own button. */}
-      <View accessible accessibilityLabel={u.rowLabel(file.name, size, statusText)} style={styles.uploadInfo}>
-        <View style={styles.name}>
-          <Text numberOfLines={1}>{trimName(file.name)}</Text>
+      {/* Name, size and status are one screen-reader stop (a button on a queued row that can be
+          renamed); the ✕ is its own button. */}
+      {onPress && file.status === 'queued' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          accessibilityHint={hint}
+          onPress={() => onPress(file.id)}
+          style={[styles.uploadInfo, styles.pressableUploadInfo]}
+        >
+          {info}
+        </Pressable>
+      ) : (
+        <View accessible accessibilityLabel={label} style={styles.uploadInfo}>
+          {info}
         </View>
-        <Text tone="muted">{size}</Text>
-        {file.status === 'sending' ? (
-          // A fixed width, so the size beside it doesn't move as 9% becomes 10% and 100%.
-          <View testID="upload-row-percent" style={styles.percent}>
-            <Text align="right">{statusText}</Text>
-          </View>
-        ) : null}
-        {file.status === 'waiting' ? <Text tone="muted">{statusText}</Text> : null}
-        {file.status === 'failed' ? (
-          <Text bold tone="error">
-            {statusText}
-          </Text>
-        ) : null}
-      </View>
+      )}
       {file.status === 'queued' ? (
         <Pressable
           accessibilityRole="button"
@@ -154,6 +190,8 @@ const styles = StyleSheet.create({
   serverRow: { gap: spacing.xxs },
   // A tappable row is at least a touch target tall, its two lines centred in it.
   pressableRow: { minHeight: sizes.touchTarget, justifyContent: 'center' },
+  // A row already: its items are centred across, so only the height is added.
+  pressableUploadInfo: { minHeight: sizes.touchTarget },
   uploadRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   uploadInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { flex: 1 },
