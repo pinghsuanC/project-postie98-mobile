@@ -1,6 +1,6 @@
 # 1090: Upload
 
-Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry; rename 2026-12-15; a 401 logs in again, 2026-12-15) · 2026-11-17 · Part of [1000 App](1000-app.md)
+Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry; rename 2026-12-15; a 401 logs in again, 2026-12-15) · 2026-11-17 · updated 2026-12-16 (SearchField, `useUploadPopups`, status segments in `lib/statusSegments.ts`) · Part of [1000 App](1000-app.md)
 
 The "Pending upload" screen (`/upload`, in the `(taskbar)` group), opened from Home's
 "Do you want to upload? Yes". The user picks files into a queue and sends them to the
@@ -25,7 +25,7 @@ Laid out like Server status ([1070](1070-server-files.md)), and shares its name 
    - **Buttons**: Clear all (left) · Add… (folder icon) · Upload ("Sending…" while sending).
    - **StatusBar**: connection · "N files" (or "Sending 2 of 3") · the time.
 3. **Back** ConfirmWindow: "Back to home screen?", the note about in-progress and failed
-   items, **Yes** → Home (`router.dismissTo('/home')`), **No** disabled: the window can't
+   items, **Yes** → Home (`goHome()`, `lib/navigation.ts`), **No** disabled: the window can't
    be dismissed, as with Home's Upload window. (The prototype's Confirm / Cancel became
    Yes / No on 2026-11-18, to match Home.)
 4. **Taskbar** from the `(taskbar)` layout.
@@ -96,13 +96,15 @@ then "Connected" with a green dot (paired), "Not connected" (no PC paired) or "C
 server". Part 2 enables Upload only when connected. As on Home, "Checking…" stays at least
 `MIN_CHECKING_MS` (800 ms, `lib/wait.ts` `atLeast`, 2026-11-18), so Upload stays off
 until then; a testing-menu look shows Connected at once. The check and its status bar
-segment live in `lib/useConnection.ts` (`useConnection`, `connectionSegment`; texts in
-`strings.connection`), shared with Server status (1070) since 2026-11-18.
+segment live in `lib/useConnection.ts` (`useConnection`) and `lib/statusSegments.ts`
+(`connectionSegment`, `statusSegments`, 2026-12-16; texts in `strings.connection`), shared with Server status (1070) since 2026-11-18.
 
 ## Popups
 
 Dialogs over the screen; the screen is hidden from TalkBack while one is open, and Android
-Back closes it.
+Back closes it. Their state is `lib/useUploadPopups.ts` (2026-12-16): the pick popup, the
+send's outcome, the rename popup, Back through `usePopupBack` and the rename popup closing on
+blur; `upload.tsx` keeps the layout, the queue and the send.
 
 | Popup | Kind | Title / heading | Message |
 |---|---|---|---|
@@ -114,7 +116,7 @@ Back closes it.
 
 `?state=inProgress | partialFailed | tooLarge | success | renameOpen` opens that look with a mock queue
 (`renameOpen`: two queued files, the rename popup open on the first; OK renames the mock file)
-(`components/dev/mockUploadQueue.ts`), skipping the connection check (shown as
+(`lib/dev/mockUploadQueue.ts`), skipping the connection check (shown as
 Connected). Plain `/upload` is the real empty start.
 
 ## Sending (`lib/sendQueue.ts`)

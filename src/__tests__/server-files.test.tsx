@@ -7,7 +7,7 @@ import { BackHandler } from 'react-native';
 
 import { ApiError, CloudflareRefusedError, UnreachableError } from '@/api/client';
 import type { RenameFileData, SentFile } from '@/api/types';
-import { mockSentFiles } from '@/components/dev/mockSentFiles';
+import { mockSentFiles } from '@/lib/dev/mockSentFiles';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { checkConnection, type ConnectionResult } from '@/lib/homeCheck';
@@ -97,6 +97,12 @@ describe('layout', () => {
     expect(screen.getByText(s.title)).toBeTruthy();
     expect(screen.getByLabelText(f.search)).toBeTruthy();
     expect(screen.getByRole('button', { name: s.back })).toBeTruthy();
+  });
+
+  test('the search field is the shared SearchField', async () => {
+    await open();
+    expect(screen.getByTestId('server-files-search')).toBeTruthy();
+    expect(screen.getByTestId('server-files-search-icon', HIDDEN)).toBeTruthy();
   });
 
   test('the taskbar shows here', async () => {

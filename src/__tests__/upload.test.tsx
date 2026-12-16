@@ -89,6 +89,12 @@ describe('empty start', () => {
     expect(screen.getByText(u.backNote)).toBeTruthy();
   });
 
+  test('the search field is the shared SearchField', async () => {
+    await open();
+    expect(screen.getByTestId('upload-search')).toBeTruthy();
+    expect(screen.getByTestId('upload-search-icon', HIDDEN)).toBeTruthy();
+  });
+
   test('Clear all and Upload are disabled; Add… is enabled', async () => {
     await open();
     expect(disabled(u.clearAll)).toBe(true);

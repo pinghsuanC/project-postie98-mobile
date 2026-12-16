@@ -2,9 +2,9 @@
 // Unknown when the thing exists but isn't known, N/A when it doesn't exist.
 import Constants from 'expo-constants';
 
-import type { StatusSegment } from '@/components/ui';
 import { apiBaseUrl } from '@/constants/config';
 import { strings } from '@/constants/strings';
+import { connectionSegment, type StatusSegment } from '@/lib/statusSegments';
 import type { Connection } from '@/lib/useConnection';
 
 const p = strings.properties;
@@ -46,17 +46,8 @@ export function serverAddress(): string | null {
  */
 export function serverStatus(registered: boolean, connection: Connection): StatusSegment {
   if (!registered) return { text: c.notConnected, dot: false };
-  switch (connection) {
-    case 'checking':
-      return { text: c.checking, dot: false };
-    case 'paired':
-    case 'unpaired':
-      return { text: c.connected, dot: true };
-    case 'serverError':
-      return { text: c.serverError, dot: false };
-    case 'refused':
-      return { text: c.refused, dot: false };
-  }
+  // The status bars' segment, except that a server answering an unpaired phone is Connected.
+  return connectionSegment(connection === 'unpaired' ? 'paired' : connection);
 }
 
 /** The app's name and version from app.json, through expo-constants. */

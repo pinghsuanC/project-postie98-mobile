@@ -3,6 +3,7 @@
 import { DATE_LOCALE, FILE_NAME_MAX } from '@/constants/config';
 import { strings } from '@/constants/strings';
 import { localDayNumber } from '@/lib/date';
+import { splitFileName } from '@/lib/fileName';
 
 const UNITS = ['B', 'KB', 'MB', 'GB'] as const;
 
@@ -34,12 +35,13 @@ export function formatWhen(unixSeconds: number, now: Date): string {
   return then.toLocaleDateString(DATE_LOCALE, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
 }
 
-/** "JPG" for "photo.jpg": the extension after the last dot, in capitals; none without one. */
+/**
+ * "JPG" for "photo.jpg", "TAR.GZ" for "backup.tar.gz": the extension rename keeps
+ * (`splitFileName`), in capitals; none without one (".gitignore", "notes.").
+ */
 export function fileType(name: string): string | undefined {
-  const dot = name.lastIndexOf('.');
-  // No dot, a leading dot only (".gitignore") or a trailing dot: no extension.
-  if (dot <= 0 || dot === name.length - 1) return undefined;
-  return name.slice(dot + 1).toUpperCase();
+  const { extension } = splitFileName(name);
+  return extension ? extension.slice(1).toUpperCase() : undefined;
 }
 
 /** Names over FILE_NAME_MAX characters are cut and end in "…". Counts characters, not UTF-16 units. */

@@ -1,6 +1,6 @@
 # 1070: Server files
 
-Accepted, implemented · 2026-11-17 · updated 2026-12-15 (rename on the server) · updated 2026-12-15 (a 401 logs in again first, 1010) · updated 2026-12-16 (a Cloudflare refusal on rename: `refused`) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-17 · updated 2026-12-15 (rename on the server) · updated 2026-12-15 (a 401 logs in again first, 1010) · updated 2026-12-16 (a Cloudflare refusal on rename: `refused`) · updated 2026-12-16 (SearchField; `.tar.gz` shows TAR.GZ) · Part of [1000 App](1000-app.md)
 
 The "Server status" screen (`/server-files`, in the `(taskbar)` group), opened from Home's
 "View server files". It lists the files **this phone sent that the PC hasn't downloaded
@@ -11,8 +11,8 @@ Components are in [2010](2010-components.md); the GIF slot in [2040](2040-gifs.m
 
 1. `banner` GIF, large.
 2. **Window** "Server status": its ✕ goes to Home.
-   - **Search field**: TextField with the `search` icon, placeholder "Search files", no
-     visible label (`labelHidden`; screen readers still hear "Search files").
+   - **Search field**: `SearchField` (2010): TextField with the `search` icon, placeholder
+     "Search files", no visible label (`labelHidden`; screen readers still hear "Search files").
    - **FileList** (fixed height, scrolls inside): name over "size · type · Uploaded when · status".
      Each row is a button: a tap opens the rename popup (see Rename).
    - **Buttons**: Back (always), Retry (only after a failed load).
@@ -24,7 +24,7 @@ Components are in [2010](2010-components.md); the GIF slot in [2040](2040-gifs.m
      the list. A testing-menu state shows Connected without checking.
 3. **Taskbar** from the `(taskbar)` layout.
 
-Back and ✕ use `router.dismissTo('/home')`: back to the Home already in the stack, or a
+Back and ✕ use `goHome()` (`lib/navigation.ts`, `router.dismissTo('/home')`): back to the Home already in the stack, or a
 replace when the screen was opened another way (testing menu), so Back never stacks a
 second Home.
 
@@ -47,7 +47,8 @@ server takes the sender from the session: the request names no device. It return
   UTF-16 units). The row's accessibility label has the full name and the detail line.
 - **Detail** (`strings.format.fileDetail`): `formatSize` · type · "Uploaded" + `formatWhen`
   of `created_at` (when the upload was prepared) · status. The **type** is the name's
-  extension in capitals (`fileType`: "JPG"; "GZ" for `.tar.gz`), left out when the name has
+  extension in capitals (`fileType`: "JPG"; "TAR.GZ" for `.tar.gz`, since 2026-12-16 the
+  extension rename keeps, from `splitFileName`, where it was "GZ"), left out when the name has
   none (`Makefile`, `.gitignore`); `/files/sent` has no content type, so the name is the
   only source. Sizes: "845 KB", "2.3 MB" (one decimal, no trailing ".0"). Times:
   ("Today 4:12 PM", "Yesterday", "Nov 10", or "Nov 10, 2025" in an earlier year; local
@@ -115,7 +116,7 @@ The popup's and the Dialog's state, the request, Back and the outcomes live in
 
 ## Testing menu
 
-`?state=files` shows `mockSentFiles(now)` (`components/dev/`, the prototype's six files,
+`?state=files` shows `mockSentFiles(now)` (`lib/dev/`, the prototype's six files,
 one `pending`, times counted back from now); `?state=empty` shows "No files on server".
 `?state=renameOpen`, `renameBusy` and `renameError` show the mock list with the rename popup
 open on its first file: as tapped, "Renaming…" (can't be closed), and the refused-name line;

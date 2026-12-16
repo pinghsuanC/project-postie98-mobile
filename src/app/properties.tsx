@@ -4,7 +4,6 @@
 // greyed out with "Soon to come". Delete registry from server (context/details/1055) asks first,
 // then unregisters and goes to the server-config screen. The testing menu's not-paired look
 // shows the prototype's Unknown / N/A sheet without checking.
-import { router } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -22,6 +21,7 @@ import {
 } from '@/lib/properties';
 import { useScreenState } from '@/lib/screenState';
 import { unregisterPhone, type UnregisterOutcome } from '@/lib/unregister';
+import { goBackOr } from '@/lib/navigation';
 import { useResetHistory } from '@/lib/useResetHistory';
 import { useConnection } from '@/lib/useConnection';
 import { usePopupBack } from '@/lib/usePopupBack';
@@ -35,7 +35,7 @@ const u = p.unregister;
 type UnregisterDialog = { kind: 'confirm'; sending: boolean } | Exclude<UnregisterOutcome, { kind: 'done' }>;
 
 /** Back to where Properties was opened from; Home when there's nothing behind it. */
-const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+const goBack = () => goBackOr('/home');
 
 export default function Properties() {
   const testState = useScreenState(PropertiesState);

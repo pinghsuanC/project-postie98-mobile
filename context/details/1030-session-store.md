@@ -23,7 +23,7 @@ Provider: any component reads it, and code outside React reads it too.
 | `quote` | first entry of `assets/quotes.json` | `setQuote(text)` |
 | `uploadQueue` | `[]` | `setUploadQueue(list \| (queue) => list)`, `updateQueuedFile(id, change)` (1090) |
 | `uploadSending` | `null` (not sending) | `setUploadSending({ run, current, total } \| null)`; `current` 0 = preparing; `run` tells a send apart, so a replaced one stops |
-| `uploadOutcome` | `null` | `setUploadOutcome({ kind: 'sent', count } \| { kind: 'partial', sent, total } \| null)`: how the last send ended, until its popup closes |
+| `uploadOutcome` | `null` | `setUploadOutcome({ kind: 'sent', count } \| { kind: 'partial', sent, total } \| null)`: how the last send ended, until its popup closes. The `UploadOutcome` type lives in `lib/uploadQueue.ts` with `QueuedFile` (2026-12-16), so the queue's rules don't import the store |
 | (all) | | `reset()` back to the start values |
 
 `gifs` (1010) is added with its feature. The upload fields came with Upload Part 2 (2026-11-17).

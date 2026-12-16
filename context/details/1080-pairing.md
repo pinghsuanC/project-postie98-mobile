@@ -107,7 +107,7 @@ stretches to its window's width, never had it. See the Button note in 2010.
   `atLeast()` in `lib/wait.ts`, as Home holds "Checking…"), for success and failure alike: a
   fast claim made step 2 flash by (decided 2026-11-19). A slower claim isn't held longer.
 - **Paired**: `pairedWith` = `{ pcName, deviceId }` from `paired_with`, then
-  `router.dismissTo('/home')`: back to the Home under Pairing, or Home when there is none.
+  `goHome()` (`lib/navigation.ts`, `router.dismissTo('/home')`): back to the Home under Pairing, or Home when there is none.
   That Home checked before pairing and found no PC, so `useConnection` shows "paired" when the
   check said "unpaired" but the session now has a paired PC (no second check, no flash of
   "Checking…"). Upload, Server status and Properties read the same hook.

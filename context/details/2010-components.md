@@ -1,12 +1,12 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed; SearchField, StatusBar's segment type in `lib/`) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
 `Taskbar` (2026-11-16), `ListBox`, `FileList`, `StatusBar`, `ProgressBar`, `Notice`
 (2026-11-17), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28), `RenameDialog`
-(2026-12-14), exported from
+(2026-12-14), `SearchField` (2026-12-16), exported from
 `src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14);
 `QrCamera`, `QrScanStep` in `src/components/pairing/` (2026-11-17, 2026-11-22). Every
 component planned here is built, except Dialog's `loading` kind and ListBox selection (see
@@ -28,7 +28,7 @@ src/components/
 │   ├── controls/     Window, TitleBar, Button, TextField, ListBox, ProgressBar,
 │   │                 StatusBar, StatusDot, GroupBox, PropertyRow, SoonTag, Gif, Icon
 │   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, Balloon,
-│   │                 Terminal, Taskbar, Notice, FileList, RenameDialog
+│   │                 Terminal, Taskbar, Notice, FileList, RenameDialog, SearchField
 │   │                 (+ popupStyles.ts: the overlay both popups share)
 │   └── index.ts      re-exports all of ui/
 ├── pairing/          QrCamera, QrScanStep (camera logic, not ui/; 1080, 1100)
@@ -57,7 +57,7 @@ src/components/
 | **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
 | **ListBox** | Sunken scrolling list | `items`, `keyOf`, `renderRow`, `emptyText`, `packed?`, `testID?`. Planned, not built: `selectedId?`, `onSelect?`, a selected row in `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
-| **StatusBar** | Sunken strip, `|`-separated | `segments`, `time?` (the clock) |
+| **StatusBar** | Sunken strip, `|`-separated | `segments` (`StatusSegment[]`, from `lib/statusSegments.ts`), `time?` (the clock) |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
 | **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `action?` |
 | **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Shows the slot's local GIF; session picks from the server aren't built yet, so there's no URL to fall back from. `expo-image` ([2040](2040-gifs.md)) |
@@ -398,3 +398,22 @@ Props added while building, beyond the tables above:
 - **Dialog focus:** a Dialog takes screen-reader focus on mount only. A screen that swaps one
   Dialog's content (Properties: confirm → error) gives it a `key` per outcome, so the new
   message is a new Dialog and is announced.
+
+## As built (2026-12-16, reuse and structure)
+
+- **SearchField** (patterns, new): the search field above a file list, on Server status (1070)
+  and Upload (1090). A `TextField` with the `search` icon, `labelHidden`, label and
+  placeholder `strings.ui.fileList.search`. Props: `value`, `onChangeText`, `testID?` (the
+  icon gets `${testID}-icon`). Screens no longer build that TextField themselves.
+- **StatusBar**'s segment type `StatusSegment` (`{ text, dot? }`) lives in
+  `lib/statusSegments.ts`, with `connectionSegment(connection)` and
+  `statusSegments(connection, text?)` (the connection, then the count or "Sending x of y…");
+  it is no longer exported from `@/components/ui`. Properties' server status
+  (`serverStatus`, 1110) is built on `connectionSegment` too.
+- **Imports point one way**: `app` → `components` → `lib` → `state` / `constants`. `lib/`
+  and `state/` import nothing from `components/`, checked by `src/__tests__/structure.test.ts`.
+  So the testing menu's mock data (`mockSentFiles`, `mockUploadQueue`) moved to `src/lib/dev/`;
+  `components/dev/` keeps only `DevMenu`, `DevButton` and `devRoutes`.
+- Shared moves: `lib/navigation.ts` `goHome()` (`router.dismissTo('/home')`) and
+  `goBackOr(path)` (back when there's a screen behind, else replace with `path`), used by
+  Server status, Upload, Properties and Pairing steps 1 and 2.
