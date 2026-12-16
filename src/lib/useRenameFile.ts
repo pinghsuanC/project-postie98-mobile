@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SentFile } from '@/api/types';
-import { mockSentFiles } from '@/components/dev/mockSentFiles';
+import { mockSentFiles } from '@/lib/dev/mockSentFiles';
 import { ServerFilesState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
 import { renameServerFile, type RenameOutcome } from '@/lib/renameFile';

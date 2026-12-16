@@ -38,7 +38,8 @@ link). _ and ▫ are off.
 - **Server** is the file server, not the PC. **Address** is `EXPO_PUBLIC_API_BASE_URL` from
   `.env` as set (through `apiBaseUrl()`, trailing slash dropped); Unknown when unset.
   **Status** reuses Server status's `useConnection` hook (`GET /auth/me`, then
-  `GET /devices/paired`), not `GET /health`:
+  `GET /devices/paired`), not `GET /health`, and its `connectionSegment` (2026-12-16), with
+  two differences: not registered is Not connected, and not paired is Connected:
 
   | Phone | Status |
   |---|---|

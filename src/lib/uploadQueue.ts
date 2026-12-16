@@ -5,7 +5,6 @@ import { strings } from '@/constants/strings';
 import { splitFileName } from '@/lib/fileName';
 import { formatSize } from '@/lib/format';
 import { matchesName } from '@/lib/search';
-import type { UploadOutcome } from '@/state/session';
 
 /** queued: waiting for Upload · waiting: in a running upload, not started · sending · failed. */
 export type QueueStatus = 'queued' | 'waiting' | 'sending' | 'failed';
@@ -24,6 +23,9 @@ export type QueuedFile = {
   /** 0–1, while sending. */
   progress?: number;
 };
+
+/** How the last upload ended, until its popup is closed: all sent, or `sent` of `total`. */
+export type UploadOutcome = { kind: 'sent'; count: number } | { kind: 'partial'; sent: number; total: number };
 
 /** What the picker gives for one file (expo-document-picker's asset). */
 export type PickedFile = { name: string; uri: string; size?: number; mimeType?: string };

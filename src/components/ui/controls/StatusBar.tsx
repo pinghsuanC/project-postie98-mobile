@@ -7,13 +7,12 @@ import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { strings } from '@/constants/strings';
+import type { StatusSegment } from '@/lib/statusSegments';
 import { spacing } from '@/theme';
 
 import { Bevel } from '../primitives/Bevel';
 import { Text } from '../primitives/Text';
 import { StatusDot } from './StatusDot';
-
-export type StatusSegment = { text: string; dot?: boolean };
 
 type Props = {
   segments: StatusSegment[];

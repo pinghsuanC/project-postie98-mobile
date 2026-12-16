@@ -3,14 +3,12 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import { MIN_CHECKING_MS } from '@/constants/config';
-import { strings } from '@/constants/strings';
 import { checkConnection } from '@/lib/homeCheck';
-import { connectionSegment, useConnection } from '@/lib/useConnection';
+import { useConnection } from '@/lib/useConnection';
 import { getSession } from '@/state/session';
 
 jest.mock('@/lib/homeCheck', () => ({ checkConnection: jest.fn() }));
 const checkMock = jest.mocked(checkConnection);
-const c = strings.connection;
 const wait = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms));
 
 beforeEach(() => {
@@ -55,16 +53,6 @@ test('a result after unmount changes nothing and causes no error', async () => {
   await wait(MIN_CHECKING_MS);
   expect(errors).not.toHaveBeenCalled();
   errors.mockRestore();
-});
-
-test.each([
-  ['checking', c.checking, false],
-  ['paired', c.connected, true],
-  ['unpaired', c.notConnected, false],
-  ['serverError', c.serverError, false],
-  ['refused', c.refused, false],
-] as const)('the status bar segment for %s: %s, green dot %s', (connection, text, dot) => {
-  expect(connectionSegment(connection)).toEqual({ text, dot });
 });
 
 describe('paired since the check (Pairing step 2 sets the session, 1080)', () => {

@@ -4,32 +4,31 @@
 // A tap on a file opens the rename popup (RenameDialog); its state, the request and the error
 // Dialog are in lib/useRenameFile.ts (1070, Rename). A testing-menu state shows a mock list
 // instead of calling the server.
-import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { getSentFiles } from '@/api/files';
 import type { SentFile } from '@/api/types';
-import { mockSentFiles } from '@/components/dev/mockSentFiles';
+import { mockSentFiles } from '@/lib/dev/mockSentFiles';
 import {
   Button,
   Dialog,
   FileList,
   Gif,
-  Icon,
   RenameDialog,
+  SearchField,
   StatusBar,
-  TextField,
   Window,
   type FileRow,
-  type StatusSegment,
 } from '@/components/ui';
 import { ServerFilesState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { useScreenState } from '@/lib/screenState';
 import { matchesName } from '@/lib/search';
-import { connectionSegment, useConnection } from '@/lib/useConnection';
+import { goHome } from '@/lib/navigation';
+import { statusSegments } from '@/lib/statusSegments';
+import { useConnection } from '@/lib/useConnection';
 import { useNow } from '@/lib/useNow';
 import { useRenameFile } from '@/lib/useRenameFile';
 import { spacing } from '@/theme';
@@ -46,8 +45,6 @@ const toRow = (file: SentFile): FileRow => ({
   createdAt: file.created_at,
   status: strings.format.fileStatus[file.status],
 });
-
-const goHome = () => router.dismissTo('/home');
 
 export default function ServerFiles() {
   const testState = useScreenState(ServerFilesState);
@@ -117,10 +114,7 @@ export default function ServerFiles() {
           : f.noMatch(query.trim());
 
   // As on Upload: connection · "N files" (once loaded); the time goes after them (StatusBar `time`).
-  const status: StatusSegment[] = [
-    connectionSegment(connection),
-    ...(load.kind === 'loaded' ? [{ text: f.fileCount(files.length) }] : []),
-  ];
+  const status = statusSegments(connection, load.kind === 'loaded' ? f.fileCount(files.length) : null);
 
   return (
     <View style={styles.screen}>
@@ -133,14 +127,7 @@ export default function ServerFiles() {
       >
         <Gif slot="banner" size="large" testID="server-files-gif" />
         <Window title={s.title} onClose={goHome}>
-          <TextField
-            label={f.search}
-            labelHidden
-            placeholder={f.search}
-            value={query}
-            onChangeText={setQuery}
-            icon={<Icon name="search" size="start" />}
-          />
+          <SearchField value={query} onChangeText={setQuery} testID="server-files-search" />
           <FileList
             files={rows}
             emptyText={emptyText}

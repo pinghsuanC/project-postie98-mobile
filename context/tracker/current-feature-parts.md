@@ -9,26 +9,6 @@ Managed by `/current-feature`; cleared by `complete` once the whole feature is i
 the notes worked out so far (source, goal, requirements, open questions). `load` moves
 the first one into ## Details of current-feature.md. -->
 
-### Part 6: Review reuse and structure fixes
-
-- **Source**: `context/reports/2026-12-15-code-review.md`, Low findings (Reusability and
-  Structure), checked against the code on 2026-12-16 (the report's line numbers are older).
-  Split from Part 5. Pick which to keep when loaded.
-- **Candidates**
-  - Shared `SearchField` (the search `TextField` is built on Server status and Upload) and a
-    status-bar segment helper (both build connection · count or "Sending…" · clock); one
-    `lib/navigation.ts` (`goHome` in `server-files.tsx` and `upload.tsx`; "canGoBack ? back :
-    …" in `properties.tsx`, `pairing/scan.tsx`, `pairing/wait.tsx`).
-  - `fileType` (`lib/format.ts`) built on `splitFileName` (`lib/fileName.ts`):
-    `backup.tar.gz` shows "GZ" today, while rename keeps ".tar.gz".
-  - `connectionSegment` reused by Properties' server status (`lib/properties.ts`); the two
-    differ only for `unpaired`, on purpose.
-  - Layering: `StatusSegment` type lower (`lib/properties.ts` and `lib/useConnection.ts` import
-    it from `components/ui`), `mockSentFiles` out of `components/dev` (`lib/useRenameFile.ts`
-    imports it), one home for the queue types (`state/session.ts` and `lib/uploadQueue.ts`
-    import each other's types).
-  - A `useUploadPopups` hook to shrink `upload.tsx` (255 lines).
-
 ### Part 7: Review accessibility fixes and checks
 
 - **Source**: `context/reports/2026-12-15-code-review.md`, Low findings (Accessibility) and
@@ -48,6 +28,7 @@ the first one into ## Details of current-feature.md. -->
 
 ## Done
 
+- 2026-12-16: Part 6: Review reuse and structure fixes
 - 2026-12-16: Part 5: Review tidy-ups
 - 2026-12-16: Part 4: Medium review fixes
 - 2026-12-15: Part 3: Log in again after a 401

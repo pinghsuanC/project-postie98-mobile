@@ -119,7 +119,8 @@ Read its exit code:
   doesn't exist yet; `start` creates it.
 - **2**: tracked files have uncommitted changes, and the script changed nothing. Show the
   `DIRTY` lines and ask the user what to do with them. Never stash, reset or discard changes
-  on your own. Run the script again once the tree is clean.
+  on your own. Run the script again once the tree is clean. One exception, in `start`: see
+  its step 2.
 - **1**: a git command failed (often a network problem or a branch that can't
   fast-forward). Show the error and stop.
 
@@ -215,7 +216,17 @@ Plan the next part into `## Details`.
 1. Read the tracker. If `## Details` is empty, stop and ask the user to run `load` first.
    If the status is already `In Progress`, check out the recorded branch, skip steps 2–4,
    and continue from where the work left off.
-2. Run **Local branch cleanup**.
+2. Run **Local branch cleanup**. If it exits 2 and the only `DIRTY` lines are
+   `context/tracker/current-feature.md` and `context/tracker/current-feature-parts.md`
+   (the plan `load` wrote, not yet committed), don't ask: those edits belong in this part's
+   commit, so carry them onto the part branch instead.
+   - `git fetch --prune`, then get onto the base branch: stay if you're on it, otherwise
+     `git checkout <base>` (git keeps the edits when the base doesn't change those files).
+   - Bring it up to date with `git merge --ff-only origin/<base>` when `git status -sb` shows
+     it behind. A feature branch that isn't on `origin` yet is created in step 3.
+   - If any of these git commands refuses (conflict, not a fast-forward), stop and ask, as
+     for exit 2. Skip the branch deletion: the next `load` or `start` with a clean tree does it.
+   - Step 4's `git checkout -b` then takes the tracker edits along to the part branch.
 3. Make sure the base branch exists and is current:
    - No feature branch: you're on the updated `main`.
    - Feature branch on `origin`: the script left you on it, fast-forwarded.

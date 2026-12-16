@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -7,6 +6,7 @@ import { Balloon, Dialog, ProgressBar, Text, Window } from '@/components/ui';
 import { MIN_PAIRING_WAIT_MS } from '@/constants/config';
 import { PairingWaitState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
+import { goBackOr, goHome } from '@/lib/navigation';
 import { useScreenState } from '@/lib/screenState';
 import { atLeast } from '@/lib/wait';
 import { getSession } from '@/state/session';
@@ -42,7 +42,7 @@ export default function PairingWait() {
     atLeast(claimPairing(token), MIN_PAIRING_WAIT_MS).then(
       (pc) => {
         getSession().setPairedWith({ pcName: pc.name, deviceId: pc.device_id });
-        router.dismissTo('/home');
+        goHome();
       },
       () => setLook('error'),
     );
@@ -73,8 +73,7 @@ export default function PairingWait() {
 
 /** Back to step 1 to scan again (step 1 when there's nothing behind this screen). */
 function backToScan() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/pairing/scan');
+  goBackOr('/pairing/scan');
 }
 
 const styles = StyleSheet.create({
