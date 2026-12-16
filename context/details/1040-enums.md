@@ -1,6 +1,6 @@
 # 1040: Server enums
 
-Accepted, implemented · 2026-11-14 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-14 · updated 2026-12-16 (`DEVICE_PLATFORM` is `Platform.ANDROID`) · Part of [1000 App](1000-app.md)
 
 The server and desktop define their fixed string values as Python `StrEnum`s
 (`file-dropper/server/enums.py`). The app keeps a copy in `src/constants/enums.ts`, so code
@@ -34,6 +34,9 @@ Why not TypeScript's `enum`:
   server's. The one exception is the server's `AppEnv`: the app's environments are its own
   `APP_ENVS` in `config.ts` (1020), read from `EXPO_PUBLIC_APP_ENV`, not sent to the server.
 - When the server adds or changes an enum, update `enums.ts` and its test together.
-- API types in `api/types.ts` use the union types (e.g. `platform: Platform`).
+- API types in `api/types.ts` use the union types (e.g. `platform: Platform`). Where only one
+  value is allowed, use the value's type: the register body's `platform` is
+  `typeof Platform.ANDROID`, and `DEVICE_PLATFORM` in `config.ts` is `Platform.ANDROID`, so
+  `'android'` is written once.
 - `enums.ts` turns off `@typescript-eslint/no-redeclare` for that file only: the rule
   flags a value and a type sharing a name, which TypeScript allows and this pattern needs.

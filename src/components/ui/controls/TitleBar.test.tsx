@@ -21,21 +21,17 @@ test('with no handlers, all three buttons are disabled', async () => {
   }
 });
 
-test.each([
-  ['onMinimize', minimize],
-  ['onMaximize', maximize],
-  ['onClose', close],
-] as const)('%s enables only its own button and is called on press', async (prop, name) => {
-  const handler = jest.fn();
-  await render(<TitleBar title="T" {...{ [prop]: handler }} />);
+test('onClose enables only ✕; minimize and maximize stay disabled (no window can minimize)', async () => {
+  const onClose = jest.fn();
+  await render(<TitleBar title="T" onClose={onClose} />);
 
-  expect(button(name).props.accessibilityState).toMatchObject({ disabled: false });
-  for (const other of [minimize, maximize, close].filter((n) => n !== name)) {
+  expect(button(close).props.accessibilityState).toMatchObject({ disabled: false });
+  for (const other of [minimize, maximize]) {
     expect(button(other).props.accessibilityState).toMatchObject({ disabled: true });
   }
 
-  await fireEvent.press(button(name));
-  expect(handler).toHaveBeenCalledTimes(1);
+  await fireEvent.press(button(close));
+  expect(onClose).toHaveBeenCalledTimes(1);
 });
 
 test('an enabled button sinks while held and comes back up when released', async () => {
@@ -55,7 +51,7 @@ const ink = (id: string) => {
 };
 
 test.each(['minimize', 'maximize', 'close'])('the %s glyph is drawn, not typed', async (kind) => {
-  await render(<TitleBar title="T" onMinimize={() => {}} onMaximize={() => {}} onClose={() => {}} />);
+  await render(<TitleBar title="T" onClose={() => {}} />);
   expect(screen.getByTestId(`title-${kind}-glyph`)).toBeTruthy();
   for (const char of ['_', '□', '✕']) expect(screen.queryByText(char)).toBeNull();
 });

@@ -116,12 +116,10 @@ export default function ServerFiles() {
           ? s.empty
           : f.noMatch(query.trim());
 
-  // As on Upload: connection · "N files" (once loaded) · the time.
+  // As on Upload: connection · "N files" (once loaded); the time goes after them (StatusBar `time`).
   const status: StatusSegment[] = [
     connectionSegment(connection),
     ...(load.kind === 'loaded' ? [{ text: f.fileCount(files.length) }] : []),
-    // The clock is read, but not announced each minute (StatusBar, 2010).
-    { text: formatTime(now), live: false },
   ];
 
   return (
@@ -155,7 +153,7 @@ export default function ServerFiles() {
             {load.kind === 'failed' ? <Button label={s.retry} onPress={() => void retry()} /> : null}
             <Button label={s.back} onPress={goHome} />
           </View>
-          <StatusBar segments={status} testID="server-files-status" />
+          <StatusBar segments={status} time={formatTime(now)} testID="server-files-status" />
         </Window>
       </ScrollView>
       {rename ? (

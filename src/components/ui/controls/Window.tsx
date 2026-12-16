@@ -9,8 +9,6 @@ import { TitleBar } from './TitleBar';
 
 type Props = {
   title: string;
-  onMinimize?: () => void;
-  onMaximize?: () => void;
   onClose?: () => void;
   children?: ReactNode;
   /** Size and position of the window. */
@@ -20,10 +18,10 @@ type Props = {
   testID?: string;
 };
 
-export function Window({ title, onMinimize, onMaximize, onClose, children, style, bodyStyle, testID }: Props) {
+export function Window({ title, onClose, children, style, bodyStyle, testID }: Props) {
   return (
     <Bevel kind="raised" style={style} innerStyle={styles.frame} testID={testID}>
-      <TitleBar title={title} onMinimize={onMinimize} onMaximize={onMaximize} onClose={onClose} />
+      <TitleBar title={title} onClose={onClose} />
       <View testID={testID ? `${testID}-body` : undefined} style={[styles.body, bodyStyle]}>
         {children}
       </View>

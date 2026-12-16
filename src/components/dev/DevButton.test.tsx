@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { strings } from '@/constants/strings';
-import { devColors, sizes, spacing } from '@/theme';
+import { devColors, layers, sizes, spacing } from '@/theme';
 
 import { DevButton } from './DevButton';
 
@@ -58,4 +58,12 @@ test('calls onPress when tapped', async () => {
   await render(<DevButton onPress={onPress} />);
   await fireEvent.press(devButton());
   expect(onPress).toHaveBeenCalledTimes(1);
+});
+
+test("its stacking value is the theme's DEV button layer, above popups (Part 5)", async () => {
+  await render(<DevButton onPress={jest.fn()} />);
+  const style = StyleSheet.flatten(devButton().props.style);
+  expect(layers.devButton).toBeGreaterThan(layers.dialog);
+  expect(style.zIndex).toBe(layers.devButton);
+  expect(style.elevation).toBe(layers.devButton);
 });

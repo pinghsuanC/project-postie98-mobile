@@ -12,14 +12,12 @@ import { Text } from '../primitives/Text';
 
 type Props = {
   title: string;
-  onMinimize?: () => void;
-  onMaximize?: () => void;
   onClose?: () => void;
 };
 
 type GlyphKind = 'minimize' | 'maximize' | 'close';
 
-export function TitleBar({ title, onMinimize, onMaximize, onClose }: Props) {
+export function TitleBar({ title, onClose }: Props) {
   const t = strings.ui.titleBar;
   return (
     <View style={styles.bar}>
@@ -29,8 +27,9 @@ export function TitleBar({ title, onMinimize, onMaximize, onClose }: Props) {
         </Text>
       </View>
       <View testID="title-buttons" style={styles.buttons}>
-        <TitleButton kind="minimize" label={t.minimize} onPress={onMinimize} />
-        <TitleButton kind="maximize" label={t.maximize} onPress={onMaximize} />
+        {/* Look only: no window minimizes or maximizes, so these two are always disabled. */}
+        <TitleButton kind="minimize" label={t.minimize} />
+        <TitleButton kind="maximize" label={t.maximize} />
         <TitleButton kind="close" label={t.close} onPress={onClose} />
       </View>
     </View>

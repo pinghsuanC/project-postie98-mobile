@@ -2,7 +2,7 @@
 // and `trimName` show them. Pure functions: callers pass `now`, so tests decide the time.
 import { DATE_LOCALE, FILE_NAME_MAX } from '@/constants/config';
 import { strings } from '@/constants/strings';
-import { localDayNumber } from '@/lib/greeting';
+import { localDayNumber } from '@/lib/date';
 
 const UNITS = ['B', 'KB', 'MB', 'GB'] as const;
 

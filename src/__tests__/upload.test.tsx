@@ -101,6 +101,12 @@ describe('empty start', () => {
     expect(within(status()).getByText(f.fileCount(0), HIDDEN)).toBeTruthy();
   });
 
+  test('the status bar ends with the time, read but not announced', async () => {
+    await open();
+    const time = within(status()).getByLabelText(/^\d{1,2}:\d\d/, HIDDEN);
+    expect(time.props.accessibilityLiveRegion).toBeUndefined();
+  });
+
   test('the status bar announces its count, not the clock ticking over (Part 4)', async () => {
     await open();
     const live = within(status())

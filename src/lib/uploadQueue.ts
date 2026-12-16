@@ -13,7 +13,7 @@ export type QueueStatus = 'queued' | 'waiting' | 'sending' | 'failed';
 export type QueuedFile = {
   /**
    * The picker's content:// link is the id. Picking the same document again gives the same link,
-   * but it is skipped as the same name and size, so ids stay unique in the queue.
+   * and `isSameFile` skips it by that link first (then by name and size), so ids stay unique.
    */
   id: string;
   uri: string;

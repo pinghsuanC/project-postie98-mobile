@@ -2,6 +2,9 @@
 import type { FileStatus } from './enums';
 
 /** Text shared by every screen that scans a QR code on the PC (1080, 1100). */
+/** The tag on a feature that isn't built yet (SoonTag, GroupBox `soon`). */
+const SOON = 'Soon to come';
+
 const qrScan = {
   openCamera: 'Open camera',
   /** The note before Android's camera permission prompt. */
@@ -44,7 +47,11 @@ export const strings = {
       label: (label: string, value: string) => `${label}, ${value}`,
     },
     /** The tag on a feature that isn't built yet (SoonTag, GroupBox `soon`). */
-    soon: 'Soon to come',
+    soon: SOON,
+    /** GroupBox's label with its "Soon to come" tag, read as one header. */
+    soonLabel: (label: string) => `${label}, ${SOON}`,
+    /** What a screen reader says for the StatusBar's announced segments: "Connected, 3 files". */
+    statusBarLabel: (texts: string[]) => texts.join(', '),
     dialog: {
       /** Default heading of an error dialog. */
       error: 'Error',
@@ -153,7 +160,6 @@ export const strings = {
    */
   qrScan,
   pairing: {
-    ...qrScan,
     balloonTitle: "Let's pair!",
     balloonText: 'Please run the program on your computer. A QR code should appear for this phone.',
     stepOneTitle: 'Pair with your PC — Step 1 of 2',
@@ -283,6 +289,8 @@ export const strings = {
   },
   properties: {
     title: 'Properties',
+    /** What stands for the hidden middle of the device ID: `3f9a7***c5a`. */
+    idMask: '***',
     /** A value that exists but isn't known (the PropertySheet rule, 2010). */
     unknown: 'Unknown',
     /** A value that doesn't exist, e.g. no paired PC. */
