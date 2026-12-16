@@ -62,6 +62,7 @@ test.each([
   ['paired', c.connected, true],
   ['unpaired', c.notConnected, false],
   ['serverError', c.serverError, false],
+  ['refused', c.refused, false],
 ] as const)('the status bar segment for %s: %s, green dot %s', (connection, text, dot) => {
   expect(connectionSegment(connection)).toEqual({ text, dot });
 });

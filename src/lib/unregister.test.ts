@@ -106,9 +106,9 @@ test('403 from the server (already revoked): forgets everything, as on 200', asy
   await expectEverythingForgotten();
 });
 
-test('a 403 from Cloudflare Access (no detail) is not "revoked": nothing forgotten', async () => {
-  respond(403, '<html>Forbidden</html>');
-  expect(await unregisterPhone()).toEqual({ kind: 'rejected', status: 403 });
+test.each([401, 403])('a %i from Cloudflare Access (no detail) is not "revoked": refused, nothing forgotten', async (status) => {
+  respond(status, '<html>Forbidden</html>');
+  expect(await unregisterPhone()).toEqual({ kind: 'refused' });
   await expectNothingForgotten();
 });
 

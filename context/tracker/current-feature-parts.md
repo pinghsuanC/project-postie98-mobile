@@ -9,19 +9,6 @@ Managed by `/current-feature`; cleared by `complete` once the whole feature is i
 the notes worked out so far (source, goal, requirements, open questions). `load` moves
 the first one into ## Details of current-feature.md. -->
 
-### Part 4: Medium review fixes
-
-- **Source**: `context/reports/2026-12-15-code-review.md`, the four Medium findings not in Part 2.
-- **Requirements (draft)**
-  - One shared error classifier in `lib/` (unreachable / Cloudflare refused / status); Register,
-    Unregister, Rename and Home treat a Cloudflare refusal the same way as start-up does.
-  - `RenameDialog` and `FileList` text moves into `strings.ui`; the shared search, count and
-    no-match strings are defined once.
-  - The Properties Dialog announces the error after a failed Delete registry (a `key` per
-    outcome, or re-focus when the message changes).
-  - Live changes are announced: the rename error and busy line, ListBox empty text, StatusBar,
-    ResultPopup, and the server-config and pairing waits.
-
 ### Part 5: Low review fixes
 
 - **Source**: `context/reports/2026-12-15-code-review.md`, Low findings and Unverified. Pick which to keep when loaded.
@@ -45,6 +32,7 @@ the first one into ## Details of current-feature.md. -->
 
 ## Done
 
+- 2026-12-16: Part 4: Medium review fixes
 - 2026-12-15: Part 3: Log in again after a 401
 - 2026-12-15: Part 2: Popups own Back only while their screen is in focus
 - 2026-12-15: Part 1: Document consistency

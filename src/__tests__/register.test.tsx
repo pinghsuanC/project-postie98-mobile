@@ -286,6 +286,16 @@ describe('error dialogs', () => {
     expect(within(open).getByText('Public key already registered')).toBeTruthy();
   });
 
+  test('refused (Cloudflare): the shared "turned this phone away" dialog with no code box', async () => {
+    const run = deferred();
+    await openRegister();
+    await fillAndSubmit();
+    await run.finish({ kind: 'refused' });
+    const open = dialog();
+    expect(within(open).getByText(strings.serverAccess.refused)).toBeTruthy();
+    expect(within(open).queryByText(strings.ui.dialog.code)).toBeNull();
+  });
+
   test('rejected with no detail: only the Code row', async () => {
     const run = deferred();
     await openRegister();

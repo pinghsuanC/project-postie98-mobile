@@ -18,6 +18,7 @@ const TEXT: Record<Connection, string> = {
   paired: c.connected,
   unpaired: c.notConnected,
   serverError: c.serverError,
+  refused: c.refused,
 };
 
 /**

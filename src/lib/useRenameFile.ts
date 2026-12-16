@@ -25,6 +25,8 @@ function errorLine(outcome: Exclude<RenameOutcome, { kind: 'done' | Notice }>): 
       return r.badName;
     case 'unreachable':
       return r.unreachable;
+    case 'refused':
+      return strings.serverAccess.refused;
     case 'rejected':
       return r.rejected(outcome.status);
   }

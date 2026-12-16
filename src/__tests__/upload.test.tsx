@@ -31,6 +31,7 @@ jest.mock('@/constants/config', () =>
 );
 
 const u = strings.upload;
+const f = strings.ui.fileList;
 const MB = 1024 ** 2;
 const checkMock = jest.mocked(checkConnection);
 const pickMock = jest.mocked(picker.getDocumentAsync);
@@ -82,7 +83,7 @@ describe('empty start', () => {
   test('the window, the empty list, the buttons and the Back window', async () => {
     await open();
     expect(screen.getByText(u.title)).toBeTruthy();
-    expect(screen.getByLabelText(u.search)).toBeTruthy();
+    expect(screen.getByLabelText(f.search)).toBeTruthy();
     expect(within(list()).getByText(u.empty, HIDDEN)).toBeTruthy();
     expect(screen.getByText(u.backPrompt)).toBeTruthy();
     expect(screen.getByText(u.backNote)).toBeTruthy();
@@ -97,7 +98,17 @@ describe('empty start', () => {
 
   test('the status bar counts 0 files', async () => {
     await open();
-    expect(within(status()).getByText(u.fileCount(0), HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(0), HIDDEN)).toBeTruthy();
+  });
+
+  test('the status bar announces its count, not the clock ticking over (Part 4)', async () => {
+    await open();
+    const live = within(status())
+      .getAllByLabelText(/./, HIDDEN)
+      .filter((element) => element.props.accessibilityLiveRegion === 'polite');
+    expect(live).toHaveLength(1);
+    expect(live[0].props.accessibilityLabel).toContain(f.fileCount(0));
+    expect(live[0].props.accessibilityLabel).not.toMatch(/\d:\d\d/);
   });
 });
 
@@ -119,7 +130,7 @@ describe('Add…', () => {
     expect(pickMock).toHaveBeenCalledWith(expect.objectContaining({ multiple: true }));
     expect(within(list()).getByText('holiday-photo.jpg', HIDDEN)).toBeTruthy();
     expect(within(list()).getByText('notes.txt', HIDDEN)).toBeTruthy();
-    expect(within(status()).getByText(u.fileCount(2), HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(2), HIDDEN)).toBeTruthy();
     expect(disabled(u.clearAll)).toBe(false);
   });
 
@@ -129,7 +140,7 @@ describe('Add…', () => {
     await press(u.add);
     willPick({ name: 'b.txt', size: 2 });
     await press(u.add);
-    expect(within(status()).getByText(u.fileCount(2), HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(2), HIDDEN)).toBeTruthy();
   });
 
   test('cancelling the picker changes nothing', async () => {
@@ -223,10 +234,10 @@ describe('the queue', () => {
 
   test('✕ removes that file', async () => {
     await withFiles();
-    await press(u.remove('holiday-photo.jpg'));
+    await press(f.remove('holiday-photo.jpg'));
     expect(within(list()).queryByText('holiday-photo.jpg', HIDDEN)).toBeNull();
     expect(within(list()).getByText('report-final.pdf', HIDDEN)).toBeTruthy();
-    expect(within(status()).getByText(u.fileCount(1), HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(1), HIDDEN)).toBeTruthy();
   });
 
   test('Clear all empties it', async () => {
@@ -237,15 +248,15 @@ describe('the queue', () => {
 
   test('search filters by name, ignoring case', async () => {
     await withFiles();
-    await fireEvent.changeText(screen.getByLabelText(u.search), 'PHOTO');
+    await fireEvent.changeText(screen.getByLabelText(f.search), 'PHOTO');
     expect(within(list()).getByText('holiday-photo.jpg', HIDDEN)).toBeTruthy();
     expect(within(list()).queryByText('report-final.pdf', HIDDEN)).toBeNull();
   });
 
   test('a search with no match says so', async () => {
     await withFiles();
-    await fireEvent.changeText(screen.getByLabelText(u.search), 'zip ');
-    expect(within(list()).getByText(u.noMatch('zip'), HIDDEN)).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText(f.search), 'zip ');
+    expect(within(list()).getByText(f.noMatch('zip'), HIDDEN)).toBeTruthy();
   });
 
   test('the queue is kept when leaving the screen and coming back (session store)', async () => {
@@ -314,7 +325,7 @@ describe('sending (from the store)', () => {
     await sendingLook(0);
     expect(within(status()).getByText(u.preparing, HIDDEN)).toBeTruthy();
     expect(screen.getByTestId('upload-sending-gif', HIDDEN)).toBeTruthy();
-    expect(screen.queryByLabelText(u.search)).toBeNull();
+    expect(screen.queryByLabelText(f.search)).toBeNull();
     expect(screen.getByTestId('upload-running')).toBeTruthy();
     expect(disabled(u.sending)).toBe(true);
     expect(disabled(u.add)).toBe(true);
@@ -324,14 +335,14 @@ describe('sending (from the store)', () => {
   test('a file sending: "Sending 1 of 2", its % on the row, the rest Waiting', async () => {
     await sendingLook(1);
     expect(within(status()).getByText(u.sendingCount(1, 2), HIDDEN)).toBeTruthy();
-    expect(within(list()).getByText(u.percent(40), HIDDEN)).toBeTruthy();
-    expect(within(list()).getByText(u.waiting, HIDDEN)).toBeTruthy();
+    expect(within(list()).getByText(f.percent(40), HIDDEN)).toBeTruthy();
+    expect(within(list()).getByText(f.waiting, HIDDEN)).toBeTruthy();
   });
 
   test('progress from the store shows as it changes', async () => {
     await sendingLook(1);
     await act(async () => getSession().updateQueuedFile('file:///cache/a.txt', { progress: 0.9 }));
-    expect(within(list()).getByText(u.percent(90), HIDDEN)).toBeTruthy();
+    expect(within(list()).getByText(f.percent(90), HIDDEN)).toBeTruthy();
   });
 
   test('when the send ends, the normal look comes back', async () => {
@@ -340,9 +351,9 @@ describe('sending (from the store)', () => {
       getSession().setUploadSending(null);
       getSession().setUploadQueue([]);
     });
-    expect(screen.getByLabelText(u.search)).toBeTruthy();
+    expect(screen.getByLabelText(f.search)).toBeTruthy();
     expect(screen.queryByTestId('upload-running')).toBeNull();
-    expect(within(status()).getByText(u.fileCount(0), HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(0), HIDDEN)).toBeTruthy();
   });
 });
 
@@ -376,7 +387,7 @@ describe('result popups (from the store)', () => {
     await open();
     expect(screen.getByText(u.popupTitle)).toBeTruthy();
     expect(screen.getByText(u.partial(2, 3))).toBeTruthy();
-    const failed = within(list()).getByText(u.failed, HIDDEN);
+    const failed = within(list()).getByText(f.failed, HIDDEN);
     expect(StyleSheet.flatten(failed.props.style).color).toBe(tones.error);
   });
 
@@ -415,7 +426,7 @@ describe('Retry failed', () => {
 
   test('failed rows have no ✕', async () => {
     await withFailed();
-    expect(screen.queryByRole('button', { name: u.remove('a.txt') })).toBeNull();
+    expect(screen.queryByRole('button', { name: f.remove('a.txt') })).toBeNull();
   });
 
   test('enabled when connected; pressing it sends the failed files', async () => {
@@ -646,10 +657,10 @@ describe('leaving', () => {
 describe('testing-menu looks', () => {
   test('inProgress: the sending GIF instead of search, %, Waiting, a rolling bar, Sending…', async () => {
     await open('?state=inProgress');
-    expect(screen.queryByLabelText(u.search)).toBeNull();
+    expect(screen.queryByLabelText(f.search)).toBeNull();
     expect(screen.getByTestId('upload-sending-gif', HIDDEN)).toBeTruthy();
-    expect(within(list()).getByText(u.percent(45), HIDDEN)).toBeTruthy();
-    expect(within(list()).getByText(u.waiting, HIDDEN)).toBeTruthy();
+    expect(within(list()).getByText(f.percent(45), HIDDEN)).toBeTruthy();
+    expect(within(list()).getByText(f.waiting, HIDDEN)).toBeTruthy();
     expect(screen.getByTestId('upload-running')).toBeTruthy();
     expect(button(u.sending)).toBeTruthy();
     expect(disabled(u.sending)).toBe(true);
@@ -673,7 +684,7 @@ describe('testing-menu looks', () => {
 
   test('partialFailed: a Failed row and the "2 of 3 sent" popup', async () => {
     await open('?state=partialFailed');
-    const failed = within(list()).getByText(u.failed, HIDDEN);
+    const failed = within(list()).getByText(f.failed, HIDDEN);
     expect(StyleSheet.flatten(failed.props.style).color).toBe(tones.error);
     expect(screen.getByText(u.partial(2, 3))).toBeTruthy();
     expect(screen.getByText(u.popupTitle)).toBeTruthy();
@@ -714,11 +725,12 @@ describe('testing-menu looks', () => {
 
 describe('rename a queued file (1090, Rename)', () => {
   const r = strings.serverFiles.rename;
-  const popup = () => screen.queryByText(r.title);
-  const field = () => screen.getByLabelText(r.label);
+  const d = strings.ui.renameDialog;
+  const popup = () => screen.queryByText(d.title);
+  const field = () => screen.getByLabelText(d.label);
   const hidden = () => screen.getByTestId('upload-content', HIDDEN).props.importantForAccessibility;
   /** The tappable name / size part of a queued row. */
-  const row = (name: string, size = '2 KB') => screen.getByRole('button', { name: u.rowLabel(name, size) });
+  const row = (name: string, size = '2 KB') => screen.getByRole('button', { name: f.rowLabel(name, size) });
   const pressBack = () =>
     act(async () => {
       [...backHandlers].reverse().some((handler) => handler(BACK_EVENT));
@@ -740,7 +752,7 @@ describe('rename a queued file (1090, Rename)', () => {
 
   test('the row says what a tap does to screen readers', async () => {
     await withQueue();
-    expect(row('Dog.PNG').props.accessibilityHint).toBe(u.rowHint);
+    expect(row('Dog.PNG').props.accessibilityHint).toBe(f.rowHint);
   });
 
   test('OK renames the file in the queue, lower-casing the extension, with no request', async () => {
@@ -752,7 +764,7 @@ describe('rename a queued file (1090, Rename)', () => {
     expect(popup()).toBeNull();
     expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['summer.png', 'report-final.pdf']);
     expect(within(list()).getByText('summer.png', HIDDEN)).toBeTruthy();
-    expect(within(status()).getByText(u.fileCount(2), HIDDEN)).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(2), HIDDEN)).toBeTruthy();
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(sendMock).not.toHaveBeenCalled();
   });
@@ -762,7 +774,7 @@ describe('rename a queued file (1090, Rename)', () => {
     await fireEvent.press(row('Dog.PNG'));
     await fireEvent.changeText(field(), 'summer');
     await press(r.ok);
-    await fireEvent.changeText(screen.getByLabelText(u.search), 'summ');
+    await fireEvent.changeText(screen.getByLabelText(f.search), 'summ');
     expect(within(list()).getByText('summer.png', HIDDEN)).toBeTruthy();
     expect(within(list()).queryByText('report-final.pdf', HIDDEN)).toBeNull();
   });
@@ -771,7 +783,7 @@ describe('rename a queued file (1090, Rename)', () => {
     await withQueue();
     await fireEvent.press(row('Dog.PNG'));
     await fireEvent.changeText(field(), 'summer');
-    await press(r.cancel);
+    await press(d.cancel);
     expect(popup()).toBeNull();
     expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['Dog.PNG', 'report-final.pdf']);
   });
@@ -803,7 +815,7 @@ describe('rename a queued file (1090, Rename)', () => {
 
   test("the ✕ removes the file and doesn't open the popup", async () => {
     await withQueue();
-    await press(u.remove('Dog.PNG'));
+    await press(f.remove('Dog.PNG'));
     expect(popup()).toBeNull();
     expect(getSession().uploadQueue.map((f) => f.name)).toEqual(['report-final.pdf']);
   });
@@ -811,14 +823,14 @@ describe('rename a queued file (1090, Rename)', () => {
   test('failed files cannot be renamed', async () => {
     getSession().setUploadQueue([queued('notes.txt', { status: 'failed' })]);
     await open();
-    expect(screen.queryByRole('button', { name: u.rowLabel('notes.txt', '2 KB', u.failed) })).toBeNull();
+    expect(screen.queryByRole('button', { name: f.rowLabel('notes.txt', '2 KB', f.failed) })).toBeNull();
   });
 
   test('while a send runs, nothing can be renamed', async () => {
     getSession().setUploadQueue([queued('a.txt', { status: 'sending', progress: 0.4 }), queued('b.txt')]);
     getSession().setUploadSending({ run: 1, current: 1, total: 2 });
     await open();
-    expect(screen.queryByRole('button', { name: u.rowLabel('b.txt', '2 KB') })).toBeNull();
+    expect(screen.queryByRole('button', { name: f.rowLabel('b.txt', '2 KB') })).toBeNull();
   });
 
   test('the renamed document picked again is not added twice', async () => {
@@ -869,7 +881,7 @@ describe('popups and the screen on top', () => {
   test('rename popup open, Properties on top: Back leaves Properties', async () => {
     getSession().setUploadQueue([queued('Dog.PNG')]);
     await open();
-    await fireEvent.press(screen.getByRole('button', { name: u.rowLabel('Dog.PNG', '2 KB') }));
+    await fireEvent.press(screen.getByRole('button', { name: f.rowLabel('Dog.PNG', '2 KB') }));
     await act(async () => router.push('/properties'));
     await pressBack();
     expect(screen).toHavePathname('/upload');

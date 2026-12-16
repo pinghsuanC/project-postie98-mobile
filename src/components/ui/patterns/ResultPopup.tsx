@@ -32,7 +32,9 @@ export function ResultPopup({ title, slot, message, button, offset = 0, style, t
       testID={testID}
     >
       <Gif slot={slot} size="popup" testID={testID ? `${testID}-gif` : undefined} />
-      <Text align="center">{message}</Text>
+      <Text align="center" accessibilityLiveRegion="polite">
+        {message}
+      </Text>
       {button ? <Button label={button.label} onPress={button.onPress} /> : null}
     </Window>
   );

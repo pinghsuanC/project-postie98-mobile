@@ -93,7 +93,6 @@ describe('upload variant', () => {
     { id: 'u-3', name: 'screen-recording.mp4', size: 48 * 1024 ** 2, status: 'waiting' },
     { id: 'u-4', name: 'notes.txt', size: 2048, status: 'failed' },
   ];
-  const u = strings.upload;
 
   async function showUpload(onRemove = jest.fn()) {
     await render(<FileList variant="upload" files={rows} onRemove={onRemove} emptyText="Empty" testID="q" />);
@@ -108,7 +107,7 @@ describe('upload variant', () => {
 
   it('a queued row has a ✕ that removes it', async () => {
     const onRemove = await showUpload();
-    await fireEvent.press(screen.getByRole('button', { name: u.remove('holiday-photo.jpg') }));
+    await fireEvent.press(screen.getByRole('button', { name: strings.ui.fileList.remove('holiday-photo.jpg') }));
     expect(onRemove).toHaveBeenCalledWith('u-1');
   });
 
@@ -119,7 +118,7 @@ describe('upload variant', () => {
 
   it('the row being sent shows its percent, with no mini bar', async () => {
     await showUpload();
-    expect(screen.getByText(u.percent(45))).toBeTruthy();
+    expect(screen.getByText(strings.ui.fileList.percent(45))).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
@@ -128,7 +127,7 @@ describe('upload variant', () => {
     await showUpload();
     const box = StyleSheet.flatten(screen.getByTestId('upload-row-percent').props.style);
     expect(box.width).toBe(sizes.uploadRowPercent);
-    expect(StyleSheet.flatten(screen.getByText(u.percent(45)).props.style).textAlign).toBe('right');
+    expect(StyleSheet.flatten(screen.getByText(strings.ui.fileList.percent(45)).props.style).textAlign).toBe('right');
   });
 
   // Rounded down: 100% only once every byte is written, not at 99.5%.
@@ -141,24 +140,24 @@ describe('upload variant', () => {
         emptyText=""
       />,
     );
-    expect(screen.getByText(u.percent(99))).toBeTruthy();
+    expect(screen.getByText(strings.ui.fileList.percent(99))).toBeTruthy();
   });
 
   it('a waiting row says Waiting, muted', async () => {
     await showUpload();
-    expect(StyleSheet.flatten(screen.getByText(u.waiting).props.style).color).toBe(tones.muted);
+    expect(StyleSheet.flatten(screen.getByText(strings.ui.fileList.waiting).props.style).color).toBe(tones.muted);
   });
 
   it('a failed row says Failed, in the error tone', async () => {
     await showUpload();
-    expect(StyleSheet.flatten(screen.getByText(u.failed).props.style).color).toBe(tones.error);
+    expect(StyleSheet.flatten(screen.getByText(strings.ui.fileList.failed).props.style).color).toBe(tones.error);
   });
 
   it('each row is one screen-reader stop with its name, size and status', async () => {
     await showUpload();
-    expect(screen.getByLabelText(u.rowLabel('holiday-photo.jpg', '2.3 MB'))).toBeTruthy();
-    expect(screen.getByLabelText(u.rowLabel('notes.txt', '2 KB', u.failed))).toBeTruthy();
-    expect(screen.getByLabelText(u.rowLabel('report-final.pdf', '845 KB', u.percent(45)))).toBeTruthy();
+    expect(screen.getByLabelText(strings.ui.fileList.rowLabel('holiday-photo.jpg', '2.3 MB'))).toBeTruthy();
+    expect(screen.getByLabelText(strings.ui.fileList.rowLabel('notes.txt', '2 KB', strings.ui.fileList.failed))).toBeTruthy();
+    expect(screen.getByLabelText(strings.ui.fileList.rowLabel('report-final.pdf', '845 KB', strings.ui.fileList.percent(45)))).toBeTruthy();
   });
 
   describe('pressable rows (1090 rename)', () => {
@@ -168,7 +167,7 @@ describe('upload variant', () => {
       );
       return { onPressRow, onRemove };
     }
-    const info = (name: string, size: string, status?: string) => screen.getByRole('button', { name: u.rowLabel(name, size, status) });
+    const info = (name: string, size: string, status?: string) => screen.getByRole('button', { name: strings.ui.fileList.rowLabel(name, size, status) });
 
     it("a queued row's name and size are a button with the hint; a press calls onPressRow with its id", async () => {
       const { onPressRow, onRemove } = await showPressable();
@@ -181,7 +180,7 @@ describe('upload variant', () => {
 
     it('the ✕ still only removes the file', async () => {
       const { onPressRow, onRemove } = await showPressable();
-      await fireEvent.press(screen.getByRole('button', { name: u.remove('holiday-photo.jpg') }));
+      await fireEvent.press(screen.getByRole('button', { name: strings.ui.fileList.remove('holiday-photo.jpg') }));
       expect(onRemove).toHaveBeenCalledWith('u-1');
       expect(onPressRow).not.toHaveBeenCalled();
     });
@@ -190,7 +189,7 @@ describe('upload variant', () => {
       await showPressable();
       // The queued row's info and its ✕: nothing else.
       expect(screen.getAllByRole('button')).toHaveLength(2);
-      expect(screen.getByLabelText(u.rowLabel('notes.txt', '2 KB', u.failed)).props.accessibilityRole).toBeUndefined();
+      expect(screen.getByLabelText(strings.ui.fileList.rowLabel('notes.txt', '2 KB', strings.ui.fileList.failed)).props.accessibilityRole).toBeUndefined();
     });
 
     it('the button part is at least a touch target tall', async () => {

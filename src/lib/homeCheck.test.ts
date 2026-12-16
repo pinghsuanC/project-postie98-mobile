@@ -55,6 +55,19 @@ it.each([401, 403, 500])('/auth/me answers %i: "serverError", paired device not 
   expect(mockGetPairedDevice).not.toHaveBeenCalled();
 });
 
+it.each([401, 403])('Cloudflare Access refuses /auth/me (a %i without our detail): "refused"', async (status) => {
+  respond(status, undefined);
+  expect(await checkConnection()).toBe('refused');
+  expect(mockGetPairedDevice).not.toHaveBeenCalled();
+});
+
+it('Cloudflare Access refuses /devices/paired: "refused"', async () => {
+  const { CloudflareRefusedError } = jest.requireActual<typeof import('@/api/client')>('@/api/client');
+  mockGetPairedDevice.mockRejectedValue(new CloudflareRefusedError(403));
+  meOk();
+  expect(await checkConnection()).toBe('refused');
+});
+
 it('server unreachable: "serverError", never throws', async () => {
   fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
   await expect(checkConnection()).resolves.toBe('serverError');

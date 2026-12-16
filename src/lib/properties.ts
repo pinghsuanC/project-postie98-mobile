@@ -54,6 +54,8 @@ export function serverStatus(registered: boolean, connection: Connection): Statu
       return { text: c.connected, dot: true };
     case 'serverError':
       return { text: c.serverError, dot: false };
+    case 'refused':
+      return { text: c.refused, dot: false };
   }
 }
 

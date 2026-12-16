@@ -22,7 +22,7 @@ import { Text } from '../primitives/Text';
 
 import { popupStyles } from './popupStyles';
 
-const r = strings.serverFiles.rename;
+const r = strings.ui.renameDialog;
 
 type Props = {
   /** The file's current name, extension included. */
@@ -65,12 +65,12 @@ export function RenameDialog({ fileName, onSubmit, onCancel, busy = false, error
             }
           />
           {error ? (
-            <Text tone="error" testID={id('error')}>
+            <Text tone="error" accessibilityLiveRegion="polite" testID={id('error')}>
               {error}
             </Text>
           ) : null}
           {busy ? (
-            <Text tone="muted" align="center">
+            <Text tone="muted" align="center" accessibilityLiveRegion="polite">
               {r.busy}
             </Text>
           ) : null}

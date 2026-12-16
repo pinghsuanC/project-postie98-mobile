@@ -93,6 +93,8 @@ describe('waiting', () => {
       expect(screen.getByText(text)).toBeTruthy();
     }
     expect(screen.getByRole('progressbar')).toBeTruthy();
+    // Screen readers hear the wait when it appears (Part 4).
+    expect(screen.getByText(p.waiting).props.accessibilityLiveRegion).toBe('polite');
     expect(errorDialog()).toBeNull();
   });
 

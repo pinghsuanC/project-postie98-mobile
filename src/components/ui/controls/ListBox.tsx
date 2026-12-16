@@ -31,7 +31,8 @@ export function ListBox<T>({ items, keyOf, renderRow, emptyText, packed, testID 
         contentContainerStyle={[styles.content, packed && styles.packed]}
       >
         {items.length === 0 ? (
-          <Text>{emptyText}</Text>
+          // Heard when it appears, e.g. a search that empties the list.
+          <Text accessibilityLiveRegion="polite">{emptyText}</Text>
         ) : (
           items.map((item) => <View key={keyOf(item)}>{renderRow(item)}</View>)
         )}

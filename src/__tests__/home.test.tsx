@@ -273,6 +273,27 @@ describe("can't reach (check: serverError)", () => {
   });
 });
 
+describe('Cloudflare refused (check: refused)', () => {
+  beforeEach(async () => {
+    mockCheck.mockResolvedValue('refused');
+    await openHome();
+  });
+
+  test('its own title, the shared message in red, Retry, Upload window', async () => {
+    expect(screen.getByText(h.titleRefused)).toBeTruthy();
+    expect(colorOf(strings.serverAccess.refused)).toBe(tones.error);
+    expect(screen.getByRole('button', { name: h.retry })).toBeTruthy();
+    expect(screen.queryByText(h.titleServerError)).toBeNull();
+    expect(screen.getByText(h.uploadPrompt)).toBeTruthy();
+  });
+
+  test('Retry checks again', async () => {
+    mockCheck.mockResolvedValue('paired');
+    await press(h.retry);
+    expect(mockCheck).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('testing-menu states', () => {
   test('?state=paired shows the connected look', async () => {
     await openHome('?state=paired');

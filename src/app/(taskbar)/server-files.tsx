@@ -35,6 +35,7 @@ import { useRenameFile } from '@/lib/useRenameFile';
 import { spacing } from '@/theme';
 
 const s = strings.serverFiles;
+const f = strings.ui.fileList;
 
 type Load = { kind: 'loading' } | { kind: 'failed' } | { kind: 'loaded'; files: SentFile[] };
 
@@ -113,13 +114,14 @@ export default function ServerFiles() {
         ? s.loadError
         : files.length === 0
           ? s.empty
-          : s.noMatch(query.trim());
+          : f.noMatch(query.trim());
 
   // As on Upload: connection · "N files" (once loaded) · the time.
   const status: StatusSegment[] = [
     connectionSegment(connection),
-    ...(load.kind === 'loaded' ? [{ text: s.fileCount(files.length) }] : []),
-    { text: formatTime(now) },
+    ...(load.kind === 'loaded' ? [{ text: f.fileCount(files.length) }] : []),
+    // The clock is read, but not announced each minute (StatusBar, 2010).
+    { text: formatTime(now), live: false },
   ];
 
   return (
@@ -134,9 +136,9 @@ export default function ServerFiles() {
         <Gif slot="banner" size="large" testID="server-files-gif" />
         <Window title={s.title} onClose={goHome}>
           <TextField
-            label={s.search}
+            label={f.search}
             labelHidden
-            placeholder={s.search}
+            placeholder={f.search}
             value={query}
             onChangeText={setQuery}
             icon={<Icon name="search" size="start" />}
@@ -146,7 +148,7 @@ export default function ServerFiles() {
             emptyText={emptyText}
             now={now}
             onPressRow={openRename}
-            rowHint={s.rowHint}
+            rowHint={f.rowHint}
             testID="server-files-list"
           />
           <View style={styles.buttons}>

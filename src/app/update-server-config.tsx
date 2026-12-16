@@ -79,7 +79,7 @@ export default function UpdateServerConfig() {
       <ScrollView testID="server-config-checking" contentContainerStyle={styles.content}>
         <Balloon title={c.balloonTitle} text={c.balloonText} />
         <Window title={c.windowTitle}>
-          <Text>{c.checking}</Text>
+          <Text accessibilityLiveRegion="polite">{c.checking}</Text>
           <ProgressBar />
         </Window>
       </ScrollView>
