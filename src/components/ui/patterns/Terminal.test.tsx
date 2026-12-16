@@ -16,7 +16,7 @@ test('is a POSTIE98.EXE window with greyed title-bar buttons', async () => {
   await render(<Terminal lines={[]} testID="t" />);
   expect(screen.getByText(strings.ui.terminalTitle)).toBeTruthy();
   for (const name of Object.values({ a: strings.ui.titleBar.minimize, b: strings.ui.titleBar.close })) {
-    expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByRole('button', { name, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
   }
 });
 

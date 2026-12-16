@@ -1,6 +1,6 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed; SearchField, StatusBar's segment type in `lib/`) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed; SearchField, StatusBar's segment type in `lib/`; TitleBar header and hidden disabled buttons, `useHoldBack`) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
@@ -126,7 +126,8 @@ Props added while building, beyond the tables above:
 - **Text**: `align`; other `Text` props pass through (e.g. `numberOfLines`,
   `accessibilityRole`). No `style` prop, so screens can't set size or colour.
 - **Window**: `style` (size, position), `bodyStyle` (body padding/layout).
-- **TitleBar**: buttons get a `hitSlop` so their touch area reaches 44px. The _ ▫ ✕
+- **TitleBar**: enabled buttons get a `hitSlop` so their touch area reaches 44px; disabled
+  ones get none and are hidden from screen readers (As built 2026-12-16). The _ ▫ ✕
   pictograms are **drawn with views**, not typed: Atkinson Hyperlegible has no □ or ✕, so
   Android would use a fallback font. Sizes are `sizes.titleGlyph` in `theme.ts`; disabled
   glyphs are grey with a white copy 1px down-right (the engraved look).
@@ -417,3 +418,17 @@ Props added while building, beyond the tables above:
 - Shared moves: `lib/navigation.ts` `goHome()` (`router.dismissTo('/home')`) and
   `goBackOr(path)` (back when there's a screen behind, else replace with `path`), used by
   Server status, Upload, Properties and Pairing steps 1 and 2.
+
+## As built (2026-12-16, accessibility fixes)
+
+- **TitleBar**: the title is one `accessibilityRole="header"` and wraps when it's long (no
+  `numberOfLines`); the buttons stay at the top (`alignSelf: 'flex-start'`). A disabled
+  _ ▫ ✕ is hidden from screen readers (`accessibilityElementsHidden`,
+  `importantForAccessibility="no-hide-descendants"`): it does nothing, so it's no stop. Only an
+  enabled button gets the `hitSlop`: the 16px buttons sit 2px apart, so a 15px slop on each
+  overlapped its neighbours by 28px, and a disabled _ or ▫ could take a tap meant for ✕.
+  Tests reach a disabled title-bar button with `includeHiddenElements: true`.
+- **`useHoldBack(active)`** (`src/lib/useHoldBack.ts`, new), beside `usePopupBack`: while
+  `active` and its screen is focused, Android's Back does nothing (the listener returns
+  `true`). It closes nothing and counts no popup in the session, so the Taskbar stays. Blur,
+  off and unmount release it. Used by Server config's checking look (1100).

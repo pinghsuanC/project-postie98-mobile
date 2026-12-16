@@ -34,7 +34,7 @@ test('shows a window per section with a button per entry', async () => {
 test("the section windows' title-bar buttons are all disabled", async () => {
   await render(<DevMenu />);
   for (const name of [minimize, maximize, close]) {
-    const buttons = screen.getAllByRole('button', { name });
+    const buttons = screen.getAllByRole('button', { name, includeHiddenElements: true });
     expect(buttons).toHaveLength(DEV_ROUTES.length);
     for (const button of buttons) expect(button.props.accessibilityState).toMatchObject({ disabled: true });
   }

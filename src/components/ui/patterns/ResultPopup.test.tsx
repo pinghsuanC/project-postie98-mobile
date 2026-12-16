@@ -19,7 +19,7 @@ test('its title-bar buttons are all disabled', async () => {
   await render(<ResultPopup title="T" slot="welcome" message="m" />);
   const { minimize, maximize, close } = strings.ui.titleBar;
   for (const name of [minimize, maximize, close]) {
-    expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByRole('button', { name, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
   }
 });
 

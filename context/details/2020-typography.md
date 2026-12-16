@@ -1,6 +1,6 @@
 # 2020: Typography
 
-Accepted, implemented · 2026-11-12 (fonts picked 2026-11-13, built 2026-11-14) · [index](README.md)
+Accepted, implemented · 2026-11-12 (fonts picked 2026-11-13, built 2026-11-14) · updated 2026-12-16 (font cap 2.0) · [index](README.md)
 
 Text is styled by **role** (what it's for), never per screen. Colour is a separate
 **tone** that combines with any role.
@@ -54,7 +54,8 @@ under About in Properties later.
 - `italic` (2026-11-16, Home's quote) uses the real italic file
   `AtkinsonHyperlegible_400Regular_Italic` (`fonts.messageItalic`), message font only; with
   `bold`, bold wins (no bold italic is loaded).
-- `maxFontSizeMultiplier` = 1.5 on all text.
+- `maxFontSizeMultiplier` = 2.0 on all text: up to 200% with the system font size (raised from
+  1.5 on 2026-12-16; screens to be checked on a device at the largest size).
 - `disabled` shadow: 1px down/right, white, radius 0.01 (Android draws nothing at 0).
 - If a font fails to load, the app carries on with system fonts instead of hanging on the
   splash screen.

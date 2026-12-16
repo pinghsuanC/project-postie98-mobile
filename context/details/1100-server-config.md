@@ -1,6 +1,6 @@
 # 1100: Server config
 
-Accepted, implemented · 2026-11-22 · updated 2026-12-16 (one classifier and one message for a refusal after start-up) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-22 · updated 2026-12-16 (one classifier and one message for a refusal after start-up; Back held while checking) · Part of [1000 App](1000-app.md)
 
 The deployed server sits behind a **Cloudflare Access** tunnel: Cloudflare answers every
 request (`/health` and `/auth/*` included) before the server does, unless it carries a
@@ -72,7 +72,8 @@ same camera-permission order, camera window and errors, with its own text (`stri
 balloon "Let's connect!", window "Connect to the server", the "Don't share" warning, the prompt
 "Scan the code on the desktop if you want to join the server.", and a footnote. The ✕ is drawn
 but off, and Android Back on the start look does nothing (`holdBack`): the app can't start
-without a working server. Back still closes the camera and popups.
+without a working server. Back still closes the camera and popups. While the check runs,
+the scan is gone and Back does nothing too (`useHoldBack`, 2010).
 
 After a valid scan:
 

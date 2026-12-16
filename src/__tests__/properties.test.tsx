@@ -2,7 +2,7 @@
 // paired PC, the server (address from .env, status from the shared connection check) and the
 // app, with Unpair and Storage greyed out as "Soon to come", and Delete registry from server
 // (context/details/1055): a confirm Dialog, then unregister and on to the server-config screen.
-import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testing-library';
 import { AccessibilityInfo, BackHandler } from 'react-native';
 
 import { PropertiesState } from '@/constants/screenStates';
@@ -142,7 +142,7 @@ describe('a registered, paired phone', () => {
   test('the title bar\'s _ and ▫ are off', async () => {
     await open();
     for (const name of [strings.ui.titleBar.minimize, strings.ui.titleBar.maximize]) {
-      expect(screen.getByRole('button', { name }).props.accessibilityState).toEqual(
+      expect(screen.getByRole('button', { name, includeHiddenElements: true }).props.accessibilityState).toEqual(
         expect.objectContaining({ disabled: true }),
       );
     }
@@ -337,8 +337,11 @@ describe('delete registry from server', () => {
     await openConfirm();
     await press(u.yes);
     for (const name of [u.yes, u.no, strings.ui.titleBar.close]) {
-      expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
-      await press(name);
+      // Off buttons in a title bar are hidden from screen readers (2010), so look past that,
+      // inside the popup only: the window behind it has its own ✕.
+      const button = within(dialog()!).getByRole('button', { name, includeHiddenElements: true });
+      expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+      await fireEvent.press(button);
     }
     await pressBack();
     expect(dialog()).toBeTruthy();
