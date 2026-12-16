@@ -48,9 +48,12 @@ export async function registerDevice({ name, publicKey, fingerprint }: RegisterI
   return data.device_id;
 }
 
-/** `GET /auth/me` (protected): checks the session token and returns this device. */
-export async function getMe(): Promise<MeData> {
-  return request<MeData>(API_PATHS.me, { auth: true });
+/**
+ * `GET /auth/me` (protected): checks the session token and returns this device. `renew: false`
+ * passes a 401 on without logging in again (for a token just issued, 1010).
+ */
+export async function getMe({ renew = true }: { renew?: boolean } = {}): Promise<MeData> {
+  return request<MeData>(API_PATHS.me, { auth: true, renew });
 }
 
 /**

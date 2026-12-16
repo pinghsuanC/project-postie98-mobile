@@ -1,7 +1,8 @@
 // The only place that calls fetch (CLAUDE.md "Code conventions"). Adds the auth header from
 // the session and, through api/apiHeaders.ts, the Cloudflare Access headers (1100); unwraps the
-// envelope, and turns failures into ApiError / CloudflareRefusedError / UnreachableError.
-// Error messages never include the URL, the token or the Cloudflare values.
+// envelope, and turns failures into ApiError / CloudflareRefusedError / UnreachableError. A
+// protected request the server answers 401 (the 24 h session ran out) logs in again once and is
+// repeated (1010). Error messages never include the URL, the token or the Cloudflare values.
 import { withApiHeaders } from '@/api/apiHeaders';
 import type { CloudflareAccess, Envelope, ErrorDetail, HealthResponse } from '@/api/types';
 import { API_PATHS, apiBaseUrl, CLOUDFLARE_ACCESS_LOGIN_HOST, REQUEST_TIMEOUT_MS } from '@/constants/config';
@@ -38,15 +39,79 @@ export class UnreachableError extends Error {
   }
 }
 
+/**
+ * Logs in again and puts the new token in the session; resolves false when it can't. Handed in
+ * from lib/ (lib/sessionRenewal.ts, by the root layout), so api/ never imports lib/.
+ */
+export type SessionRenewer = () => Promise<boolean>;
+
+let renewer: SessionRenewer | null = null;
+/** The log-in running now: every request that gets a 401 meanwhile waits for this one. */
+let renewing: Promise<boolean> | null = null;
+
+/** Set (or, with null, remove) what request() calls on a protected 401 (1010). */
+export function setSessionRenewer(renew: SessionRenewer | null): void {
+  renewer = renew;
+}
+
 type RequestOptions = {
   method?: 'GET' | 'POST';
   body?: unknown;
   /** Protected route: send `Authorization: Bearer <session token>`. */
   auth?: boolean;
+  /**
+   * On a protected route's 401, log in again and repeat (default true). False for a check of a
+   * token just issued (start-up's /auth/me): its 401 isn't an expired session, and start-up
+   * decides what it means (1010).
+   */
+  renew?: boolean;
 };
 
-/** Call a server route and return its envelope's `data`. */
-export async function request<T>(path: string, { method = 'GET', body, auth = false }: RequestOptions = {}): Promise<T> {
+/**
+ * Call a server route and return its envelope's `data`. A protected route the server answers
+ * 401 logs in again once (shared with any other request waiting on it) and is sent once more;
+ * if that can't be done, the token is cleared, the session marked lost (the root layout goes
+ * back to Landing) and the first 401 thrown.
+ */
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (!options.auth) return sendRequest<T>(path, options);
+  const token = getSession().token;
+  try {
+    return await sendRequest<T>(path, options);
+  } catch (error) {
+    if (!isExpiredSession(error) || !renewer || options.renew === false) throw error;
+    // Another request may have logged in again since this one was sent: just use its token.
+    const renewed = getSession().token !== token || (await renewOnce(renewer));
+    if (renewed) {
+      try {
+        return await sendRequest<T>(path, options);
+      } catch (again) {
+        if (!isExpiredSession(again)) throw again;
+      }
+    }
+    getSession().setToken(null);
+    getSession().setSessionLost(true);
+    throw error;
+  }
+}
+
+/** One log-in at a time; a renewer that throws counts as a failed log-in. */
+function renewOnce(renew: SessionRenewer): Promise<boolean> {
+  renewing ??= renew()
+    .catch(() => false)
+    .finally(() => {
+      renewing = null;
+    });
+  return renewing;
+}
+
+/** The server's own 401 (a Cloudflare refusal is also a 401, but isn't the server's). */
+function isExpiredSession(error: unknown): boolean {
+  return error instanceof ApiError && !(error instanceof CloudflareRefusedError) && error.status === 401;
+}
+
+/** One request, with the session's token as it is now when `auth`. */
+async function sendRequest<T>(path: string, { method = 'GET', body, auth = false }: RequestOptions): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const token = auth ? getSession().token : null;

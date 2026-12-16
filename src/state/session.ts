@@ -45,6 +45,11 @@ type SessionState = {
    * focus can't undo each other whatever order they run in.
    */
   openPopups: number;
+  /**
+   * Logging in again after a 401 failed (api/client.ts, 1010): the root layout goes back to
+   * Landing, whose start-up sorts the phone out, and clears it.
+   */
+  sessionLost: boolean;
 };
 
 type SessionActions = {
@@ -59,6 +64,7 @@ type SessionActions = {
   setUploadOutcome: (outcome: UploadOutcome | null) => void;
   popupOpened: () => void;
   popupClosed: () => void;
+  setSessionLost: (lost: boolean) => void;
   reset: () => void;
 };
 
@@ -76,6 +82,7 @@ const initialState = (): SessionState => ({
   uploadSending: null,
   uploadOutcome: null,
   openPopups: 0,
+  sessionLost: false,
 });
 
 export const useSessionStore = create<Session>()((set) => ({
@@ -93,6 +100,7 @@ export const useSessionStore = create<Session>()((set) => ({
   popupOpened: () => set((s) => ({ openPopups: s.openPopups + 1 })),
   // Never below 0: a reset (Delete registry) can zero it while a popup is still mounted.
   popupClosed: () => set((s) => ({ openPopups: Math.max(0, s.openPopups - 1) })),
+  setSessionLost: (sessionLost) => set({ sessionLost }),
   reset: () => set(initialState()),
 }));
 

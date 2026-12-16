@@ -98,6 +98,17 @@ describe('session store', () => {
     expect(after.uploadOutcome).toBeNull();
   });
 
+  test('sessionLost (1010): false at the start, set and cleared, and false again after reset', () => {
+    expect(getSession().sessionLost).toBe(false);
+    getSession().setSessionLost(true);
+    expect(getSession().sessionLost).toBe(true);
+    getSession().setSessionLost(false);
+    expect(getSession().sessionLost).toBe(false);
+    getSession().setSessionLost(true);
+    getSession().reset();
+    expect(getSession().sessionLost).toBe(false);
+  });
+
   test('is memory only: no persist middleware', () => {
     expect((useSessionStore as unknown as { persist?: unknown }).persist).toBeUndefined();
   });

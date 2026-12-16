@@ -1,6 +1,6 @@
 # 1070: Server files
 
-Accepted, implemented · 2026-11-17 · updated 2026-12-15 (rename on the server) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-17 · updated 2026-12-15 (rename on the server) · updated 2026-12-15 (a 401 logs in again first, 1010) · Part of [1000 App](1000-app.md)
 
 The "Server status" screen (`/server-files`, in the `(taskbar)` group), opened from Home's
 "View server files". It lists the files **this phone sent that the PC hasn't downloaded
@@ -37,7 +37,7 @@ server takes the sender from the session: the request names no device. It return
 | Load | List shows | Retry |
 |---|---|---|
 | Loading | "Loading…" | no |
-| Failed (any error: unreachable, 401, 403, 5xx) | "Can't reach your server" | yes: loads again |
+| Failed (any error: unreachable, 401 that logging in again didn't fix, 403, 5xx) | "Can't reach your server" | yes: loads again |
 | Loaded, no files | "No files on server" | no |
 | Loaded, search matches nothing | `No files match "x"` (the trimmed query) | no |
 
@@ -95,7 +95,7 @@ nothing.
 | 400 | `badName` | stays, error line "Use only letters…", typed name kept | unchanged |
 | 404 | `gone` | closes; error Dialog "This file is no longer on the server." | reloads |
 | 409 | `locked` | closes; error Dialog "Your PC already downloaded this file…" | reloads |
-| 401 / 403 / 422 / Cloudflare / no envelope | `rejected` | stays, error line "The server refused the rename (status)." | unchanged |
+| 401 (after logging in again failed, [1010](1010-app-state.md)) / 403 / 422 / Cloudflare / no envelope | `rejected` | stays, error line "The server refused the rename (status)." | unchanged |
 | no answer / timeout / 5xx | `unreachable` | stays, error line "Can't reach your server. Try again." | unchanged |
 
 Decided 2026-12-15: failures that leave the popup open use its one error line (OK tries
