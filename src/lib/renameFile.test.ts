@@ -53,9 +53,9 @@ test('422: rejected, with the status', async () => {
   expect(await renameServerFile('not-a-uuid', 'holiday')).toEqual({ kind: 'rejected', status: 422 });
 });
 
-test('a Cloudflare Access refusal (a 403 without our detail): rejected, not a server answer', async () => {
-  respond(403, {});
-  expect(await renameServerFile(FILE_ID, 'holiday')).toEqual({ kind: 'rejected', status: 403 });
+test.each([401, 403])('a Cloudflare Access refusal (a %i without our detail): refused, not a server answer', async (status) => {
+  respond(status, {});
+  expect(await renameServerFile(FILE_ID, 'holiday')).toEqual({ kind: 'refused' });
 });
 
 test('no answer: unreachable', async () => {

@@ -1,6 +1,6 @@
 # 1110: Properties
 
-Accepted, implemented · 2026-11-28 · updated 2026-12-13 (Delete registry from server works, [1055](1055-unregister.md)) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-28 · updated 2026-12-13 (Delete registry from server works, [1055](1055-unregister.md)) · updated 2026-12-16 (Server refused; the Delete registry error is announced) · Part of [1000 App](1000-app.md)
 
 The Properties screen (`/properties`), opened from the taskbar's Properties button. A sheet
 of what the phone already knows, plus Delete registry from server (`POST /auth/unregister`,
@@ -45,6 +45,7 @@ link). _ and ▫ are off.
   | Not registered (no `deviceId`) | Not connected; the check doesn't run |
   | Check running | Checking… |
   | Logged in, paired or not | Connected + green dot |
+  | Cloudflare refused (1100) | Server refused |
   | Check failed | Can't reach server |
 
   `/health` only says the server is up; this check also proves the session works, which is

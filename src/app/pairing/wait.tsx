@@ -59,7 +59,7 @@ export default function PairingWait() {
       >
         <Balloon title={p.stepTwoBalloonTitle} text={p.stepTwoBalloonText} />
         <Window title={p.stepTwoTitle}>
-          <Text>{p.waiting}</Text>
+          <Text accessibilityLiveRegion="polite">{p.waiting}</Text>
           <ProgressBar />
         </Window>
       </ScrollView>

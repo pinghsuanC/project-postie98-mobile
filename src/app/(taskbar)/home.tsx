@@ -58,6 +58,14 @@ const LOOKS: Record<
     status: { text: h.serverError, tone: 'error' },
     upload: true,
   },
+  // Cloudflare Access turned the phone away (1100): the next launch rescans its code. Retry
+  // stays, in case the server's side was fixed meanwhile.
+  refused: {
+    title: h.titleRefused,
+    action: { label: h.retry, icon: 'retry' },
+    status: { text: strings.serverAccess.refused, tone: 'error' },
+    upload: true,
+  },
 };
 
 const TEST_LOOKS: Record<HomeState, Look> = {
@@ -86,7 +94,8 @@ export default function Home() {
 
   const lookName = testState ? TEST_LOOKS[testState] : checked;
   const look = LOOKS[lookName];
-  const onAction = lookName === 'serverError' ? () => void recheck() : (look.action.go ?? (() => {}));
+  const retries = lookName === 'serverError' || lookName === 'refused';
+  const onAction = retries ? () => void recheck() : (look.action.go ?? (() => {}));
 
   return (
     <ScrollView testID="home-content" contentContainerStyle={styles.content}>

@@ -50,6 +50,7 @@ import { getSession, useSession, type UploadSending } from '@/state/session';
 import { spacing } from '@/theme';
 
 const u = strings.upload;
+const f = strings.ui.fileList;
 
 /** The open rename popup: which queued file. */
 type Rename = { fileId: string; fileName: string };
@@ -140,11 +141,12 @@ export default function Upload() {
   const hasFailed = !sending && queue.some((file) => file.status === 'failed');
 
   const rows = filterQueue(queue, query);
-  const emptyText = queue.length === 0 ? u.empty : u.noMatch(query.trim());
+  const emptyText = queue.length === 0 ? u.empty : f.noMatch(query.trim());
   const status: StatusSegment[] = [
     connectionSegment(connection),
-    { text: sendingText(sending) ?? u.fileCount(queue.length) },
-    { text: formatTime(now) },
+    { text: sendingText(sending) ?? f.fileCount(queue.length) },
+    // The clock is read, but not announced each minute (StatusBar, 2010).
+    { text: formatTime(now), live: false },
   ];
 
   return (
@@ -162,9 +164,9 @@ export default function Upload() {
             <Gif slot="sending" size="small" testID="upload-sending-gif" />
           ) : (
             <TextField
-              label={u.search}
+              label={f.search}
               labelHidden
-              placeholder={u.search}
+              placeholder={f.search}
               value={query}
               onChangeText={setQuery}
               icon={<Icon name="search" size="start" />}
@@ -175,7 +177,7 @@ export default function Upload() {
             files={rows}
             onRemove={(id) => setQueue((q) => removeFile(q, id))}
             onPressRow={sending ? undefined : openRename}
-            rowHint={u.rowHint}
+            rowHint={f.rowHint}
             emptyText={emptyText}
             testID="upload-list"
           />

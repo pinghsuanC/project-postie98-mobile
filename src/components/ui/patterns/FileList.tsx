@@ -114,7 +114,7 @@ export function FileList(props: ServerProps | UploadProps) {
   );
 }
 
-const u = strings.upload;
+const u = strings.ui.fileList;
 
 function UploadFileRow({
   file,

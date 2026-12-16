@@ -133,6 +133,8 @@ describe('scanning', () => {
     await scan(QR);
     expect(screen.getByTestId('server-config-checking')).toBeTruthy();
     expect(screen.getByText(c.checking)).toBeTruthy();
+    // Screen readers hear the check when it starts (Part 4).
+    expect(screen.getByText(c.checking).props.accessibilityLiveRegion).toBe('polite');
     expect(applyMock).toHaveBeenCalledWith({ kind: 'tunnel', access: { clientId: 'id.access', accessKey: SECRET } });
     await act(async () => check.resolve('ok'));
     expect(screen).toHavePathname('/');

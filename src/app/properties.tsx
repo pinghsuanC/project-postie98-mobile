@@ -115,7 +115,8 @@ export default function Properties() {
           </View>
         </Window>
       </ScrollView>
-      {dialog ? <UnregisterPopup dialog={dialog} onConfirm={confirm} onClose={closeDialog} /> : null}
+      {/* A new Dialog per outcome (`key`), so its focus effect runs and TalkBack reads the error. */}
+      {dialog ? <UnregisterPopup key={dialog.kind} dialog={dialog} onConfirm={confirm} onClose={closeDialog} /> : null}
     </View>
   );
 }
@@ -186,6 +187,8 @@ function UnregisterPopup({
       return <Dialog kind="error" message={u.filesWaiting} primary={ok} testID={testID} />;
     case 'unreachable':
       return <Dialog kind="error" message={u.unreachable} primary={ok} testID={testID} />;
+    case 'refused':
+      return <Dialog kind="error" message={strings.serverAccess.refused} primary={ok} testID={testID} />;
     case 'rejected':
       return (
         <Dialog

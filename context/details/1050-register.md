@@ -1,6 +1,6 @@
 # 1050: Register
 
-Accepted, implemented · 2026-11-16 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-16 · updated 2026-12-16 (Cloudflare refusal: its own message, 1100) · Part of [1000 App](1000-app.md)
 
 The first-launch screen (`/register`): the user names themself and the phone, and the app
 registers the phone with the server, saves it and logs in. Storage and session rules are in
@@ -54,6 +54,7 @@ fields + button disabled
 | Outcome | Message | Code box |
 |---|---|---|
 | unreachable | "Couldn't reach your server, so this phone wasn't registered. Make sure the server is running, then try again." | none |
+| refused (Cloudflare Access, 1100) | "Your server turned this phone away. Close and reopen the app to scan its code again." | none |
 | rejected | "The server couldn't register this phone." | Code = status; Details = `detailText(detail)` (`api/client.ts`: a 422 list becomes `field: message` lines) |
 
 - OK, ✕ or Android Back (`usePopupBack`, only while the dialog is open and Register is in focus) closes it,

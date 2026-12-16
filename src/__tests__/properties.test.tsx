@@ -3,7 +3,7 @@
 // app, with Unpair and Storage greyed out as "Soon to come", and Delete registry from server
 // (context/details/1055): a confirm Dialog, then unregister and on to the server-config screen.
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library';
-import { BackHandler } from 'react-native';
+import { AccessibilityInfo, BackHandler } from 'react-native';
 
 import { PropertiesState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
@@ -262,6 +262,21 @@ describe('delete registry from server', () => {
     expect(dialog()).toBeTruthy();
   }
 
+  test('the error after Yes is announced: its Dialog takes focus again, like a new one (Part 4)', async () => {
+    const send = jest.spyOn(AccessibilityInfo, 'sendAccessibilityEvent').mockImplementation(() => {});
+    try {
+      unregisterMock.mockResolvedValue({ kind: 'unreachable' });
+      await openConfirm();
+      const before = send.mock.calls.length;
+      await press(u.yes);
+      await settle();
+      expect(screen.getByText(u.unreachable)).toBeTruthy();
+      expect(send.mock.calls.slice(before).some(([, event]) => event === 'focus')).toBe(true);
+    } finally {
+      send.mockRestore();
+    }
+  });
+
   test('opens the warning confirm Dialog and sends nothing yet', async () => {
     await openConfirm();
     expect(dialog()).toBeTruthy();
@@ -355,6 +370,19 @@ describe('delete registry from server', () => {
     await pressBack();
     expect(dialog()).toBeNull();
     expect(screen).toHavePathname('/properties');
+  });
+
+  test('Cloudflare refused: the shared "turned this phone away" error, nothing forgotten', async () => {
+    unregisterMock.mockResolvedValue({ kind: 'refused' });
+    await openConfirm();
+    await press(u.yes);
+    await settle();
+    expect(screen.getByText(strings.serverAccess.refused)).toBeTruthy();
+    expect(screen.queryByText(strings.ui.dialog.code)).toBeNull();
+    await press(u.ok);
+    expect(dialog()).toBeNull();
+    expect(screen).toHavePathname('/properties');
+    expect(getSession().deviceId).toBe(DEVICE_ID);
   });
 
   test('any other refusal: the error with its code and details', async () => {

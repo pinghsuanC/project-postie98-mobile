@@ -2,9 +2,9 @@
 // the device, then log in. Returns an outcome for the screen; it never throws.
 // The user name stays on the phone: only the device name is sent.
 import { registerDevice } from '@/api/auth';
-import { ApiError, detailText } from '@/api/client';
 import { deviceFingerprint, generateKeyPair, publicKeyFor, publicKeyToPem } from '@/lib/crypto';
 import { logIn, startSession } from '@/lib/login';
+import { classifyError } from '@/lib/serverError';
 import { getPrivateKey, saveDevice, savePrivateKey } from '@/lib/storage';
 
 /** The steps the screen shows while registering. */
@@ -17,6 +17,8 @@ export type RegisterOutcome =
   | { kind: 'loginFailed' }
   /** No usable answer (network, timeout, 5xx, no server URL, storage): nothing saved. */
   | { kind: 'unreachable' }
+  /** Cloudflare Access turned the phone away (1100): nothing saved. */
+  | { kind: 'refused' }
   /** The server refused this phone (any 4xx): nothing saved. */
   | { kind: 'rejected'; status: number; detail?: string };
 
@@ -73,10 +75,15 @@ async function storedOrNewKey(): Promise<Uint8Array> {
   return privateKey;
 }
 
-/** A 4xx means the server refused this phone; anything else, registering again may help. */
+/**
+ * Cloudflare's refusal is its own outcome; the server's 4xx means it refused this phone; anything
+ * else (a 2xx without the envelope too), registering again may help.
+ */
 function failureOf(error: unknown): RegisterOutcome {
-  if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
-    return { kind: 'rejected', status: error.status, detail: detailText(error.detail) };
+  const failure = classifyError(error);
+  if (failure.kind === 'cloudflare') return { kind: 'refused' };
+  if (failure.kind === 'status' && failure.status >= 400) {
+    return { kind: 'rejected', status: failure.status, detail: failure.detail };
   }
   return { kind: 'unreachable' };
 }

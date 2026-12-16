@@ -3,11 +3,12 @@
 // with a signed challenge, check the session with /auth/me, and fill the session.
 // Returns an outcome for Landing to act on; it never throws.
 import { setCloudflareAccess } from '@/api/apiHeaders';
-import { ApiError, checkHealth, CloudflareRefusedError } from '@/api/client';
+import { ApiError, checkHealth } from '@/api/client';
 import { CLOUDFLARE_ACCESS_REQUIRED } from '@/constants/config';
 import { generateKeyPair } from '@/lib/crypto';
 import { logIn, startSession } from '@/lib/login';
 import { isServerConfigDone } from '@/lib/serverConfig';
+import { classifyError } from '@/lib/serverError';
 import { clearDevice, deleteDeviceId, getCloudflareAccess, getDevice, getPrivateKey, savePrivateKey } from '@/lib/storage';
 import { getSession } from '@/state/session';
 
@@ -30,8 +31,9 @@ export async function runStartup(): Promise<StartupOutcome> {
  * help, registering wouldn't.
  */
 function outcomeOf(error: unknown): StartupOutcome {
-  if (error instanceof CloudflareRefusedError) return 'serverConfig';
-  if (error instanceof ApiError && error.status >= 400 && error.status < 500) return 'notRegistered';
+  const failure = classifyError(error);
+  if (failure.kind === 'cloudflare') return 'serverConfig';
+  if (failure.kind === 'status' && failure.status >= 400) return 'notRegistered';
   return 'unreachable';
 }
 

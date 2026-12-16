@@ -1,6 +1,6 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
@@ -57,7 +57,7 @@ src/components/
 | **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
 | **ListBox** | Sunken scrolling list | `items`, `keyOf`, `renderRow`, `emptyText`, `packed?`, `testID?`. Planned, not built: `selectedId?`, `onSelect?`, a selected row in `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
-| **StatusBar** | Sunken strip, `|`-separated | `segments` |
+| **StatusBar** | Sunken strip, `|`-separated | `segments` (`live: false` for the clock) |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
 | **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `action?` |
 | **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Shows the slot's local GIF; session picks from the server aren't built yet, so there's no URL to fall back from. `expo-image` ([2040](2040-gifs.md)) |
@@ -146,10 +146,12 @@ Props added while building, beyond the tables above:
 
 ## As built (2026-11-17, Upload part 1)
 
-- **StatusBar** (controls): `segments: { text, dot? }[]`. A sunken Bevel, segments right
+- **StatusBar** (controls): `segments: { text, dot?, live? }[]`. A sunken Bevel, segments right
   aligned in caption text with muted `|` between them; `dot` adds the green
   (`success`, `sizes.statusDot`) "connected" dot after the text. One screen-reader stop,
-  read as "a, b, c".
+  read as "a, b, c", and a polite live region. A `live: false` segment (Upload's and Server
+  status's clock, 2026-12-16) is its own stop after the rest, with no live region, so the
+  minute ticking over isn't announced. The bars are hidden from screen readers.
 - **FileList**, upload variant (`variant="upload"`, `files: UploadRow[]`, `onRemove`):
   `UploadRow` = `{ id, name, size, status: queued | waiting | sending | failed, progress? }`.
   One line: name (cut) · size (muted) · then ✕ (queued only; the `close` Icon in a
@@ -378,3 +380,19 @@ Props added while building, beyond the tables above:
   readers (`importantForAccessibility="no-hide-descendants"`, `accessibilityElementsHidden`).
   The `(taskbar)` layout sets it while the session's `openPopups` is above 0
   ([1010](1010-app-state.md)), so a popup can't be left open under Properties.
+
+## As built (2026-12-16, shared text and announcements)
+
+- **Text:** a `ui/` component reads only shared groups of `strings.ts` (`ui`, `format`,
+  `connection`, `serverAccess`, and the Taskbar's own `taskbar`), never a screen's.
+  `RenameDialog` reads `strings.ui.renameDialog`; `FileList` reads `strings.ui.fileList`, which
+  also holds the search, no-match, file-count and row-hint texts Upload and Server status
+  share (each defined once). Server status keeps the rename's error lines and notices in
+  `strings.serverFiles.rename`. `src/constants/strings.test.ts` scans `components/ui` for this.
+- **Announcements** (`accessibilityLiveRegion="polite"`, Android): RenameDialog's error line and
+  "Renaming…", ListBox's empty text, the StatusBar (all but its `live: false` clock), ResultPopup's
+  message, and the waits on the server-config check and Pairing step 2. Home and Register's
+  status lines already had one.
+- **Dialog focus:** a Dialog takes screen-reader focus on mount only. A screen that swaps one
+  Dialog's content (Properties: confirm → error) gives it a `key` per outcome, so the new
+  message is a new Dialog and is announced.

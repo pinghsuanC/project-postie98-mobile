@@ -64,3 +64,8 @@ describe('row spacing (2010)', () => {
     expect(style.padding).toBe(spacing.md);
   });
 });
+
+test('the empty text is a polite live region, so a search that empties the list is heard (Part 4)', async () => {
+  await render(<ListBox items={[]} keyOf={keyOf} renderRow={row} emptyText="Nothing" />);
+  expect(screen.getByText('Nothing').props.accessibilityLiveRegion).toBe('polite');
+});

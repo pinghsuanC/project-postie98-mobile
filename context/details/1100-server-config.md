@@ -1,6 +1,6 @@
 # 1100: Server config
 
-Accepted, implemented · 2026-11-22 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-22 · updated 2026-12-16 (one classifier and one message for a refusal after start-up) · Part of [1000 App](1000-app.md)
 
 The deployed server sits behind a **Cloudflare Access** tunnel: Cloudflare answers every
 request (`/health` and `/auth/*` included) before the server does, unless it carries a
@@ -55,6 +55,15 @@ come straight back here after its scan, still having no `device_id`.
 
 A refusal after start-up (Home, Upload, Server status, Pairing step 2) still shows that
 screen's usual error; the next launch's `/health` catches it (decided 2026-11-22).
+
+**Since 2026-12-16** the decision above stands (no navigation from a screen), but every flow
+sorts a failure the same way, through `lib/serverError.ts` `classifyError()`: `unreachable`
+(no answer, timeout, 5xx, no server URL, storage), `cloudflare` (`CloudflareRefusedError`) or
+`status` (the server's own answer, with its detail as text). Start-up maps `cloudflare` to Server
+config as before. Register, Unregister and a rename get a `refused` outcome and Home's check a
+`refused` result, all showing one message, `strings.serverAccess.refused`: "Your server turned this phone away. Close and reopen the app to scan its code again." Before, Register,
+Unregister and a rename showed "refused (403)" and Home "Can't reach your server". Upload and
+Pairing step 2 still show their own failure (a failed send, the claim error).
 
 ## The screen
 

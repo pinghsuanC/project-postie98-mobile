@@ -1,6 +1,6 @@
 # 1055: Unregister (Delete registry from server)
 
-Accepted, implemented · 2026-12-13 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-12-13 · updated 2026-12-16 (Cloudflare refusal: `refused`, 1100) · Part of [1000 App](1000-app.md)
 
 The phone removes itself from the server and forgets everything it stored, then starts over
 at Server config ([1100](1100-server-config.md)). It replaces the disabled
@@ -74,10 +74,12 @@ the public key, so the same key could register again, but a fresh key is cleaner
 - `api/auth.ts` `unregisterDevice()`: `POST /auth/unregister` with the Bearer token and no
   body; returns `device_id`.
 - `lib/unregister.ts` `unregisterPhone()` never throws and returns `done` · `filesWaiting` ·
-  `unreachable` · `rejected` (status, detail), the same shape as Register's outcome (1050).
+  `unreachable` · `refused` · `rejected` (status, detail), the same shape as Register's outcome
+  (1050), sorted by `classifyError()` (1100).
   "Already revoked" is the **server's** 403 only: `api/client.ts` reports a 401 / 403 without
-  the server's JSON `detail` as `CloudflareRefusedError` (1100), and that one is `rejected`,
-  so a Cloudflare refusal never wipes the phone. A 5xx or no answer is `unreachable`.
+  the server's JSON `detail` as `CloudflareRefusedError` (1100), and that one is `refused`
+  (the shared "turned this phone away" message since 2026-12-16; `rejected` before), so a
+  Cloudflare refusal never wipes the phone. A 5xx or no answer is `unreachable`.
 - `forgetEverything()` clears storage with `Promise.allSettled`: after the server has let the
   phone go, a failing secure-store delete doesn't stop the rest. If one does fail, the next
   start-up finds a `device_id` the server revoked, its challenge gets 403, and Landing goes to
