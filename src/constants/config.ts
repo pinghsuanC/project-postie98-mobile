@@ -1,6 +1,8 @@
 // App configuration (context/details/1010, 1020). The only file that reads process.env.
 // Every EXPO_PUBLIC_ value is public: anyone with the APK can read it. Never put a secret here.
 
+import { Platform } from '@/constants/enums';
+
 const APP_ENVS = ['local', 'dev', 'prod'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
 
@@ -65,7 +67,7 @@ export const UPLOAD_STALL_TIMEOUT_MS = 30_000;
 export const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 
 /** The `platform` this app registers as. */
-export const DEVICE_PLATFORM = 'android';
+export const DEVICE_PLATFORM = Platform.ANDROID;
 
 /** A request with no answer after this long counts as "server unreachable". */
 export const REQUEST_TIMEOUT_MS = 10_000;

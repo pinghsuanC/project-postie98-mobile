@@ -23,6 +23,7 @@ jest.mock('@/constants/config', () =>
 );
 
 const p = strings.pairing;
+const sc = strings.qrScan;
 const TOKEN = 'tok-AbC_123';
 const QR = JSON.stringify({ server_url: 'http://pc:8000', pairing_token: TOKEN });
 const HIDDEN = { includeHiddenElements: true };
@@ -83,7 +84,7 @@ describe('step 1', () => {
     ]) {
       expect(screen.getByText(text, { exact: false })).toBeTruthy();
     }
-    expect(screen.getByRole('button', { name: p.openCamera })).toBeTruthy();
+    expect(screen.getByRole('button', { name: sc.openCamera })).toBeTruthy();
     expect(camera()).toBeNull();
   });
 
@@ -123,7 +124,7 @@ describe('Open camera', () => {
   test('already allowed: the camera opens straight away', async () => {
     cameraMock.setPermission(cameraMock.GRANTED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(camera()).toBeTruthy();
     expect(note()).toBeNull();
     expect(requestCameraPermission).not.toHaveBeenCalled();
@@ -131,9 +132,9 @@ describe('Open camera', () => {
 
   test('not asked yet: the camera note first, without asking Android', async () => {
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(note()).toBeTruthy();
-    expect(screen.getByText(p.cameraNote)).toBeTruthy();
+    expect(screen.getByText(sc.cameraNote)).toBeTruthy();
     expect(camera()).toBeNull();
     expect(requestCameraPermission).not.toHaveBeenCalled();
   });
@@ -141,7 +142,7 @@ describe('Open camera', () => {
   test('refused before, Android can still ask: asks again straight away, no note; allowed → the camera', async () => {
     cameraMock.setPermission(cameraMock.DENIED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(requestCameraPermission).toHaveBeenCalledTimes(1);
     expect(note()).toBeNull();
     expect(camera()).toBeTruthy();
@@ -151,9 +152,9 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.DENIED);
     cameraMock.setAnswer(cameraMock.DENIED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(error()).toBeTruthy();
-    expect(screen.getByText(p.scanError)).toBeTruthy();
+    expect(screen.getByText(sc.scanError)).toBeTruthy();
     expect(camera()).toBeNull();
   });
 
@@ -161,19 +162,19 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.DENIED);
     cameraMock.setAnswer(cameraMock.BLOCKED);
     await open();
-    await press(p.openCamera);
-    expect(screen.getByText(p.cameraBlocked)).toBeTruthy();
-    expect(screen.getByRole('button', { name: p.openSettings })).toBeTruthy();
+    await press(sc.openCamera);
+    expect(screen.getByText(sc.cameraBlocked)).toBeTruthy();
+    expect(screen.getByRole('button', { name: sc.openSettings })).toBeTruthy();
   });
 
   test('blocked: asks once (Android shows nothing), still blocked → the Settings error, no note', async () => {
     cameraMock.setPermission(cameraMock.BLOCKED);
     cameraMock.setAnswer(cameraMock.BLOCKED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(requestCameraPermission).toHaveBeenCalledTimes(1);
     expect(error()).toBeTruthy();
-    expect(screen.getByText(p.cameraBlocked)).toBeTruthy();
+    expect(screen.getByText(sc.cameraBlocked)).toBeTruthy();
     expect(note()).toBeNull();
   });
 
@@ -181,7 +182,7 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.BLOCKED);
     cameraMock.setAnswer(cameraMock.GRANTED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(camera()).toBeTruthy();
     expect(error()).toBeNull();
   });
@@ -191,8 +192,8 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.BLOCKED);
     cameraMock.setAnswer(cameraMock.BLOCKED);
     await open();
-    await press(p.openCamera);
-    await press(p.openSettings);
+    await press(sc.openCamera);
+    await press(sc.openSettings);
     expect(openSettings).toHaveBeenCalledTimes(1);
     // Back from Settings, step 1 is ready for Open camera.
     expect(error()).toBeNull();
@@ -203,8 +204,8 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.BLOCKED);
     cameraMock.setAnswer(cameraMock.BLOCKED);
     await open();
-    await press(p.openCamera);
-    await press(p.ok);
+    await press(sc.openCamera);
+    await press(sc.ok);
     expect(error()).toBeNull();
     expect(stepOne()).toBeTruthy();
   });
@@ -213,7 +214,7 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.BLOCKED);
     getCameraPermission.mockResolvedValueOnce(cameraMock.GRANTED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(getCameraPermission).toHaveBeenCalled();
     expect(camera()).toBeTruthy();
     expect(error()).toBeNull();
@@ -223,20 +224,20 @@ describe('Open camera', () => {
     cameraMock.setPermission(cameraMock.BLOCKED);
     cameraMock.setAnswer(cameraMock.BLOCKED);
     await open();
-    await press(p.openCamera);
-    await press(p.ok);
+    await press(sc.openCamera);
+    await press(sc.ok);
     cameraMock.setPermission(cameraMock.UNDECIDED);
     cameraMock.setAnswer(cameraMock.DENIED);
-    await press(p.openCamera);
-    await press(p.continue);
-    expect(screen.getByText(p.scanError)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: p.openSettings })).toBeNull();
+    await press(sc.openCamera);
+    await press(sc.continue);
+    expect(screen.getByText(sc.scanError)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: sc.openSettings })).toBeNull();
   });
 
   test('permission still loading: nothing happens', async () => {
     cameraMock.setPermission(null);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(note()).toBeNull();
     expect(camera()).toBeNull();
     expect(error()).toBeNull();
@@ -246,8 +247,8 @@ describe('Open camera', () => {
 describe('camera note', () => {
   test('Not now closes it and asks nothing', async () => {
     await open();
-    await press(p.openCamera);
-    await press(p.notNow);
+    await press(sc.openCamera);
+    await press(sc.notNow);
     expect(note()).toBeNull();
     expect(stepOne()).toBeTruthy();
     expect(requestCameraPermission).not.toHaveBeenCalled();
@@ -255,8 +256,8 @@ describe('camera note', () => {
 
   test('Continue asks Android; allowed → the camera', async () => {
     await open();
-    await press(p.openCamera);
-    await press(p.continue);
+    await press(sc.openCamera);
+    await press(sc.continue);
     expect(requestCameraPermission).toHaveBeenCalledTimes(1);
     expect(camera()).toBeTruthy();
     expect(note()).toBeNull();
@@ -265,11 +266,11 @@ describe('camera note', () => {
   test('Continue asks Android; denied → the error, and OK returns to step 1', async () => {
     cameraMock.setAnswer(cameraMock.DENIED);
     await open();
-    await press(p.openCamera);
-    await press(p.continue);
+    await press(sc.openCamera);
+    await press(sc.continue);
     expect(error()).toBeTruthy();
     expect(camera()).toBeNull();
-    await press(p.ok);
+    await press(sc.ok);
     expect(error()).toBeNull();
     expect(stepOne()).toBeTruthy();
   });
@@ -277,8 +278,8 @@ describe('camera note', () => {
   test('Continue, but asking Android fails: the error, not a stuck note', async () => {
     requestCameraPermission.mockRejectedValueOnce(new Error('no activity'));
     await open();
-    await press(p.openCamera);
-    await press(p.continue);
+    await press(sc.openCamera);
+    await press(sc.continue);
     expect(error()).toBeTruthy();
     expect(note()).toBeNull();
     expect(camera()).toBeNull();
@@ -286,13 +287,13 @@ describe('camera note', () => {
 
   test('step 1 is hidden from screen readers while it is open', async () => {
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     expect(screen.getByTestId('pairing-start', HIDDEN).props.importantForAccessibility).toBe('no-hide-descendants');
   });
 
   test('Android Back closes it', async () => {
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
     await pressBack();
     expect(note()).toBeNull();
     expect(stepOne()).toBeTruthy();
@@ -303,21 +304,21 @@ describe('camera', () => {
   async function openCamera() {
     cameraMock.setPermission(cameraMock.GRANTED);
     await open();
-    await press(p.openCamera);
+    await press(sc.openCamera);
   }
 
   test('shows the scan window: prompt, a progress bar, the looking line and Cancel', async () => {
     await openCamera();
-    expect(screen.getByText(p.scanTitle)).toBeTruthy();
-    expect(screen.getByText(p.pointCamera)).toBeTruthy();
+    expect(screen.getByText(sc.scanTitle)).toBeTruthy();
+    expect(screen.getByText(sc.pointCamera)).toBeTruthy();
     expect(screen.getByRole('progressbar')).toBeTruthy();
-    expect(screen.getByText(p.looking)).toBeTruthy();
+    expect(screen.getByText(sc.looking)).toBeTruthy();
     expect(stepOne()).toBeNull();
   });
 
   test('Cancel returns to step 1', async () => {
     await openCamera();
-    await press(p.cancel);
+    await press(sc.cancel);
     expect(camera()).toBeNull();
     expect(stepOne()).toBeTruthy();
   });
@@ -352,15 +353,15 @@ describe('camera', () => {
     expect(claimPairing).not.toHaveBeenCalled();
     expect(getSession().pairingToken).toBeNull();
     expect(screen).toHavePathname('/pairing/scan');
-    await press(p.ok);
+    await press(sc.ok);
     expect(stepOne()).toBeTruthy();
   });
 
   test('after a wrong QR, the camera reads again: a pairing QR then opens step 2', async () => {
     await openCamera();
     await act(async () => cameraMock.scan({ type: 'qr', data: 'hello' }));
-    await press(p.ok);
-    await press(p.openCamera);
+    await press(sc.ok);
+    await press(sc.openCamera);
     await act(async () => cameraMock.scan({ type: 'qr', data: QR }));
     expect(screen).toHavePathname('/pairing/wait');
   });
@@ -378,7 +379,7 @@ describe('testing-menu states', () => {
 
   test('a state look still works: Not now from the note returns to step 1', async () => {
     await open('?state=cameraNote');
-    await press(p.notNow);
+    await press(sc.notNow);
     expect(note()).toBeNull();
     expect(stepOne()).toBeTruthy();
   });

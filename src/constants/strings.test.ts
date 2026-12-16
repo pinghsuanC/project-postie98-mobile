@@ -74,3 +74,23 @@ describe('file lists (FileList, Upload and Server status)', () => {
     }
   });
 });
+
+describe('Part 5: text built in strings.ts, not joined in components', () => {
+  test('Pairing reads the scan texts from strings.qrScan, not its own copies', () => {
+    const own = strings.pairing as Record<string, unknown>;
+    for (const key of Object.keys(strings.qrScan)) expect(own[key]).toBeUndefined();
+  });
+
+  test("GroupBox's soon label, unchanged", () => {
+    expect(strings.ui.soonLabel('Storage')).toBe('Storage, Soon to come');
+  });
+
+  test("the StatusBar's screen-reader label, unchanged", () => {
+    expect(strings.ui.statusBarLabel(['Connected', '3 files'])).toBe('Connected, 3 files');
+    expect(strings.ui.statusBarLabel(['Connected'])).toBe('Connected');
+  });
+
+  test("the device ID's mask", () => {
+    expect(strings.properties.idMask).toBe('***');
+  });
+});

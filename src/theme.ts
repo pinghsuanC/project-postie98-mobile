@@ -104,7 +104,6 @@ export const spacing = {
   xl: 16,
 } as const;
 
-export type Spacing = keyof typeof spacing;
 
 /** Bevels are two 1px lines: outer and inner (2000). */
 export const borders = {
@@ -166,6 +165,8 @@ export const sizes = {
   propertyLabelWidth: 72,
   /** StatusBar and PropertyRow (2010): the "connected" dot's diameter. */
   statusDot: 7,
+  /** How far a Button's content moves while pressed (2010): the bevel sinks, nothing resizes. */
+  pressShift: 1,
   /**
    * FileList upload rows (2010): the percent's fixed width, so the size beside it doesn't move
    * as the number grows. Fits "100%" in body text at the largest font scale (1.5×).
@@ -177,12 +178,11 @@ export const sizes = {
   devMenuButtonHeight: 64,
 } as const;
 
-/**
- * Stacking order (zIndex, and elevation on Android). The DEV button stays above all of these
- * (src/components/dev/DevButton.tsx).
- */
+/** Stacking order (zIndex, and elevation on Android), lowest first; the DEV button is on top. */
 export const layers = {
   dialog: 100,
+  /** The DEV button (dev builds), above every screen and popup. */
+  devButton: 1000,
 } as const;
 
 /** Blink period of the terminal cursor. */

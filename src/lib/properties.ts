@@ -13,7 +13,7 @@ const c = strings.connection;
 /** How many characters of the device ID stay visible at each end. */
 const ID_HEAD = 5;
 const ID_TAIL = 3;
-const ID_MASK = '***';
+const ID_MASK = p.idMask;
 
 /** `3f9a7***c5a`: enough to recognise the device, never the whole ID on screen. */
 export function maskDeviceId(id: string): string {

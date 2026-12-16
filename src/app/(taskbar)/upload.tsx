@@ -145,8 +145,6 @@ export default function Upload() {
   const status: StatusSegment[] = [
     connectionSegment(connection),
     { text: sendingText(sending) ?? f.fileCount(queue.length) },
-    // The clock is read, but not announced each minute (StatusBar, 2010).
-    { text: formatTime(now), live: false },
   ];
 
   return (
@@ -204,7 +202,7 @@ export default function Upload() {
               <Button label={sending ? u.sending : u.upload} onPress={() => void sendQueue()} disabled={!canUpload} />
             </View>
           )}
-          <StatusBar segments={status} testID="upload-status" />
+          <StatusBar segments={status} time={formatTime(now)} testID="upload-status" />
         </Window>
 
         <ConfirmWindow

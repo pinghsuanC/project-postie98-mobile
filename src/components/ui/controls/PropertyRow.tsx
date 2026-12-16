@@ -15,26 +15,23 @@ type Props = {
   value: string;
   /** Technical values (device ID, address) in the mono font (2020). */
   mono?: boolean;
-  /** `disabled` greys the row, e.g. inside a "Soon to come" group. */
-  tone?: 'normal' | 'disabled';
   /** The green "connected" dot after the value. */
   dot?: boolean;
   action?: ReactNode;
   testID?: string;
 };
 
-export function PropertyRow({ label, value, mono = false, tone = 'normal', dot = false, action, testID }: Props) {
-  const disabled = tone === 'disabled';
+export function PropertyRow({ label, value, mono = false, dot = false, action, testID }: Props) {
   return (
     <View testID={testID} style={styles.row}>
       <View accessible accessibilityLabel={strings.ui.propertyRow.label(label, value)} style={styles.pair}>
         <View testID={testID ? `${testID}-label` : undefined} style={styles.label}>
-          <Text variant="label" tone={disabled ? 'disabled' : 'muted'}>
+          <Text variant="label" tone="muted">
             {label}
           </Text>
         </View>
         <View style={styles.value}>
-          <Text variant={mono ? 'mono' : 'body'} tone={disabled ? 'disabled' : 'normal'}>
+          <Text variant={mono ? 'mono' : 'body'} tone="normal">
             {value}
           </Text>
           {dot ? <StatusDot testID={testID ? `${testID}-dot` : undefined} /> : null}

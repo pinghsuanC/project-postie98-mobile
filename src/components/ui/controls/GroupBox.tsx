@@ -28,7 +28,7 @@ export function GroupBox({ label, soon = false, children, testID }: Props) {
       <View
         accessible
         accessibilityRole="header"
-        accessibilityLabel={soon ? `${label}, ${strings.ui.soon}` : label}
+        accessibilityLabel={soon ? strings.ui.soonLabel(label) : label}
         style={styles.legend}
       >
         <View style={styles.legendText}>

@@ -7,12 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Bevel, Text } from '@/components/ui';
 import { strings } from '@/constants/strings';
-import { devColors, sizes, spacing } from '@/theme';
+import { devColors, layers, sizes, spacing } from '@/theme';
 
 type Props = { onPress: () => void };
-
-/** Above every screen and popup (Android stacks by elevation, iOS by zIndex). */
-const ON_TOP = 1000;
 
 export function DevButton({ onPress }: Props) {
   const insets = useSafeAreaInsets();
@@ -37,8 +34,9 @@ const styles = StyleSheet.create({
     minHeight: sizes.touchTarget,
     alignItems: 'flex-end',
     justifyContent: 'flex-end',
-    zIndex: ON_TOP,
-    elevation: ON_TOP,
+    // Above every screen and popup (Android stacks by elevation, iOS by zIndex).
+    zIndex: layers.devButton,
+    elevation: layers.devButton,
   },
   face: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
 });

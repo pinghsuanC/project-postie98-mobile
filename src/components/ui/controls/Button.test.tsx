@@ -31,6 +31,8 @@ test('while pressed, the bevel sinks and the content moves 1px, but nothing resi
   const during = { outer: flat('b'), inner: flat('b-inner'), content: flat('b-content') };
   expect(during.outer.borderTopColor).toBe(colors.bevelDark);
   expect(during.content.transform).toEqual([{ translateX: 1 }, { translateY: 1 }]);
+  // The 1px is a theme value (Part 5).
+  expect(during.content.transform).toEqual([{ translateX: sizes.pressShift }, { translateY: sizes.pressShift }]);
 
   for (const key of ['padding', 'paddingHorizontal', 'paddingVertical', 'minWidth', 'minHeight', 'borderWidth'] as const) {
     expect(during.outer[key]).toEqual(before.outer[key]);
