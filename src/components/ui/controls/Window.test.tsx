@@ -31,6 +31,6 @@ test('passes its handlers to the title bar', async () => {
   await fireEvent.press(close);
   expect(onClose).toHaveBeenCalled();
   expect(
-    screen.getByRole('button', { name: strings.ui.titleBar.minimize }).props.accessibilityState,
+    screen.getByRole('button', { name: strings.ui.titleBar.minimize, includeHiddenElements: true }).props.accessibilityState,
   ).toMatchObject({ disabled: true });
 });

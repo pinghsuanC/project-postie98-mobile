@@ -242,7 +242,7 @@ describe('connected (check: paired)', () => {
   test("No is disabled, and the Upload window can't be closed", async () => {
     expect(screen.getByRole('button', { name: h.no }).props.accessibilityState).toMatchObject({ disabled: true });
     const upload = screen.getByTestId('home-upload');
-    expect(within(upload).getByRole('button', { name: strings.ui.titleBar.close }).props.accessibilityState).toMatchObject({
+    expect(within(upload).getByRole('button', { name: strings.ui.titleBar.close, includeHiddenElements: true }).props.accessibilityState).toMatchObject({
       disabled: true,
     });
   });

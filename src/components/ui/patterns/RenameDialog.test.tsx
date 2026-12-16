@@ -132,7 +132,7 @@ describe('busy (while the server renames)', () => {
     expect(field().props.editable).toBe(false);
     expect(isDisabled(okButton())).toBe(true);
     expect(isDisabled(screen.getByRole('button', { name: r.cancel }))).toBe(true);
-    await fireEvent.press(screen.getByRole('button', { name: strings.ui.titleBar.close }));
+    await fireEvent.press(screen.getByRole('button', { name: strings.ui.titleBar.close, includeHiddenElements: true }));
     expect(onCancel).not.toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
   });

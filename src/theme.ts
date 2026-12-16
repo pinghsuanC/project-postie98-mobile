@@ -92,8 +92,8 @@ export const disabledTextShadow = {
   textShadowRadius: 0.01,
 } as const;
 
-/** Text may grow with the system font size, up to this factor. */
-export const maxFontSizeMultiplier = 1.5;
+/** Text may grow with the system font size, up to this factor: 200% (2020). */
+export const maxFontSizeMultiplier = 2;
 
 export const spacing = {
   xxs: 1,

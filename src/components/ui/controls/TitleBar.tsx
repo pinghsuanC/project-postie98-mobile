@@ -1,6 +1,7 @@
 // Navy title bar with _ ▫ ✕. A button is enabled only when its handler is passed;
-// otherwise it's greyed out and ignores presses (2010). The pictograms are drawn with
-// views, not typed: the message font has no □ or ✕, and a fallback font would look off.
+// otherwise it's greyed out, ignores presses and is hidden from screen readers (2010). The
+// title is a header and wraps when it's long; the buttons stay at the top. The pictograms are
+// drawn with views, not typed: the message font has no □ or ✕, and a fallback font would look off.
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -22,7 +23,7 @@ export function TitleBar({ title, onClose }: Props) {
   return (
     <View style={styles.bar}>
       <View style={styles.title}>
-        <Text variant="title" tone="inverse" numberOfLines={1}>
+        <Text variant="title" tone="inverse" accessibilityRole="header">
           {title}
         </Text>
       </View>
@@ -36,7 +37,8 @@ export function TitleBar({ title, onClose }: Props) {
   );
 }
 
-// Grows the tiny title-bar buttons' touch area towards the 44px target.
+// Grows an enabled title-bar button's touch area towards the 44px target. Disabled ones get
+// none: 16px buttons 2px apart would overlap by 28px, and a disabled _ or ▫ could take ✕'s tap.
 const HIT_SLOP = (sizes.touchTarget - sizes.titleButtonHeight) / 2;
 
 function TitleButton({ kind, label, onPress }: { kind: GlyphKind; label: string; onPress?: () => void }) {
@@ -47,11 +49,14 @@ function TitleButton({ kind, label, onPress }: { kind: GlyphKind; label: string;
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      // A disabled button does nothing, so it's no stop for screen readers either.
+      accessibilityElementsHidden={disabled}
+      importantForAccessibility={disabled ? 'no-hide-descendants' : 'auto'}
       disabled={disabled}
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={HIT_SLOP}
+      hitSlop={disabled ? undefined : HIT_SLOP}
     >
       <Bevel
         kind={pressed ? 'sunken' : 'raised'}
@@ -111,8 +116,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.titleBar,
   },
   title: { flex: 1 },
-  // Evenly spaced, as in the prototype.
-  buttons: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  // Evenly spaced, as in the prototype; at the top when a long title wraps.
+  buttons: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xs },
   button: { width: sizes.titleButtonWidth, height: sizes.titleButtonHeight },
   buttonInner: { alignItems: 'center', justifyContent: 'center' },
   glyphBox: { width: g.width, height: g.height },

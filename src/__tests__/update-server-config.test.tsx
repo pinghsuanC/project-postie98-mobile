@@ -101,7 +101,8 @@ describe('the start look', () => {
 
   test('its ✕ is off (drawn, as every title bar has one): the app needs a working server to start', async () => {
     await open();
-    const close = screen.getByRole('button', { name: strings.ui.titleBar.close });
+    // Off, so hidden from screen readers too (2010).
+    const close = screen.getByRole('button', { name: strings.ui.titleBar.close, ...HIDDEN });
     expect(close.props.accessibilityState.disabled).toBe(true);
     await fireEvent.press(close);
     expect(screen).toHavePathname('/update-server-config');
@@ -139,6 +140,32 @@ describe('scanning', () => {
     await act(async () => check.resolve('ok'));
     expect(screen).toHavePathname('/');
     expect(runStartup).toHaveBeenCalledTimes(1);
+  });
+
+  test('Android Back does nothing while the check runs, and the check still goes on', async () => {
+    const check = deferred();
+    applyMock.mockReturnValueOnce(check.promise);
+    await open();
+    await scan(QR);
+    expect(await pressBack()).toBe(true);
+    expect(screen).toHavePathname('/update-server-config');
+    expect(screen.getByTestId('server-config-checking')).toBeTruthy();
+    await act(async () => check.resolve('ok'));
+    expect(screen).toHavePathname('/');
+  });
+
+  test('after a failed check, Back is held by the scan look again', async () => {
+    const check = deferred();
+    applyMock.mockReturnValueOnce(check.promise);
+    await open();
+    await scan(QR);
+    await act(async () => check.resolve('refused'));
+    expect(error()).toBeTruthy();
+    // The error closes back to the start look, which still holds Back.
+    expect(await pressBack()).toBe(true);
+    expect(await pressBack()).toBe(true);
+    expect(screen).toHavePathname('/update-server-config');
+    expect(start()).toBeTruthy();
   });
 
   test('never shows or logs the access key', async () => {

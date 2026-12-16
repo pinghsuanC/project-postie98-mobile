@@ -9,25 +9,29 @@ Managed by `/current-feature`; cleared by `complete` once the whole feature is i
 the notes worked out so far (source, goal, requirements, open questions). `load` moves
 the first one into ## Details of current-feature.md. -->
 
-### Part 7: Review accessibility fixes and checks
+### Part 8: Sign-in and pairing fixes from the review
 
-- **Source**: `context/reports/2026-12-15-code-review.md`, Low findings (Accessibility) and
-  Unverified, checked against the code on 2026-12-16. Split from Part 5. Pick which to keep
-  when loaded.
-- **Candidates**
-  - A reason for the disabled Unpair (TalkBack hears only "Unpair, disabled").
-  - TitleBar cuts long titles to one line, isn't a header, and its disabled buttons are still
-    TalkBack stops.
-  - Back isn't held while server config is checking (the scan look holds it; `usePopupBack`
-    from Part 2 could).
-  - To confirm first (unverified): Register dead end after a fingerprint 401 (start-up sends
-    any 4xx to Register, which reuses the stored key, so a still-active key gets 409 each
-    time); the pairing claim navigating to Home after you left (no focus or mounted check);
-    title-bar hit slops overlapping; the 150% font cap (2020 sets 1.5 on all text, and no
-    record names a 200% target).
+- **Source**: `context/reports/2026-12-15-code-review.md`, Unverified findings, moved out of
+  Part 7 on 2026-12-16 (functionality, not accessibility).
+- **First, before any decision**: draw flow diagrams of today's behaviour (start-up log-in →
+  Register, and Pairing step 2's claim) so the user can confirm what happens, then pick the
+  fixes.
+- **Register dead end after a sign-in 401** (confirmed by reading): `POST
+  /auth/verify-challenge` answers 401 for every failure (fingerprint mismatch, expired or
+  reused challenge, bad signature) while the server still knows the device. Start-up sends any
+  4xx to Register (`startup.ts` `outcomeOf`; `startup.test.ts` has `it.each([401, 403, 422])`
+  for verify). Register reuses the stored key (`register.ts` `storedOrNewKey`), which the server
+  still has, so `POST /auth/register` answers 409 on every try. Options: (a) a 401 at log-in
+  shows "can't sign in, Retry" instead of Register; (b) Register makes a new key after a 409
+  (a second device row; the old one stays active and paired); (c) both. Records 1010, 1050.
+- **Pairing claim after leaving step 2** (`pairing/wait.tsx`): no mounted or focus check, so a
+  claim that answers after you left still navigates to Home, or sets the error. Question: keep
+  the PC in the session (the server did pair) but don't navigate, or drop the result too?
+  Record 1080.
 
 ## Done
 
+- 2026-12-16: Part 7: Review accessibility fixes and checks
 - 2026-12-16: Part 6: Review reuse and structure fixes
 - 2026-12-16: Part 5: Review tidy-ups
 - 2026-12-16: Part 4: Medium review fixes
