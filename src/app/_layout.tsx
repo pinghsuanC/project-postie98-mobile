@@ -8,17 +8,25 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DevButton } from '@/components/dev/DevButton';
 import { fontFiles } from '@/components/ui/fonts';
+import { setSessionRenewer } from '@/api/client';
 import { SHOW_TESTING_MENU } from '@/constants/config';
+import { renewSession } from '@/lib/sessionRenewal';
 import { useResetHistory } from '@/lib/useResetHistory';
+import { getSession, useSession } from '@/state/session';
 import { colors } from '@/theme';
 
 // Keep the splash screen up until the fonts are ready.
 SplashScreen.preventAutoHideAsync();
 
+// A protected request that finds the 24 h session over logs in again with this (1010).
+setSessionRenewer(renewSession);
+
 /** The testing menu's route name in the root stack (src/app/dev.tsx). */
 const DEV_ROUTE = 'dev';
 /** The route group whose screens show the Taskbar (src/app/(taskbar)/). */
 const TASKBAR_GROUP = '(taskbar)';
+/** Landing's route name in the root stack (src/app/index.tsx). */
+const LANDING_ROUTE = 'index';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontFiles);
@@ -30,6 +38,15 @@ export default function RootLayout() {
 
   // The DEV button resets the whole history, so the menu is the only screen.
   const openTestingMenu = useCallback(() => resetTo(DEV_ROUTE), [resetTo]);
+
+  // Logging in again after a 401 failed (1010): back to Landing, with nothing behind it, whose
+  // start-up decides where the phone goes (Register, Retry, Server config…).
+  const sessionLost = useSession((s) => s.sessionLost);
+  useEffect(() => {
+    if (!sessionLost) return;
+    getSession().setSessionLost(false);
+    resetTo(LANDING_ROUTE);
+  }, [sessionLost, resetTo]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

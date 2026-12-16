@@ -5,6 +5,7 @@ import {
   CloudflareRefusedError,
   detailText,
   request,
+  setSessionRenewer,
   UnreachableError,
 } from '@/api/client';
 import { REQUEST_TIMEOUT_MS } from '@/constants/config';
@@ -35,6 +36,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   getSession().reset();
   setCloudflareAccess(null);
+  setSessionRenewer(null);
 });
 
 describe('successful requests', () => {
@@ -360,5 +362,163 @@ describe('Cloudflare refusals', () => {
     expect(error.message).not.toContain('cf-secret-key');
     expect(error.message).not.toContain('id.access');
     expect(JSON.stringify(error)).not.toContain('cf-secret-key');
+  });
+});
+
+// --- Logging in again after a 401 (1010) -------------------------------------------------
+
+describe('a 401 on a protected request', () => {
+  const renew = jest.fn<Promise<boolean>, []>();
+  /** A renewer that puts `token` in the session, like lib/sessionRenewal.ts. */
+  const renewsTo = (token: string) =>
+    renew.mockImplementation(async () => {
+      getSession().setToken(token);
+      return true;
+    });
+  const auths = () => fetchMock.mock.calls.map(([, init]) => (init as { headers: Record<string, string> }).headers.Authorization);
+
+  beforeEach(() => {
+    renew.mockReset();
+    setSessionRenewer(renew);
+    getSession().setToken('old-token');
+  });
+
+  it('logs in again once and repeats the request with the new token', async () => {
+    renewsTo('new-token');
+    respond(401, { detail: 'Invalid or expired session' });
+    respond(200, { message: 'ok', data: { name: 'Pixel' } });
+    await expect(request('/auth/me', { auth: true })).resolves.toEqual({ name: 'Pixel' });
+    expect(renew).toHaveBeenCalledTimes(1);
+    expect(auths()).toEqual(['Bearer old-token', 'Bearer new-token']);
+    expect(getSession().sessionLost).toBe(false);
+  });
+
+  it('repeats the request with the same method and body', async () => {
+    renewsTo('new-token');
+    respond(401, { detail: 'Invalid or expired session' });
+    respond(200, { message: 'ok', data: {} });
+    await request('/files/rename-file', { method: 'POST', body: { file_id: 'f1' }, auth: true });
+    const [, first] = fetchMock.mock.calls[0];
+    const [, second] = fetchMock.mock.calls[1];
+    expect([second.method, second.body]).toEqual([first.method, first.body]);
+  });
+
+  it("passes the repeated request's own error on", async () => {
+    renewsTo('new-token');
+    respond(401, { detail: 'Invalid or expired session' });
+    respond(404, { detail: 'File not found.' });
+    const error = await request('/x', { auth: true }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).status).toBe(404);
+    expect(getSession().sessionLost).toBe(false);
+  });
+
+  it('shares one log-in between requests that get a 401 together', async () => {
+    let finish!: (ok: boolean) => void;
+    renew.mockImplementation(
+      () =>
+        new Promise<boolean>((resolve) => {
+          finish = (ok) => {
+            getSession().setToken('new-token');
+            resolve(ok);
+          };
+        }),
+    );
+    respond(401, { detail: 'Invalid or expired session' });
+    respond(401, { detail: 'Invalid or expired session' });
+    respond(200, { message: 'ok', data: 'a' });
+    respond(200, { message: 'ok', data: 'b' });
+    const both = Promise.all([request('/a', { auth: true }), request('/b', { auth: true })]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    finish(true);
+    await expect(both).resolves.toEqual(['a', 'b']);
+    expect(renew).toHaveBeenCalledTimes(1);
+  });
+
+  it('repeats without logging in again when the session already has a newer token', async () => {
+    renew.mockResolvedValue(true);
+    fetchMock.mockImplementationOnce(async () => {
+      getSession().setToken('newer-token'); // another request renewed meanwhile
+      return { ok: false, status: 401, json: async () => ({ detail: 'Invalid or expired session' }) };
+    });
+    respond(200, { message: 'ok', data: {} });
+    await request('/x', { auth: true });
+    expect(renew).not.toHaveBeenCalled();
+    expect(auths()).toEqual(['Bearer old-token', 'Bearer newer-token']);
+  });
+
+  describe('when logging in again fails', () => {
+    it('throws the first 401, clears the token and marks the session lost', async () => {
+      renew.mockResolvedValue(false);
+      respond(401, { detail: 'Invalid or expired session' });
+      const error = await request('/x', { auth: true }).catch((e: unknown) => e);
+      expect((error as ApiError).status).toBe(401);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(getSession().token).toBeNull();
+      expect(getSession().sessionLost).toBe(true);
+    });
+
+    it('treats a renewer that throws as a failed log-in', async () => {
+      renew.mockRejectedValue(new Error('storage'));
+      respond(401, { detail: 'Invalid or expired session' });
+      await expect(request('/x', { auth: true })).rejects.toBeInstanceOf(ApiError);
+      expect(getSession().sessionLost).toBe(true);
+    });
+
+    it('a 401 again after logging in is not repeated: token cleared, session lost', async () => {
+      renewsTo('new-token');
+      respond(401, { detail: 'first' });
+      respond(401, { detail: 'second' });
+      const error = await request('/x', { auth: true }).catch((e: unknown) => e);
+      expect(error).toMatchObject({ status: 401, detail: 'first' });
+      expect(renew).toHaveBeenCalledTimes(1);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(getSession().token).toBeNull();
+      expect(getSession().sessionLost).toBe(true);
+    });
+  });
+
+  describe('is not renewed', () => {
+    it('on a public route', async () => {
+      respond(401, { detail: 'Invalid challenge or signature' });
+      await expect(request('/auth/verify-challenge', { method: 'POST', body: {} })).rejects.toBeInstanceOf(ApiError);
+      expect(renew).not.toHaveBeenCalled();
+      expect(getSession().sessionLost).toBe(false);
+    });
+
+    it.each([401, 403])('on a Cloudflare refusal (%i without a detail)', async (status) => {
+      respond(status, undefined);
+      await expect(request('/x', { auth: true })).rejects.toBeInstanceOf(CloudflareRefusedError);
+      expect(renew).not.toHaveBeenCalled();
+      expect(getSession().token).toBe('old-token');
+    });
+
+    it.each([403, 404, 409, 500])('on a %i', async (status) => {
+      respond(status, { detail: 'no' });
+      await expect(request('/x', { auth: true })).rejects.toMatchObject({ status });
+      expect(renew).not.toHaveBeenCalled();
+    });
+
+    it('when the server is unreachable', async () => {
+      fetchMock.mockRejectedValueOnce(new TypeError('Network request failed'));
+      await expect(request('/x', { auth: true })).rejects.toBeInstanceOf(UnreachableError);
+      expect(renew).not.toHaveBeenCalled();
+    });
+
+    it('when the call opts out (renew: false): the 401 as before, token kept, nothing marked', async () => {
+      respond(401, { detail: 'Invalid or expired session' });
+      await expect(request('/auth/me', { auth: true, renew: false })).rejects.toMatchObject({ status: 401 });
+      expect(renew).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(getSession().token).toBe('old-token');
+      expect(getSession().sessionLost).toBe(false);
+    });
+
+    it('when no renewer is set: the 401 as before, nothing marked', async () => {
+      setSessionRenewer(null);
+      respond(401, { detail: 'Invalid or expired session' });
+      await expect(request('/x', { auth: true })).rejects.toMatchObject({ status: 401 });
+      expect(getSession().sessionLost).toBe(false);
+    });
   });
 });

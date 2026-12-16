@@ -9,19 +9,6 @@ Managed by `/current-feature`; cleared by `complete` once the whole feature is i
 the notes worked out so far (source, goal, requirements, open questions). `load` moves
 the first one into ## Details of current-feature.md. -->
 
-### Part 3: Log in again after a 401
-
-- **Source**: `context/reports/2026-12-15-code-review.md`: High "no log-in again after a 401". The server enforces
-  the 24 h session since 2026-12-13 (`server/repositories/session.py:28`).
-- **Goal**: an expired session doesn't strand the app on "Can't reach your server".
-- **Requirements (draft)**
-  - A server 401 on a protected request logs in again once with the stored key and retries.
-  - If logging in again fails, the app goes back to Landing.
-  - CLAUDE.md's "the server doesn't enforce it yet" line and record 1060's "left for later"
-    are updated. (CLAUDE.md's line is fixed in Part 1; 1060 here, with the fix.)
-- **Open questions**: retry inside `api/client.ts`, or a wrapper in `lib/`; what an upload in
-  progress does when its session expires mid-send.
-
 ### Part 4: Medium review fixes
 
 - **Source**: `context/reports/2026-12-15-code-review.md`, the four Medium findings not in Part 2.
@@ -58,5 +45,6 @@ the first one into ## Details of current-feature.md. -->
 
 ## Done
 
+- 2026-12-15: Part 3: Log in again after a 401
 - 2026-12-15: Part 2: Popups own Back only while their screen is in focus
 - 2026-12-15: Part 1: Document consistency

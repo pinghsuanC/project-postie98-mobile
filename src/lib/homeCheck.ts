@@ -14,7 +14,8 @@ export async function checkConnection(): Promise<ConnectionResult> {
     getSession().setPairedWith(pc ? { pcName: pc.name, deviceId: pc.device_id } : null);
     return pc ? 'paired' : 'unpaired';
   } catch {
-    // Unreachable, 5xx, or a 401 / 403 on /auth/me: all show "Can't reach" with Retry for now.
+    // Unreachable, 5xx, a 403, or a 401 that logging in again couldn't fix (api/client.ts,
+    // 1010): all show "Can't reach" with Retry.
     return 'serverError';
   }
 }

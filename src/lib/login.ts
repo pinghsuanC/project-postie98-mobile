@@ -22,13 +22,14 @@ export async function logIn(deviceId: string, privateKey: Uint8Array): Promise<s
 
 /**
  * Keep the token, check it with `GET /auth/me`, and set the identity with the server's device
- * name. If /auth/me fails, the token is cleared and the error passed on.
+ * name. If /auth/me fails, the token is cleared and the error passed on. The token was just
+ * issued, so a 401 here doesn't log in again (1010): start-up and Register decide.
  */
 export async function startSession({ deviceId, userName }: Omit<Identity, 'deviceName'>, token: string): Promise<void> {
   const session = getSession();
   session.setToken(token);
   try {
-    const me = await getMe();
+    const me = await getMe({ renew: false });
     session.setIdentity({ deviceId, userName, deviceName: me.name });
   } catch (error) {
     session.setToken(null); // the server didn't accept it: don't keep it around

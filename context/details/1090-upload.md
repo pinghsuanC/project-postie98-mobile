@@ -1,6 +1,6 @@
 # 1090: Upload
 
-Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry; rename 2026-12-15) · 2026-11-17 · Part of [1000 App](1000-app.md)
+Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry; rename 2026-12-15; a 401 logs in again, 2026-12-15) · 2026-11-17 · Part of [1000 App](1000-app.md)
 
 The "Pending upload" screen (`/upload`, in the `(taskbar)` group), opened from Home's
 "Do you want to upload? Yes". The user picks files into a queue and sends them to the
@@ -168,10 +168,11 @@ and the screen shows the same state on return. It never throws.
   nothing is sending, it takes Upload's place and Clear all and Add… are hidden. It sends only
   the failed files, as a new send (fresh checksum and prepare); its look and outcomes are
   Upload's.
-- **No message per status:** a 401 (the session is over 24 h old: the server enforces
-  that since 2026-12-13), 403 (revoked) or 404 (PC gone) is a
-  failure like any other, as on Home (1060) and Server status (1070); logging in again is left
-  for later.
+- **No message per status:** a 403 (revoked) or 404 (PC gone) is a failure like any other,
+  as on Home (1060) and Server status (1070). A 401 (the session is over 24 h old) on prepare
+  or finish first logs in again and repeats the call (2026-12-15, [1010](1010-app-state.md)),
+  so a send whose session runs out mid-way carries on; only a 401 that can't be fixed that
+  way fails the send, and the app goes back to Landing.
 - **Leaving** `/upload` (losing focus: Yes, ✕, the taskbar, Android Back) drops the
   failed files (`dropFailed`) and a "Please retry" outcome with them, so it can't come back
   over an empty queue (the taskbar sits outside the popup); an "all sent" popup stays. A
@@ -192,4 +193,5 @@ Upload stays disabled.
 
 ## Not done
 
-Logging in again after a 401; cancelling a send; parallel PUTs; chunking (Future Features).
+Cancelling a send; parallel PUTs; chunking (Future Features). (Logging in again after a 401
+was built on 2026-12-15.)

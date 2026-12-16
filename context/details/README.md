@@ -9,7 +9,7 @@ Thousands are areas, each with a short head file that lists its files. Files go 
 | # | File | About |
 |---|---|---|
 | **1000** | [App](1000-app.md) | Area head: what the app is, screen map |
-| 1010 | [App state and session](1010-app-state.md) | Storage vs session, start-up order |
+| 1010 | [App state and session](1010-app-state.md) | Storage vs session, start-up order, logging in again after a 401 |
 | 1020 | [Environments and the testing menu](1020-environments.md) | `APP_ENV`, `API_BASE_URL`, who sees the dev menu |
 | 1030 | [Session store (Zustand) and routes](1030-session-store.md) | Zustand session store, route layout, router testing notes |
 | 1040 | [Server enums](1040-enums.md) | `enums.ts`: server `StrEnum`s as `as const` objects + union types |
