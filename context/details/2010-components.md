@@ -1,6 +1,6 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed; SearchField, StatusBar's segment type in `lib/`; TitleBar header and hidden disabled buttons, `useHoldBack`) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed; SearchField, StatusBar's segment type in `lib/`; TitleBar header and hidden disabled buttons, `useHoldBack`; tables, layer tree and notes match the code) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
@@ -30,9 +30,11 @@ src/components/
 │   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, Balloon,
 │   │                 Terminal, Taskbar, Notice, FileList, RenameDialog, SearchField
 │   │                 (+ popupStyles.ts: the overlay both popups share)
+│   ├── fonts.ts      the font files `useFonts` loads (the root layout imports it)
 │   └── index.ts      re-exports all of ui/
 ├── pairing/          QrCamera, QrScanStep (camera logic, not ui/; 1080, 1100)
-└── dev/              DevMenu, DevButton (testing menu, see 1020)
+├── dev/              DevMenu, DevButton (testing menu, see 1020)
+└── Placeholder.tsx   temporary stand-in for screens not built yet (Share)
 ```
 
 - One component per file, test next to it (`Button.tsx` + `Button.test.tsx`).
@@ -52,16 +54,16 @@ src/components/
 | Component | Owns | Props / states |
 |---|---|---|
 | **Window** | Raised face box + `TitleBar` + padded body | `title`, `onClose?` |
-| **TitleBar** | Navy bar, title, _ ▫ ✕ | ✕ is enabled **only if `onClose` is passed**, otherwise greyed out; _ and ▫ are always greyed out (no window minimizes) |
+| **TitleBar** | Navy bar, title, _ ▫ ✕ | ✕ is enabled **only if `onClose` is passed**, otherwise greyed out; _ and ▫ are always greyed out (no window minimizes). The title is a header and wraps; greyed-out buttons are hidden from screen readers and get no touch slop |
 | **Button** | Bevel, press, disabled, icon | `variant`: `default` · `large` (icon above label) · `start` (taskbar). **Pressed:** bevel sinks, content moves `sizes.pressShift` (1px) via `transform`, padding never changes (no resize). **Disabled:** `disabled` tone + `accessibilityState.disabled`. Touch target ≥ 44×44. **Width:** give a `large` button a width (its `style`, or a parent that stretches it): an auto-width large button with an icon stretched down the screen on Android (Pairing step 1, 1080) |
-| **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
+| **TextField** | Sunken input, label, hint, counter | `label`, `labelHidden?` (label read by TalkBack only), `value`, `onChangeText`, `placeholder?`, `editable?`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
 | **ListBox** | Sunken scrolling list | `items`, `keyOf`, `renderRow`, `emptyText`, `packed?`, `testID?`. Planned, not built: `selectedId?`, `onSelect?`, a selected row in `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
 | **StatusBar** | Sunken strip, `|`-separated | `segments` (`StatusSegment[]`, from `lib/statusSegments.ts`), `time?` (the clock) |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
-| **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `action?` |
+| **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `dot?` (the green "connected" dot after the value), `action?` |
 | **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Shows the slot's local GIF; session picks from the server aren't built yet, so there's no URL to fall back from. `expo-image` ([2040](2040-gifs.md)) |
-| **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `warning` · `info` · `search` · `close`; `size`: `default` · `start` · `dialog` ([2030 icons](2030-colors.md#icons)). The Dialog's error icon isn't an `Icon` yet: it's drawn with views (As built 2026-11-15) |
+| **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `warning` · `info` · `search` · `close`; `size`: `default` · `start` · `dialog`; `tone?` ([2030 icons](2030-colors.md#icons)). The Dialog's error icon isn't an `Icon` yet: it's drawn with views (As built 2026-11-15) |
 
 ## Patterns
 
@@ -71,7 +73,7 @@ src/components/
 | **RenameDialog** | Modal rename popup on the Dialog's overlay (`popupStyles`): "Rename file", a TextField with the name without its extension, the extension as a muted `suffix`, OK / Cancel. `fileName`, `onSubmit(stem)` (trimmed), `onCancel` (Cancel and ✕), `busy?` (greyed field, "Renaming…", OK / Cancel / ✕ off), `error?` (error-tone line under the field). OK off while the name is blank or unchanged. The field filters to what the server accepts and holds 255 characters (1070) |
 | **ConfirmWindow** | Inline (non-modal) question: prompt, optional note, two buttons |
 | **ResultPopup** | Landing result over the terminal: Gif, message, optional button, title-bar buttons disabled; `offset` hangs it off-screen, content centred in the visible part |
-| **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `text` |
+| **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `label?`, `text` |
 | **Terminal** | POSTIE98.EXE black window, blinking cursor. `lines` |
 | **Taskbar** | Bottom strip with the Properties "Start" button; lives in the `(taskbar)` layout (Home in every look, Server files, Upload) |
 | **Notice** | One-line icon + text (e.g. bold warning) |
@@ -131,7 +133,7 @@ Props added while building, beyond the tables above:
   pictograms are **drawn with views**, not typed: Atkinson Hyperlegible has no □ or ✕, so
   Android would use a fallback font. Sizes are `sizes.titleGlyph` in `theme.ts`; disabled
   glyphs are grey with a white copy 1px down-right (the engraved look).
-- **Button**: `icon` (any node, until `Icon` exists), `style` (e.g. a fixed width). Pressed
+- **Button**: `icon` (any node; `Icon` has since been built), `style` (e.g. a fixed width). Pressed
   state is tracked with `onPressIn` / `onPressOut`.
 - **Gif**: shows the slot's local file from `assets/gifs/` (`lib/gifs.ts` `localGif()`)
   straight on the screen, no frame or background (2026-11-16); a slot with no file keeps its
@@ -305,13 +307,15 @@ Props added while building, beyond the tables above:
   the DEV button's `layers.devButton`, 1000). The window sits in a view with `accessibilityRole="alert"`.
   Focus: `AccessibilityInfo.sendAccessibilityEvent(ref, 'focus')` on the primary button
   (`setAccessibilityFocus` is deprecated). The error icon is drawn with views (an `error`
-  red disc, black 1px edge, white ✕), sizes `sizes.dialogIcon`, until `Icon` exists. A 422
+  red disc, black 1px edge, white ✕), sizes `sizes.dialogIcon` (still views: `Icon` exists, but there's no `iconError` colour in `theme.ts` yet). A 422
   `detail` list must be turned into text by the caller before it goes in `details`.
 - **Dialog and screen readers:** the window view has `accessibilityViewIsModal` (iOS only).
   On Android the overlay blocks touches but TalkBack can still reach the screen behind, so
   **a screen showing a Dialog sets `importantForAccessibility="no-hide-descendants"` on its
   own content** while it's open, and handles Android's Back button itself through
-  `usePopupBack` (below), never a bare `BackHandler` effect.
+  `usePopupBack` (below), never a bare `BackHandler` effect. Exception: where Back already
+  does what the Dialog's button does, the screen leaves Back to the stack (Pairing step 2's
+  error, whose Back returns to step 1, 1080).
 
 ## Notes
 
@@ -373,7 +377,8 @@ Props added while building, beyond the tables above:
   opens on top, so the old `useEffect` + `BackHandler` kept taking Back from the screen on top
   (Back on Properties did nothing while Upload or Server status had a popup open). Used by
   Register, Properties, Upload, Server status (`useRenameFile`) and `QrScanStep` (Pairing
-  step 1, Server config).
+  step 1, Server config). While open and focused it also counts the popup in the session
+  (`popupOpened` / `popupClosed`, `openPopups`, 1010), which turns the Taskbar off.
 - **Server status** closes its rename popup and error Dialog when another screen opens on
   top, as Upload already did. A rename already sent keeps going: its answer still updates the
   list (200) or reloads it (404 / 409), but opens nothing and leaves alone any popup opened
@@ -411,7 +416,8 @@ Props added while building, beyond the tables above:
   `statusSegments(connection, text?)` (the connection, then the count or "Sending x of y…");
   it is no longer exported from `@/components/ui`. Properties' server status
   (`serverStatus`, 1110) is built on `connectionSegment` too.
-- **Imports point one way**: `app` → `components` → `lib` → `state` / `constants`. `lib/`
+- **Imports point one way**: `app` → `components` → `lib` → `state` / `constants` (except that
+  the session store imports `lib/uploadQueue`'s types). `lib/`
   and `state/` import nothing from `components/`, checked by `src/__tests__/structure.test.ts`.
   So the testing menu's mock data (`mockSentFiles`, `mockUploadQueue`) moved to `src/lib/dev/`;
   `components/dev/` keeps only `DevMenu`, `DevButton` and `devRoutes`.
