@@ -39,7 +39,7 @@ Laid out like Server status ([1070](1070-server-files.md)), and shares its name 
 
 ## The queue (`lib/uploadQueue.ts`)
 
-Pure rules here; the queue itself lives in the session store (`uploadQueue`, 1030), so it
+Pure rules here; the queue itself lives in the session store (`uploadQueue`, [1010](1010-app-state.md)), so it
 outlives the screen. Not kept across app restarts.
 
 - **Add…** opens `expo-document-picker` (`multiple: true`, `copyToCacheDirectory: false`).
@@ -122,7 +122,7 @@ Connected). Plain `/upload` is the real empty start.
 ## Sending (`lib/sendQueue.ts`)
 
 `sendQueue()` runs outside React and reports into the session store (`uploadQueue`,
-`uploadSending`, `uploadOutcome`, 1030), so a send carries on when the user leaves `/upload`
+`uploadSending`, `uploadOutcome`, [1010](1010-app-state.md)), so a send carries on when the user leaves `/upload`
 and the screen shows the same state on return. It never throws.
 
 1. The files to send (`queued` for Upload, `failed` for Retry failed) turn `waiting`;
