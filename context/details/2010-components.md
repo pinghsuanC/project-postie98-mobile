@@ -160,7 +160,8 @@ Props added while building, beyond the tables above:
   `UploadRow` = `{ id, name, size, status: queued | waiting | sending | failed, progress? }`.
   One line: name (cut) · size (muted) · then ✕ (queued only; the `close` Icon in a
   pressable labelled "Remove name", 44px target), `%` for sending (rounded down, right-aligned
-  in a `sizes.uploadRowPercent`-wide box so the size doesn't move as the number grows),
+  in a box at least `sizes.uploadRowPercent` wide, so the size doesn't move as the number grows;
+  with system text past 1.5× the box grows instead of wrapping, 2026-12-16),
   "Waiting" (muted), "Failed" (bold, error). The row's `mini` ProgressBar was removed on
   2026-11-18: at 40 px its 20 blocks didn't fit and it looked empty; the `mini` size stays
   on ProgressBar.

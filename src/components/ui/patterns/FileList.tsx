@@ -141,7 +141,8 @@ function UploadFileRow({
       </View>
       <Text tone="muted">{size}</Text>
       {file.status === 'sending' ? (
-        // A fixed width, so the size beside it doesn't move as 9% becomes 10% and 100%.
+        // A minimum width, so the size beside it doesn't move as 9% becomes 10% and 100%;
+        // larger system text grows the box rather than wrapping the percent.
         <View testID="upload-row-percent" style={styles.percent}>
           <Text align="right">{statusText}</Text>
         </View>
@@ -198,6 +199,6 @@ const styles = StyleSheet.create({
   uploadRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   uploadInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { flex: 1 },
-  percent: { width: sizes.uploadRowPercent },
+  percent: { minWidth: sizes.uploadRowPercent },
   remove: { padding: spacing.xs },
 });
