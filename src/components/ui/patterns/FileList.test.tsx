@@ -122,11 +122,14 @@ describe('upload variant', () => {
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
-  // A fixed, right-aligned box: the size beside it doesn't move as 9% becomes 10% and 100%.
-  it('the percent sits in a fixed-width box, right-aligned', async () => {
+  // A right-aligned box with a minimum width: at normal text sizes the size beside it doesn't
+  // move as 9% becomes 10% and 100%; with larger system text (up to 2×) the box grows instead
+  // of wrapping "100%" onto two lines.
+  it('the percent sits in a minimum-width box that can grow, right-aligned', async () => {
     await showUpload();
     const box = StyleSheet.flatten(screen.getByTestId('upload-row-percent').props.style);
-    expect(box.width).toBe(sizes.uploadRowPercent);
+    expect(box.minWidth).toBe(sizes.uploadRowPercent);
+    expect(box.width).toBeUndefined();
     expect(StyleSheet.flatten(screen.getByText(strings.ui.fileList.percent(45)).props.style).textAlign).toBe('right');
   });
 

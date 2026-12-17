@@ -169,8 +169,9 @@ export const sizes = {
   /** How far a Button's content moves while pressed (2010): the bevel sinks, nothing resizes. */
   pressShift: 1,
   /**
-   * FileList upload rows (2010): the percent's fixed width, so the size beside it doesn't move
-   * as the number grows. Fits "100%" in body text at the largest font scale (1.5×).
+   * FileList upload rows (2010): the percent's minimum width, so the size beside it doesn't
+   * move as the number grows. Fits "100%" in body text up to 1.5× font scale; past that (the
+   * cap is 2×, 2020) the box grows with the text instead of wrapping it.
    */
   uploadRowPercent: 48,
   /** Pairing camera (1080): the corner brackets' arm length, stroke and inset from the edge. */
