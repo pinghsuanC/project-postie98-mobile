@@ -82,8 +82,9 @@ export const NAME_MAX_LENGTH = 20;
 export const REGISTERED_REDIRECT_MS = 700;
 
 /**
- * Shortest time "Checking…" stays on screen on Home, Upload and Server status, so a fast answer
- * doesn't flash by (lib/useConnection.ts; 1060, 1070, 1090).
+ * Shortest time a "Checking…" look stays on screen (the connection check on Home, Upload, Server
+ * status and Properties, lib/useConnection.ts; Server config's check), so a fast answer doesn't
+ * flash by (1060, 1070, 1090, 1100, 1110).
  */
 export const MIN_CHECKING_MS = 800;
 
@@ -96,7 +97,10 @@ export const MIN_PAIRING_WAIT_MS = 2000;
 /** Shortest time Upload's "Preparing…" stays before the first file goes (1090). */
 export const MIN_PREPARING_MS = 600;
 
-/** Locale for dates shown in the app (Home's date line). Text itself is in strings.ts. */
+/**
+ * Locale for dates and times shown in the app (Home's date line, file lists, status bars).
+ * Text itself is in strings.ts.
+ */
 export const DATE_LOCALE = 'en-US';
 
 /** How often Home re-reads the clock, so its greeting, date and quote stay current. */

@@ -1,6 +1,7 @@
-// The live camera of Pairing step 1 (context/details/1080): the back camera, reading QR codes
-// only, in a black square with four white corner brackets as an aim guide. Each mount reads
-// one code (useQrScan), so closing and reopening the camera reads a new one.
+// The QR scan's live camera (Pairing step 1 and Server config, context/details/1080, 1100): the
+// back camera, reading QR codes only, in a black square with four white corner brackets as an aim
+// guide. Each mount reads one code (useQrScan), so closing and reopening the camera reads a new
+// one.
 import { CameraView } from 'expo-camera';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 

@@ -131,11 +131,11 @@ export const sizes = {
   popupWidth: 340,
   /** Dialog (2010): its width, the code/details label column and the drawn error icon. */
   dialogWidth: 300,
-  /** A status line under a button (Register): its height stays when it's empty, so nothing jumps. */
-  statusLineHeight: 18,
   dialogLabelWidth: 56,
   dialogButtonWidth: 88,
   dialogIcon: { size: 32, border: 1, stroke: 3, crossLength: 16 },
+  /** A status line under a button (Register, Home): its height stays when it's empty, so nothing jumps. */
+  statusLineHeight: 18,
   /** Icon (2010): drawn size; `start` is the taskbar button's. Stroke in viewBox units. */
   icon: { default: 26, start: 16, dialog: 32, stroke: 1.4 },
   /**
@@ -147,8 +147,9 @@ export const sizes = {
   /** Home (1060): how far the main window's big button sits in from each side. */
   homeActionInset: 12,
   /**
-   * Pairing step 1 (1080): the Open camera button's width, as in the prototype. A large button
-   * with an icon left to size itself stretched down the screen on Android (2026-11-19).
+   * QR scan (Pairing step 1 and Server config, 1080, 1100): the Open camera button's width, as in
+   * the prototype. A large button with an icon left to size itself stretched down the screen on
+   * Android (2026-11-19).
    */
   pairingCameraButton: 170,
   /** ListBox (2010): the list's height; longer lists scroll inside it. */
@@ -174,7 +175,7 @@ export const sizes = {
    * cap is 2×, 2020) the box grows with the text instead of wrapping it.
    */
   uploadRowPercent: 48,
-  /** Pairing camera (1080): the corner brackets' arm length, stroke and inset from the edge. */
+  /** QR scan camera (1080, 1100): the corner brackets' arm length, stroke and inset from the edge. */
   qrBracket: { length: 28, stroke: 4, inset: '18%' },
   /** Testing menu (src/components/dev/): menu button height, so a row's two buttons match. */
   devMenuButtonHeight: 64,
@@ -187,8 +188,9 @@ export const layers = {
   devButton: 1000,
 } as const;
 
-/** Blink period of the terminal cursor. */
+/** Timings of moving things. */
 export const motion = {
+  /** Blink period of the terminal cursor. */
   cursorBlinkMs: 500,
   /** An indeterminate ProgressBar moves one block this often. */
   progressStepMs: 150,

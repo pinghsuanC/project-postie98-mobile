@@ -1,9 +1,10 @@
 // Start the history again from one screen, so Back has nothing to return to (the testing menu,
-// and the server-config screen after unregister, 1055). router.dismissAll() would only clear the
-// closest stack, leaving e.g. the (taskbar) group's Home behind; this resets the root Stack, nested
-// stacks and all. Expo Router puts the root layout's Stack inside a top-level route of its own,
-// so the reset targets that Stack. A RESET needs the complete state (key, routeNames, …): keep
-// the Stack's own and swap its routes; the router gives the new route its key.
+// Landing after a lost session (1010), and the server-config screen after unregister, 1055).
+// router.dismissAll() would only clear the closest stack, leaving e.g. the (taskbar) group's Home
+// behind; this resets the root Stack, nested stacks and all. Expo Router puts the root layout's
+// Stack inside a top-level route of its own, so the reset targets that Stack. A RESET needs the
+// complete state (key, routeNames, …): keep the Stack's own and swap its routes; the router gives
+// the new route its key.
 import { useNavigationContainerRef } from 'expo-router';
 import { useCallback } from 'react';
 

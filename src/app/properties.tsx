@@ -1,9 +1,9 @@
-// Properties (context/details/1110): a read-only sheet of the user, this phone, the paired PC,
-// the file server and the app. The server's status comes from the same connection check as
-// Server status; a phone that isn't registered skips it. Unpair and Storage aren't built yet:
-// greyed out with "Soon to come". Delete registry from server (context/details/1055) asks first,
-// then unregisters and goes to the server-config screen. The testing menu's not-paired look
-// shows the prototype's Unknown / N/A sheet without checking.
+// Properties (context/details/1110): a read-only sheet of the user, this phone, the paired PC, the
+// file server and the app. The server's status comes from the same connection check as Server
+// status; a phone that isn't registered skips it. Unpair and Storage aren't built yet: Unpair is
+// greyed out; Storage is greyed out with "Soon to come". Delete registry from server
+// (context/details/1055) asks first, then unregisters and goes to the server-config screen. The
+// testing menu's not-paired look shows the prototype's Unknown / N/A sheet without checking.
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 

@@ -1,4 +1,4 @@
-// Calendar helpers shared by Home's greeting, the file times and the quote of the day.
+// Calendar helpers shared by the file times and the quote of the day.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
