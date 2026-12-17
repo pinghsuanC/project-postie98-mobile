@@ -132,6 +132,34 @@ describe('paired', () => {
   });
 });
 
+/** Home → step 1 → step 2 with a claim the test answers, then Back to step 1. */
+async function leaveWhileClaiming() {
+  let settle!: { resolve: (pc: typeof PC) => void; reject: (e: unknown) => void };
+  claim.mockImplementation(() => new Promise((resolve, reject) => (settle = { resolve, reject })));
+  await openFromHome();
+  expect(screen).toHavePathname('/pairing/wait');
+  await act(() => router.back());
+  expect(screen).toHavePathname('/pairing/scan');
+  return settle;
+}
+
+describe('left step 2 before the claim answered (decided 2026-12-16)', () => {
+  test('paired: the PC is kept in the session, and the app stays where you are', async () => {
+    const answer = await leaveWhileClaiming();
+    await act(async () => answer.resolve(PC));
+    expect(getSession().pairedWith).toEqual({ pcName: 'Desk PC', deviceId: 'pc-1' });
+    expect(screen).toHavePathname('/pairing/scan');
+  });
+
+  test('failed: nothing is shown and the app stays where you are', async () => {
+    const answer = await leaveWhileClaiming();
+    await act(async () => answer.reject(new ApiError(404, 'gone')));
+    expect(errorDialog()).toBeNull();
+    expect(getSession().pairedWith).toBeNull();
+    expect(screen).toHavePathname('/pairing/scan');
+  });
+});
+
 describe('failed', () => {
   test.each([
     ['404 (invalid or expired)', new ApiError(404, 'Pairing code is invalid or expired.')],

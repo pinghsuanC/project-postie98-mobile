@@ -11,7 +11,8 @@ import { useSession } from '@/state/session';
 import { landingPopups, sizes, spacing } from '@/theme';
 
 // Landing (context/details/1010): runs start-up, shows its outcome over the terminal, then
-// moves on with router.replace so Back can't return here. Server unreachable waits for Retry.
+// moves on with router.replace so Back can't return here. Server unreachable and Can't sign in
+// wait for Retry.
 // The server config (1100) goes straight to its screen, with no popup.
 
 type Phase = 'connecting' | StartupOutcome;
@@ -24,10 +25,14 @@ const REDIRECTS: Partial<Record<Phase, Href>> = {
   notRegistered: '/register',
 };
 
+/** The outcomes that wait on Landing for Retry. */
+const RETRY_OUTCOMES = new Set<PopupOutcome>(['signInFailed', 'unreachable']);
+
 /** Each outcome's GIF slot, which is also its key in `landingPopups` (position). */
 const POPUP_SLOT: Record<PopupOutcome, GifSlot & keyof typeof landingPopups> = {
   welcome: 'welcome',
   notRegistered: 'notWelcome',
+  signInFailed: 'notWelcome',
   unreachable: 'offline',
 };
 
@@ -85,7 +90,7 @@ function OutcomePopup({ outcome, userName, onRetry }: PopupProps) {
       title={text.title}
       slot={slot}
       message={text.message}
-      button={outcome === 'unreachable' ? { label: strings.landing.retry, onPress: onRetry } : undefined}
+      button={RETRY_OUTCOMES.has(outcome) ? { label: strings.landing.retry, onPress: onRetry } : undefined}
       offset={position.offsetRight}
       style={[styles.popup, { marginTop: position.shiftY }]}
     />
@@ -101,6 +106,8 @@ function popupText(outcome: PopupOutcome, userName: string | null): { title: str
       };
     case 'notRegistered':
       return { title: strings.landing.notRegisteredTitle, message: strings.landing.notRegistered };
+    case 'signInFailed':
+      return { title: strings.landing.signInFailedTitle, message: strings.landing.signInFailed };
     case 'unreachable':
       return { title: strings.landing.unreachableTitle, message: strings.landing.unreachable };
   }

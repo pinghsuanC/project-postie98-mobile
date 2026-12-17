@@ -103,4 +103,14 @@ describe('logging in again after a 401 (1010)', () => {
     expect(getSession().sessionLost).toBe(false);
     expect(router.canGoBack()).toBe(false);
   });
+
+  test("a lost session whose log-in is refused ends at Landing's Can't sign in, not Register", async () => {
+    await renderRouter('./src/app', { initialUrl: '/' });
+    await act(async () => router.push('/register'));
+    jest.mocked(runStartup).mockResolvedValueOnce('signInFailed');
+    await act(async () => getSession().setSessionLost(true));
+    expect(screen).toHavePathname('/');
+    expect(screen.getByText(strings.landing.signInFailedTitle)).toBeTruthy();
+    expect(screen.getByRole('button', { name: strings.landing.retry })).toBeTruthy();
+  });
 });

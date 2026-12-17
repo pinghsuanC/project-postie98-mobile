@@ -99,6 +99,8 @@ export const strings = {
     welcomeTitle: 'Welcome back',
     welcome: (userName: string) => `Welcome back ${userName}, redirecting..`,
     welcomeNoName: 'Welcome back, redirecting..',
+    signInFailedTitle: "Can't sign in",
+    signInFailed: 'If you keep having issues, please contact the database owner.',
     unreachableTitle: 'Server unreachable',
     unreachable: "Can't reach your server. Make sure it's running, then retry.",
     retry: 'Retry',

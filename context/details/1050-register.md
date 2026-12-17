@@ -43,7 +43,9 @@ fields + button disabled
   device is saved and its key is on the server, so registering again would send the same
   key and get a 409.
 - **A 409 is not retried** with a new key (decided 2026-11-15): it shows the server-error
-  dialog.
+  dialog. Since 2026-12-16 start-up no longer sends a phone whose sign-in was refused (401)
+  here (1010), so Register is only reached with no stored device and a 409 can't come from
+  this phone's own key.
 - A key made before an error stays saved: the next press reuses it. After an unregister,
   `clearDevice()` deletes the key, so Register makes a new one (1010).
 

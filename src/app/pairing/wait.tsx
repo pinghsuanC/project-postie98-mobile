@@ -15,6 +15,8 @@ import { spacing } from '@/theme';
 // Pairing step 2 (context/details/1080): claim the code step 1 read from the PC's QR. Paired:
 // keep the PC in the session and go to Home (Connected). Any failure: the Error Dialog, whose
 // Back returns to step 1 to scan again. The code comes through the session, read once.
+// Back still leaves while the claim waits; an answer after that keeps a paired PC in the session
+// and does nothing else (decided 2026-12-16).
 
 type Look = 'waiting' | 'error';
 
@@ -31,6 +33,15 @@ export default function PairingWait() {
   const [token] = useState(() => getSession().pairingToken);
   const [look, setLook] = useState<Look>(() => (testState ? TEST_LOOKS[testState] : token ? 'waiting' : 'error'));
   const claimed = useRef(false);
+  // False once step 2 is gone. Set in its own effect so a remount (StrictMode) sets it back.
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     // A testing-menu look calls nothing; the ref keeps a re-run effect from claiming twice.
@@ -42,8 +53,9 @@ export default function PairingWait() {
     atLeast(claimPairing(token), MIN_PAIRING_WAIT_MS).then(
       (pc) => {
         getSession().setPairedWith({ pcName: pc.name, deviceId: pc.device_id });
-        goHome();
+        if (mounted.current) goHome();
       },
+      // After leaving, React drops this update: nothing is shown.
       () => setLook('error'),
     );
   }, [testState, token]);
