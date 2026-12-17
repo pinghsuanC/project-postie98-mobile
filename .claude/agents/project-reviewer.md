@@ -64,8 +64,9 @@ Then map the project: `git ls-files src`, and read the folders' index files
   `any` in API types; TypeScript `enum` instead of `as const`.
 - Code against `API.md` and the CLAUDE.md routes table: field names, status codes handled,
   routes the code calls that are marked 🚧, errors the contract lists that the code ignores.
-- Code against the design records: a component, prop, route or behaviour that a record
-  describes differently. Quote the record line and the code line.
+- Code against the design records: a decision, rule or behaviour that a record describes
+  differently. Quote the record line and the code line. The records hold decisions, not code
+  maps: a prop, file or function they don't mention is not a finding.
 - Code against `src/constants/enums.ts` and the server's `server/enums.py`.
 
 ### 4. Accessibility
