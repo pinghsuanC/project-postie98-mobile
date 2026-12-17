@@ -1,6 +1,6 @@
 # 1020: Environments and the testing menu
 
-Accepted, implemented · 2026-11-12 (testing menu built 2026-11-14) · updated 2026-12-13 (`useResetHistory`) · updated 2026-12-16 (Landing outcomes, `.env` files by mode) · Part of [1000 App](1000-app.md)
+Part of [1000 App](1000-app.md)
 
 The dev menu is useful for real-life testing, so it follows a named environment instead
 of `__DEV__` (which hides it in every installed build).
@@ -8,8 +8,9 @@ of `__DEV__` (which hides it in every installed build).
 ## Variables
 
 Both need the `EXPO_PUBLIC_` prefix to reach the app, are public (readable from the APK),
-and are read **only** in `src/constants/config.ts`. Set them in `.env` locally (and, once EAS builds start, in each
-`eas.json` profile's `env` block: there's no `eas.json` yet); `.env*` stay gitignored, with a committed `.env.example`.
+and are read **only** in `src/constants/config.ts`. Set them in `.env` locally (and, once
+EAS builds start, in each `eas.json` profile's `env` block); `.env*` stay gitignored, with a
+committed `.env.example`.
 
 | Variable | Meaning | Example |
 |---|---|---|
@@ -21,6 +22,13 @@ and are read **only** in `src/constants/config.ts`. Set them in `.env` locally (
 | `local` | Your phone + `npx expo start` | Your PC on the LAN | Shown |
 | `dev` | Builds for real-life testing | Dev server | Shown |
 | `prod` | Release builds | Production server | **Hidden** |
+
+- **A missing or unknown `APP_ENV` is `prod`**, so a build with no value hides the menu
+  rather than showing it.
+- `APP_ENV` also decides whether the Cloudflare Access values are required: everywhere but
+  `local`, where the phone talks to uvicorn directly ([1100](1100-server-config.md)).
+- **The address is read through `apiBaseUrl()`**, not a constant, so a missing value fails at
+  the call that needs it (start-up shows Server unreachable) instead of when the module loads.
 
 ### Local server address (found 2026-11-16)
 
@@ -40,70 +48,28 @@ and are read **only** in `src/constants/config.ts`. Set them in `.env` locally (
   firewall allowed Python; not solved). `adb reverse tcp:8000 tcp:8000` over USB with
   `http://127.0.0.1:8000` avoids the network.
 
-```ts
-// src/constants/config.ts (shortened)
-const APP_ENVS = ['local', 'dev', 'prod'] as const;
-export const APP_ENV = APP_ENVS.find((env) => env === process.env.EXPO_PUBLIC_APP_ENV) ?? 'prod'; // missing/unknown → prod
-export const SHOW_TESTING_MENU = APP_ENV !== 'prod';
+## Testing menu
 
-const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.trim() ?? '';
-/** The server address without a trailing slash; throws when unset (start-up: unreachable). */
-export function apiBaseUrl(): string { … }
-```
-
-The address is read through `apiBaseUrl()`, not a constant, so a missing value fails at the
-call that needs it (start-up shows Server unreachable) instead of when the module loads.
-
-## Testing menu (`DevMenu`, `DevButton`, see [2010](2010-components.md))
+`DevMenu` and `DevButton` ([2010](2010-components.md)).
 
 - **Only navigates:** never skips sign-in, never shows secrets (key, token, presigned
   URLs), never changes server data. That's what makes it safe in tester builds.
 - **Not security:** hiding it in `prod` keeps the app clean; it protects nothing.
 - Visually distinct: DEV banner, yellow button (`devColors`, [2030](2030-colors.md)).
-
-## As built (2026-11-14)
-
-- **Route** `src/app/dev.tsx`: `<Redirect href="/" />` when `SHOW_TESTING_MENU` is false,
-  otherwise `DevMenu`. Every file in `src/app/` is a route, so `/dev` exists in prod too;
-  it just leads to Landing.
-- **Entries** are `DEV_ROUTES` in `src/components/dev/devRoutes.ts`, in the prototype's
-  sections and order. An entry for a screen state passes a `state` search param with a
-  camelCase value, e.g. `{ pathname: '/register', params: { state: RegisterState.SERVER_ERROR } }`.
-- **Screen states** (built 2026-11-14) are in `src/constants/screenStates.ts`: one
-  `as const` object plus a union type of the same name per screen (`RegisterState`,
-  `HomeState`, …, the [1040](1040-enums.md) shape). `DEV_ROUTES` builds its params from
-  them, and `devRoutes.test.ts` checks both ways: every entry's state is on its screen's
-  list, and every listed state has an entry.
-- **Screens read it with `useScreenState(<Screen>State)`** (`src/lib/screenState.ts`). It
-  returns one of that screen's values, or `undefined` for a missing, unknown, wrong-case
-  or array value, or another screen's state. The pure check is `parseScreenState`.
-  **Always `undefined` in `prod`** (`SHOW_TESTING_MENU` false), so no deep link can put a
-  release build in a test state.
-- A state only changes what the screen shows: never the session store, secure storage or
-  the server. Until a screen is built, its `Placeholder` shows the state as one line
-  (`strings.dev.stateLine`); each screen's own feature replaces that with the real view.
-- Jest has no `APP_ENV`, so `config.ts` is `prod` in tests: tests that need a state mock
-  `SHOW_TESTING_MENU` (below).
-- **Landing has one entry and no states:** it always runs the real start-up from the menu.
-  Its Success / Failed / Can't sign in / Server unreachable come from the real server (the prototype's
-  three extra Landing buttons were dropped).
-- **Entries `push`**, so Back returns to the menu.
-- **The DEV button clears the history:** it resets the root Stack to `/dev` alone (also
-  from nested stacks like `pairing/`), so Back from the menu doesn't return to where the
-  tester was; on Android it leaves the app. `router.dismissAll()` only clears the closest
-  stack, so the root layout dispatches a `RESET` at its Stack. In this Expo Router version
-  a `RESET` needs the complete state (`key`, `routeNames`, `stale: false`, …): the layout
-  copies the Stack's own state and swaps its routes. Since 2026-12-13 that reset is the shared
-  hook `lib/useResetHistory.ts` (`resetTo(routeName)`), also used by unregister
+- `/dev` exists in `prod` too (every file in `src/app/` is a route); there it redirects to
+  Landing.
+- **States never reach a release build:** `useScreenState` is always `undefined` in `prod`,
+  so no deep link can put one in a test state. A state changes only what the screen shows:
+  never the session store, secure storage or the server.
+- **Landing has no states:** it always runs the real start-up from the menu (the
+  prototype's three extra Landing buttons were dropped).
+- **Entries `push`**, so Back returns to the menu. **The DEV button resets** the root Stack
+  to `/dev` alone (also from nested stacks like `pairing/`), so Back from the menu leaves
+  the app instead of returning to where the tester was. `router.dismissAll()` only clears
+  the closest stack, so the reset is a `RESET` at the root Stack, and in this Expo Router
+  version a `RESET` needs the Stack's complete state (`key`, `routeNames`, `stale: false`,
+  …): copy the Stack's own state and swap its routes. Unregister uses the same reset
   ([1055](1055-unregister.md)).
-- **DEV button hidden on `/dev`** (the root layout checks `usePathname()`).
-- Tests mock `SHOW_TESTING_MENU` with a getter added by `Object.defineProperty`: an object
-  spread would copy the getter's value once, when the mock is made.
-
-## Plan (tests first)
-
-1. Tests: missing/unknown `APP_ENV` → `prod`, menu hidden; `local`/`dev` → shown;
-   missing `API_BASE_URL` throws.
-2. `config.ts` as above; `.env` + committed `.env.example`.
-3. `eas.json`: both variables per profile, once EAS builds start.
-4. ✅ `DevMenu` route and `DevButton` in the root layout, behind `SHOW_TESTING_MENU`.
+- **Tests:** Jest has no `APP_ENV`, so `config.ts` is `prod`. Mock `SHOW_TESTING_MENU` with a
+  getter added by `Object.defineProperty`: an object spread would copy the getter's value
+  once, when the mock is made.

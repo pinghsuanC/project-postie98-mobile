@@ -101,7 +101,7 @@ Shown in `local` / `dev`, hidden in `prod` ([1020](1020-environments.md)).
 **DevMenu**: `/dev` screen built from a `DEV_ROUTES` list. **DevButton**: floating yellow
 button above popups.
 
-As built (2026-11-14), details in [1020](1020-environments.md#as-built-2026-11-14):
+As built (2026-11-14), details in [1020](1020-environments.md#testing-menu):
 
 - **DevMenu**: `ScrollView` on the desktop teal; maroon `devBanner` strip with "DEV ONLY";
   one `Window` per section (title-bar buttons all disabled); `Button`s two per row in equal
