@@ -34,7 +34,7 @@ type Props = {
   text: QrScanText;
   /** A scanned QR's text. Return true when the screen takes it (and moves on), false for `text.wrongCode`. */
   onScan: (data: string) => boolean;
-  /** ✕ on the start look. None: no ✕. */
+  /** ✕ on the start look. None: the ✕ is drawn greyed out. */
   onClose?: () => void;
   /** Android Back on the start look does nothing: there's no screen to go back to. */
   holdBack?: boolean;
