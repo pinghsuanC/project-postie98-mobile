@@ -34,6 +34,15 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
 - **Expo Go → dev build:** when to switch. Sharing (receiving files from the Share menu)
   needs a dev build.
 
+## Start-up
+
+- **Register dead end after a 403 / 422 (found 2026-12-16):** start-up still sends a phone to
+  Register, keeping its device and key, after a 403 (revoked) or 422 from challenge or verify,
+  or any 4xx from `/auth/me` (1010). Register reuses the stored key, so a device whose key the
+  server still holds gets 409 on every try, the same dead end the 401 had (1050). Should a
+  revoked phone get its own Landing popup (like Can't sign in), or clear the device and make a
+  new key? Depends on whether the planned PC-side revoke wipes the public key (`API.md`).
+
 ## Future features
 
 <!-- Only change this section when the user asks, through /current-feature future. -->

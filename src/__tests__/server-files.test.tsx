@@ -7,7 +7,7 @@ import { BackHandler } from 'react-native';
 
 import { ApiError, CloudflareRefusedError, UnreachableError } from '@/api/client';
 import type { RenameFileData, SentFile } from '@/api/types';
-import { mockSentFiles } from '@/components/dev/mockSentFiles';
+import { mockSentFiles } from '@/lib/dev/mockSentFiles';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { checkConnection, type ConnectionResult } from '@/lib/homeCheck';
@@ -39,6 +39,8 @@ jest.mock('@/api/files', () => ({
 }));
 
 const s = strings.serverFiles;
+const f = strings.ui.fileList;
+const HIDDEN = { includeHiddenElements: true };
 const NOW = new Date(2026, 10, 13, 18, 0);
 const at = (date: Date) => Math.floor(date.getTime() / 1000);
 
@@ -73,7 +75,7 @@ async function open(query = '') {
 }
 
 const press = async (name: string) => fireEvent.press(screen.getByRole('button', { name }));
-const search = async (text: string) => fireEvent.changeText(screen.getByLabelText(s.search), text);
+const search = async (text: string) => fireEvent.changeText(screen.getByLabelText(f.search), text);
 
 beforeEach(() => {
   jest.useFakeTimers({ now: NOW });
@@ -93,8 +95,14 @@ describe('layout', () => {
     await open();
     expect(screen.getByTestId('server-files-gif', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByText(s.title)).toBeTruthy();
-    expect(screen.getByLabelText(s.search)).toBeTruthy();
+    expect(screen.getByLabelText(f.search)).toBeTruthy();
     expect(screen.getByRole('button', { name: s.back })).toBeTruthy();
+  });
+
+  test('the search field is the shared SearchField', async () => {
+    await open();
+    expect(screen.getByTestId('server-files-search')).toBeTruthy();
+    expect(screen.getByTestId('server-files-search-icon', HIDDEN)).toBeTruthy();
   });
 
   test('the taskbar shows here', async () => {
@@ -171,8 +179,10 @@ describe('status bar (as on Upload)', () => {
     await open();
     expect(within(status()).getByText(c.connected)).toBeTruthy();
     expect(within(status()).getAllByTestId(/-dot-/, { includeHiddenElements: true })).toHaveLength(1);
-    expect(within(status()).getByText(s.fileCount(3))).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(3))).toBeTruthy();
     expect(within(status()).getByText(formatTime(NOW))).toBeTruthy();
+    // The clock isn't announced each minute; the connection and count are (Part 4).
+    expect(within(status()).getByLabelText(formatTime(NOW)).props.accessibilityLiveRegion).toBeUndefined();
   });
 
   test.each([
@@ -203,7 +213,7 @@ describe('status bar (as on Upload)', () => {
   test('one file: "1 file"', async () => {
     mockGetSentFiles.mockResolvedValue(FILES.slice(0, 1));
     await open();
-    expect(within(status()).getByText(s.fileCount(1))).toBeTruthy();
+    expect(within(status()).getByText(f.fileCount(1))).toBeTruthy();
   });
 
   test('Retry checks the connection again too', async () => {
@@ -239,7 +249,7 @@ describe('search', () => {
   test('no match: `No files match "x"`', async () => {
     await open();
     await search('  zebra ');
-    expect(screen.getByText(s.noMatch('zebra'))).toBeTruthy();
+    expect(screen.getByText(f.noMatch('zebra'))).toBeTruthy();
   });
 
   test('clearing the search shows every file again', async () => {
@@ -281,6 +291,7 @@ describe('testing-menu states', () => {
 
 describe('rename popup', () => {
   const r = s.rename;
+  const d = strings.ui.renameDialog;
   type BackListener = Parameters<typeof BackHandler.addEventListener>[1];
   const BACK_EVENT = {} as Parameters<BackListener>[0];
   let backHandlers: BackListener[] = [];
@@ -291,8 +302,8 @@ describe('rename popup', () => {
     });
 
   const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}, `) });
-  const popup = () => screen.queryByText(r.title);
-  const field = () => screen.getByLabelText(r.label);
+  const popup = () => screen.queryByText(d.title);
+  const field = () => screen.getByLabelText(d.label);
   const hidden = () => screen.getByTestId('server-files-content', { includeHiddenElements: true }).props.importantForAccessibility;
 
   beforeEach(() => {
@@ -338,7 +349,7 @@ describe('rename popup', () => {
     await open();
     await fireEvent.press(row('holiday-photo.jpg'));
     await fireEvent.changeText(field(), 'summer');
-    await press(r.cancel);
+    await press(d.cancel);
     expect(popup()).toBeNull();
     expect(screen.getByText('holiday-photo.jpg')).toBeTruthy();
     expect(hidden()).toBe('auto');
@@ -357,7 +368,7 @@ describe('rename popup', () => {
     const before = backHandlers.length;
     await fireEvent.press(row('holiday-photo.jpg'));
     expect(backHandlers).toHaveLength(before + 1);
-    await press(r.cancel);
+    await press(d.cancel);
     expect(backHandlers).toHaveLength(before);
   });
 
@@ -391,7 +402,7 @@ describe('rename popup', () => {
     test('until the server answers: "Renaming…", the field off, and OK sends nothing more', async () => {
       holdRename();
       await renameHoliday();
-      expect(screen.getByText(r.busy)).toBeTruthy();
+      expect(screen.getByText(d.busy)).toBeTruthy();
       expect(field().props.editable).toBe(false);
       await press(r.ok);
       expect(mockRenameFile).toHaveBeenCalledTimes(1);
@@ -400,7 +411,7 @@ describe('rename popup', () => {
     test('until the server answers, Cancel and Back do not close the popup', async () => {
       holdRename();
       await renameHoliday();
-      await press(r.cancel);
+      await press(d.cancel);
       await pressBack();
       expect(popup()).toBeTruthy();
     });
@@ -431,7 +442,7 @@ describe('rename popup', () => {
       await rename.fail(new ApiError(400, 'File name must be 1-255 letters'));
       expect(popup()).toBeTruthy();
       expect(screen.getByText(r.badName)).toBeTruthy();
-      expect(screen.queryByText(r.busy)).toBeNull();
+      expect(screen.queryByText(d.busy)).toBeNull();
       expect(field().props.value).toBe('summer');
     });
 
@@ -470,7 +481,7 @@ describe('rename popup', () => {
       ['no connection', new UnreachableError(), r.unreachable],
       ['401', new ApiError(401, 'Not authenticated'), r.rejected(401)],
       ['403', new ApiError(403, 'Unauthorized.'), r.rejected(403)],
-      ['a Cloudflare refusal', new CloudflareRefusedError(403), r.rejected(403)],
+      ['a Cloudflare refusal', new CloudflareRefusedError(403), strings.serverAccess.refused],
     ])('%s: the popup stays open with an error line, keeps the name, and OK tries again', async (_label, error, line) => {
       const rename = holdRename();
       await renameHoliday();
@@ -500,6 +511,108 @@ describe('rename popup', () => {
       expect(popup()).toBeNull();
       expect(mockRenameFile).not.toHaveBeenCalled();
     });
+
+    // Another screen on top of Server status (2010, Dialog notes): Back is that screen's, and
+    // leaving closes the popups; a rename already sent still lands in the list.
+    describe('with another screen on top', () => {
+      const taskbarButton = () => screen.getByRole('button', { name: strings.taskbar.properties, ...HIDDEN });
+      const taskbarHidden = () => screen.getByTestId('taskbar', HIDDEN).props.importantForAccessibility;
+
+      test('popup open, Properties on top: Back leaves Properties, and coming back the popup is closed', async () => {
+        await open();
+        await fireEvent.press(row('holiday-photo.jpg'));
+        await act(async () => router.push('/properties'));
+        await pressBack();
+        expect(screen).toHavePathname('/server-files');
+        expect(popup()).toBeNull();
+        expect(hidden()).toBe('auto');
+      });
+
+      test('the error Dialog closes too when another screen opens on top', async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await rename.fail(new ApiError(404, 'File not found.'));
+        expect(notice()).toBeTruthy();
+        await act(async () => router.push('/properties'));
+        await pressBack();
+        expect(screen).toHavePathname('/server-files');
+        expect(notice()).toBeNull();
+      });
+
+      test('a rename sent before leaving still updates the list, and opens nothing', async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await rename.answer('summer.jpg');
+        await pressBack();
+        expect(screen).toHavePathname('/server-files');
+        expect(popup()).toBeNull();
+        expect(screen.getByText('summer.jpg')).toBeTruthy();
+      });
+
+      test('a refused name answered after leaving opens nothing', async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await rename.fail(new ApiError(400, 'File name must be 1-255 letters'));
+        await pressBack();
+        expect(popup()).toBeNull();
+        expect(notice()).toBeNull();
+      });
+
+      test("a 404 answered after leaving opens no Dialog", async () => {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await rename.fail(new ApiError(404, 'File not found.'));
+        await pressBack();
+        expect(notice()).toBeNull();
+      });
+
+      // Leave while renaming, come back and open another file before the first answer comes.
+      async function leaveAndOpenAnother() {
+        const rename = holdRename();
+        await renameHoliday();
+        await act(async () => router.push('/properties'));
+        await pressBack();
+        await fireEvent.press(row('report-final.pdf'));
+        return rename;
+      }
+
+      test("a late 200 updates the list but leaves the other file's popup open", async () => {
+        const rename = await leaveAndOpenAnother();
+        await rename.answer('summer.jpg');
+        expect(popup()).toBeTruthy();
+        expect(field().props.value).toBe('report-final');
+        expect(screen.getByText('summer.jpg', HIDDEN)).toBeTruthy();
+      });
+
+      test("a late refusal leaves the other file's popup as it was", async () => {
+        const rename = await leaveAndOpenAnother();
+        await rename.fail(new ApiError(400, 'File name must be 1-255 letters'));
+        expect(field().props.value).toBe('report-final');
+        expect(screen.queryByText(r.badName)).toBeNull();
+      });
+
+      test('a late 404 opens no Dialog over the other popup', async () => {
+        const rename = await leaveAndOpenAnother();
+        await rename.fail(new ApiError(404, 'File not found.'));
+        expect(notice()).toBeNull();
+        expect(field().props.value).toBe('report-final');
+      });
+
+      test('while a popup is open the Taskbar button is off and hidden from screen readers', async () => {
+        await open();
+        expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: false });
+        expect(taskbarHidden()).toBe('auto');
+        await fireEvent.press(row('holiday-photo.jpg'));
+        expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: true });
+        expect(taskbarHidden()).toBe('no-hide-descendants');
+        await press(d.cancel);
+        expect(taskbarButton().props.accessibilityState).toMatchObject({ disabled: false });
+        expect(taskbarHidden()).toBe('auto');
+      });
+    });
   });
 
   describe('testing-menu looks (mock list, popup on its first file)', () => {
@@ -510,12 +623,12 @@ describe('rename popup', () => {
       expect(mockGetSentFiles).not.toHaveBeenCalled();
       expect(popup()).toBeTruthy();
       expect(field().props.value).toBe(first().slice(0, first().lastIndexOf('.')));
-      expect(screen.queryByText(r.busy)).toBeNull();
+      expect(screen.queryByText(d.busy)).toBeNull();
     });
 
     test('?state=renameBusy: "Renaming…", and Back does not close it', async () => {
       await open('?state=renameBusy');
-      expect(screen.getByText(r.busy)).toBeTruthy();
+      expect(screen.getByText(d.busy)).toBeTruthy();
       expect(field().props.editable).toBe(false);
       await pressBack();
       expect(popup()).toBeTruthy();

@@ -221,6 +221,18 @@ describe('GET /health first', () => {
     await expect(getDevice()).resolves.toMatchObject({ deviceId: 'dev-1' });
   });
 
+  // Cloudflare's 401 has no JSON detail (client.ts isCloudflareRefusal). It must not read as the
+  // server refusing the sign-in (signInFailed): Retry can't fix a stale service token.
+  it.each(['/auth/challenge', '/auth/verify-challenge'])(
+    'a Cloudflare 401 on %s → serverConfig, not signInFailed',
+    async (path) => {
+      if (path === '/auth/verify-challenge') reply('/auth/challenge', ok({ challenge: CHALLENGE }));
+      reply(path, { status: 401, body: {} });
+      expect(await runStartup()).toBe('serverConfig');
+      await expect(getDevice()).resolves.toMatchObject({ deviceId: 'dev-1' });
+    },
+  );
+
   it('the server config done this launch does not skip /health', async () => {
     markServerConfigDone();
     health = 'cloudflare';
@@ -384,7 +396,7 @@ describe('notRegistered from the server', () => {
     expect(await runStartup()).toBe('notRegistered');
   });
 
-  it.each([401, 403, 422])('verify %i', async (status) => {
+  it.each([403, 422])('verify %i', async (status) => {
     reply('/auth/challenge', ok({ challenge: CHALLENGE }));
     reply('/auth/verify-challenge', fail(status));
     expect(await runStartup()).toBe('notRegistered');
@@ -396,6 +408,28 @@ describe('notRegistered from the server', () => {
     reply('/auth/verify-challenge', ok({ token: 'tok' }));
     reply('/auth/me', fail(status));
     expect(await runStartup()).toBe('notRegistered');
+    expect(getSession().token).toBeNull();
+  });
+});
+
+describe("verify-challenge 401: can't sign in (decided 2026-12-16)", () => {
+  // The server still knows this phone but won't sign it in (fingerprint, challenge or
+  // signature). Register would only answer 409 with the stored key, so stop and offer Retry.
+  beforeEach(async () => {
+    await storeDevice();
+    reply('/auth/challenge', ok({ challenge: CHALLENGE }));
+    reply('/auth/verify-challenge', fail(401));
+  });
+
+  it('→ signInFailed, not notRegistered', async () => {
+    expect(await runStartup()).toBe('signInFailed');
+  });
+
+  it('keeps the stored device and key, and calls nothing after verify', async () => {
+    await runStartup();
+    await expect(getDevice()).resolves.toMatchObject({ deviceId: 'dev-1' });
+    await expect(getPrivateKey()).resolves.not.toBeNull();
+    expect(loginCalls().map((c) => c.path)).toEqual(['/auth/challenge', '/auth/verify-challenge']);
     expect(getSession().token).toBeNull();
   });
 });

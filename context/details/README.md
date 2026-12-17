@@ -9,13 +9,13 @@ Thousands are areas, each with a short head file that lists its files. Files go 
 | # | File | About |
 |---|---|---|
 | **1000** | [App](1000-app.md) | Area head: what the app is, screen map |
-| 1010 | [App state and session](1010-app-state.md) | Storage vs session, start-up order |
+| 1010 | [App state and session](1010-app-state.md) | Storage vs session, start-up order, logging in again after a 401 |
 | 1020 | [Environments and the testing menu](1020-environments.md) | `APP_ENV`, `API_BASE_URL`, who sees the dev menu |
-| 1030 | [Session store and routes](1030-session-store.md) | Zustand session store, route layout, router testing notes |
+| 1030 | [Session store (Zustand) and routes](1030-session-store.md) | Zustand session store, route layout, router testing notes |
 | 1040 | [Server enums](1040-enums.md) | `enums.ts`: server `StrEnum`s as `as const` objects + union types |
 | 1050 | [Register](1050-register.md) | Register form, name rule, register → save → log-in flow, error dialogs |
 | 1055 | [Unregister](1055-unregister.md) | Delete registry from server on Properties: confirm Dialog, `POST /auth/unregister`, 409 while files wait, then forget the device, the Cloudflare values and the session, and go to Server config |
-| 1060 | [Home](1060-home.md) | Home's four looks, the connection check (`/auth/me`, `/devices/paired`), live greeting and quote of the day, buttons, taskbar |
+| 1060 | [Home](1060-home.md) | Home's five looks, the connection check (`/auth/me`, `/devices/paired`), live greeting and quote of the day, buttons, taskbar |
 | 1070 | [Server files](1070-server-files.md) | "Server status": files sent and not downloaded yet (`/files/sent`), search, loading / failure / empty, a status bar with the connection, rows with size, type, "Uploaded" date and status; a tap renames the file on the server (`/files/rename-file`) |
 | 1080 | [Pairing](1080-pairing.md) | Step 1: scan the PC's QR code, camera permission order (note → Android → error), the scan-once hook, the QR format; step 2: claim the code, then Home (Connected) or the error with Back |
 | 1090 | [Upload](1090-upload.md) | "Pending upload": the queue, picking files, the 500 MB limit, status bar, Back window, popups; sending through the session store, Failed files and Retry failed; a tap renames a queued file |

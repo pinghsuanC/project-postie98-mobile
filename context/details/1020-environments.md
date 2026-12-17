@@ -1,6 +1,6 @@
 # 1020: Environments and the testing menu
 
-Accepted, implemented · 2026-11-12 (testing menu built 2026-11-14) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-12 (testing menu built 2026-11-14) · updated 2026-12-13 (`useResetHistory`) · updated 2026-12-16 (Landing outcomes, `.env` files by mode) · Part of [1000 App](1000-app.md)
 
 The dev menu is useful for real-life testing, so it follows a named environment instead
 of `__DEV__` (which hides it in every installed build).
@@ -8,8 +8,8 @@ of `__DEV__` (which hides it in every installed build).
 ## Variables
 
 Both need the `EXPO_PUBLIC_` prefix to reach the app, are public (readable from the APK),
-and are read **only** in `src/constants/config.ts`. Set them in `.env` locally and in each
-`eas.json` profile's `env` block; `.env*` stay gitignored, with a committed `.env.example`.
+and are read **only** in `src/constants/config.ts`. Set them in `.env` locally (and, once EAS builds start, in each
+`eas.json` profile's `env` block: there's no `eas.json` yet); `.env*` stay gitignored, with a committed `.env.example`.
 
 | Variable | Meaning | Example |
 |---|---|---|
@@ -29,7 +29,11 @@ and are read **only** in `src/constants/config.ts`. Set them in `.env` locally a
   opened a connection (it timed out after 10 s), though the emulator's shell reached it;
   the LAN address works, as it does for Metro. Cause not found.
 - Uvicorn's `0.0.0.0` is where it listens, not an address to connect to.
-- **What wins:** a variable already set in the terminal, then `.env.local`, then `.env`.
+- **What wins:** a variable already set in the terminal, then the `.env` files for the
+  command's mode, first listed wins. Development (`npx expo start`): `.env.development.local`,
+  `.env.local`, `.env.development`, `.env`. Production (`npx expo export`, release builds,
+  EAS Build): `.env.production.local`, `.env.local`, `.env.production`, `.env`. So the
+  uncommitted `.env.production` is only read by production builds (Expo SDK 58 docs).
   After a change, restart with `npx expo start -c` in a fresh terminal. To see the value
   actually used, search the bundle Metro serves for `EXPO_PUBLIC_API_BASE_URL`.
 - A real phone over Wi-Fi couldn't reach the PC (2026-11-16: same subnet, ping worked,
@@ -81,7 +85,7 @@ call that needs it (start-up shows Server unreachable) instead of when the modul
 - Jest has no `APP_ENV`, so `config.ts` is `prod` in tests: tests that need a state mock
   `SHOW_TESTING_MENU` (below).
 - **Landing has one entry and no states:** it always runs the real start-up from the menu.
-  Its Success / Failed / Server unreachable come from the real server (the prototype's
+  Its Success / Failed / Can't sign in / Server unreachable come from the real server (the prototype's
   three extra Landing buttons were dropped).
 - **Entries `push`**, so Back returns to the menu.
 - **The DEV button clears the history:** it resets the root Stack to `/dev` alone (also

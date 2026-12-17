@@ -68,6 +68,10 @@ describe('serverStatus', () => {
     expect(serverStatus(true, connection)).toEqual({ text: c.connected, dot: true });
   });
 
+  test('Cloudflare refused → Server refused', () => {
+    expect(serverStatus(true, 'refused')).toEqual({ text: c.refused, dot: false });
+  });
+
   test('a failed check → Can\'t reach server', () => {
     expect(serverStatus(true, 'serverError')).toEqual({ text: c.serverError, dot: false });
   });

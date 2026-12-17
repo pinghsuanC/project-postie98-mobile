@@ -1,15 +1,16 @@
 # 2010: UI components
 
-Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog) · Part of [2000 UI](2000-ui.md)
+Accepted, implemented · 2026-11-12 (first components 2026-11-14, TextField and Dialog 2026-11-15, Home's components 2026-11-16) · updated 2026-11-29 (the tables match what's built), 2026-12-14 (RenameDialog), 2026-12-15 (ListBox `packed`, FileList upload rows tappable; popups take Back through `usePopupBack`, Taskbar `disabled`), 2026-12-16 (shared text in `strings.ui`, live regions; StatusBar `time`, unused props removed; SearchField, StatusBar's segment type in `lib/`; TitleBar header and hidden disabled buttons, `useHoldBack`; tables, layer tree and notes match the code) · Part of [2000 UI](2000-ui.md)
 
 **Built:** `Bevel`, `Text`, `TitleBar`, `Window`, `Button`, `Gif`, `Terminal`, `ResultPopup`
 (2026-11-14), `TextField`, `Dialog` (2026-11-15), `Icon`, `Balloon`, `ConfirmWindow`,
 `Taskbar` (2026-11-16), `ListBox`, `FileList`, `StatusBar`, `ProgressBar`, `Notice`
 (2026-11-17), `GroupBox`, `PropertyRow`, `SoonTag`, `StatusDot` (2026-11-28), `RenameDialog`
-(2026-12-14), exported from
+(2026-12-14), `SearchField` (2026-12-16), exported from
 `src/components/ui/index.ts`; `DevMenu`, `DevButton` in `src/components/dev/` (2026-11-14);
 `QrCamera`, `QrScanStep` in `src/components/pairing/` (2026-11-17, 2026-11-22). Every
-component planned here is built; `PropertySheet` was dropped (As built 2026-11-28).
+component planned here is built, except Dialog's `loading` kind and ListBox selection (see
+their rows); `PropertySheet` was dropped (As built 2026-11-28).
 
 The tables below are the components as they are now; the "As built" sections keep the
 history of how each one got there.
@@ -27,11 +28,13 @@ src/components/
 │   ├── controls/     Window, TitleBar, Button, TextField, ListBox, ProgressBar,
 │   │                 StatusBar, StatusDot, GroupBox, PropertyRow, SoonTag, Gif, Icon
 │   ├── patterns/     Dialog, ConfirmWindow, ResultPopup, Balloon,
-│   │                 Terminal, Taskbar, Notice, FileList, RenameDialog
+│   │                 Terminal, Taskbar, Notice, FileList, RenameDialog, SearchField
 │   │                 (+ popupStyles.ts: the overlay both popups share)
+│   ├── fonts.ts      the font files `useFonts` loads (the root layout imports it)
 │   └── index.ts      re-exports all of ui/
 ├── pairing/          QrCamera, QrScanStep (camera logic, not ui/; 1080, 1100)
-└── dev/              DevMenu, DevButton (testing menu, see 1020)
+├── dev/              DevMenu, DevButton (testing menu, see 1020)
+└── Placeholder.tsx   temporary stand-in for screens not built yet (Share)
 ```
 
 - One component per file, test next to it (`Button.tsx` + `Button.test.tsx`).
@@ -50,17 +53,17 @@ src/components/
 
 | Component | Owns | Props / states |
 |---|---|---|
-| **Window** | Raised face box + `TitleBar` + padded body | `title`, `onClose?`, `onMinimize?`, `onMaximize?` |
-| **TitleBar** | Navy bar, title, _ ▫ ✕ | A button is enabled **only if its handler is passed**, otherwise greyed out |
-| **Button** | Bevel, press, disabled, icon | `variant`: `default` · `large` (icon above label) · `start` (taskbar). **Pressed:** bevel sinks, content moves 1px via `transform`, padding never changes (no resize). **Disabled:** `disabled` tone + `accessibilityState.disabled`. Touch target ≥ 44×44. **Width:** give a `large` button a width (its `style`, or a parent that stretches it): an auto-width large button with an icon stretched down the screen on Android (Pairing step 1, 1080) |
-| **TextField** | Sunken input, label, hint, counter | `label`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
-| **ListBox** | Sunken scrolling list | `items`, `renderRow`, `emptyText`, `packed?`, `selectedId?`, `onSelect?`. Selected row: `titleBar` / `titleText` |
+| **Window** | Raised face box + `TitleBar` + padded body | `title`, `onClose?` |
+| **TitleBar** | Navy bar, title, _ ▫ ✕ | ✕ is enabled **only if `onClose` is passed**, otherwise greyed out; _ and ▫ are always greyed out (no window minimizes). The title is a header and wraps; greyed-out buttons are hidden from screen readers and get no touch slop |
+| **Button** | Bevel, press, disabled, icon | `variant`: `default` · `large` (icon above label) · `start` (taskbar). **Pressed:** bevel sinks, content moves `sizes.pressShift` (1px) via `transform`, padding never changes (no resize). **Disabled:** `disabled` tone + `accessibilityState.disabled`. Touch target ≥ 44×44. **Width:** give a `large` button a width (its `style`, or a parent that stretches it): an auto-width large button with an icon stretched down the screen on Android (Pairing step 1, 1080) |
+| **TextField** | Sunken input, label, hint, counter | `label`, `labelHidden?` (label read by TalkBack only), `value`, `onChangeText`, `placeholder?`, `editable?`, `hint?`, `maxLength?` (`n/max`), `filter?` (runs on type and paste, before the length limit), `icon?` (before the text), `suffix?` (after the text, e.g. a kept extension), `autoFocus?` |
+| **ListBox** | Sunken scrolling list | `items`, `keyOf`, `renderRow`, `emptyText`, `packed?`, `testID?`. Planned, not built: `selectedId?`, `onSelect?`, a selected row in `titleBar` / `titleText` |
 | **ProgressBar** | Navy blocks | `value?` (none = indeterminate), `size`: `default` · `mini` |
-| **StatusBar** | Sunken strip, `|`-separated | `segments` |
+| **StatusBar** | Sunken strip, `|`-separated | `segments` (`StatusSegment[]`, from `lib/statusSegments.ts`), `time?` (the clock) |
 | **GroupBox** | Etched border, label on the line | `label`, `soon?` (greyed + "Soon to come" tag) |
-| **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `action?` |
-| **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Local fallback if the URL fails. `expo-image` ([2040](2040-gifs.md)) |
-| **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `warning` · `info` · `search` · `close`; `size`: `default` · `start` · `dialog` ([2030 icons](2030-colors.md#icons)). The Dialog's error icon isn't an `Icon` yet: it's drawn with views (As built 2026-11-15) |
+| **PropertyRow** | Label/value row, **fixed 72px label column** | `label`, `value`, `mono?`, `dot?` (the green "connected" dot after the value), `action?` |
+| **Gif** | Image for its slot this session | `slot` (never a URL), `size`: `small` · `large` · `half` · `popup`. Shows the slot's local GIF; session picks from the server aren't built yet, so there's no URL to fall back from. `expo-image` ([2040](2040-gifs.md)) |
+| **Icon** | All pictograms | `name`: `globe` · `monitor` · `camera` · `folder` · `retry` · `gear` · `warning` · `info` · `search` · `close`; `size`: `default` · `start` · `dialog`; `tone?` ([2030 icons](2030-colors.md#icons)). The Dialog's error icon isn't an `Icon` yet: it's drawn with views (As built 2026-11-15) |
 
 ## Patterns
 
@@ -70,7 +73,7 @@ src/components/
 | **RenameDialog** | Modal rename popup on the Dialog's overlay (`popupStyles`): "Rename file", a TextField with the name without its extension, the extension as a muted `suffix`, OK / Cancel. `fileName`, `onSubmit(stem)` (trimmed), `onCancel` (Cancel and ✕), `busy?` (greyed field, "Renaming…", OK / Cancel / ✕ off), `error?` (error-tone line under the field). OK off while the name is blank or unchanged. The field filters to what the server accepts and holds 255 characters (1070) |
 | **ConfirmWindow** | Inline (non-modal) question: prompt, optional note, two buttons |
 | **ResultPopup** | Landing result over the terminal: Gif, message, optional button, title-bar buttons disabled; `offset` hangs it off-screen, content centred in the visible part |
-| **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `text` |
+| **Balloon** | Pale-yellow speech bubble, pixel-stepped corners, tail pointing down. `title`, `label?`, `text` |
 | **Terminal** | POSTIE98.EXE black window, blinking cursor. `lines` |
 | **Taskbar** | Bottom strip with the Properties "Start" button; lives in the `(taskbar)` layout (Home in every look, Server files, Upload) |
 | **Notice** | One-line icon + text (e.g. bold warning) |
@@ -109,8 +112,8 @@ As built (2026-11-14), details in [1020](1020-environments.md#as-built-2026-11-1
   `spacing.md` plus the safe-area insets, since absolute positioning ignores the root
   view's padding and would sit under Android's gesture bar), with a raised
   `Bevel` filled `devButton` yellow in its corner, so the touch area is 44px while the face
-  stays small. `zIndex` and `elevation` keep it above screens and popups (Android orders by
-  `elevation`).
+  stays small. `zIndex` and `elevation` (`layers.devButton`, 1000, in `theme.ts`) keep it
+  above screens and popups (Android orders by `elevation`).
 - `devColors` are used only in `src/components/dev/`; the dev components reuse `Window`,
   `Button`, `Bevel` and `Text` from `ui/` and add nothing to it.
 
@@ -125,11 +128,12 @@ Props added while building, beyond the tables above:
 - **Text**: `align`; other `Text` props pass through (e.g. `numberOfLines`,
   `accessibilityRole`). No `style` prop, so screens can't set size or colour.
 - **Window**: `style` (size, position), `bodyStyle` (body padding/layout).
-- **TitleBar**: buttons get a `hitSlop` so their touch area reaches 44px. The _ ▫ ✕
+- **TitleBar**: enabled buttons get a `hitSlop` so their touch area reaches 44px; disabled
+  ones get none and are hidden from screen readers (As built 2026-12-16). The _ ▫ ✕
   pictograms are **drawn with views**, not typed: Atkinson Hyperlegible has no □ or ✕, so
   Android would use a fallback font. Sizes are `sizes.titleGlyph` in `theme.ts`; disabled
   glyphs are grey with a white copy 1px down-right (the engraved look).
-- **Button**: `icon` (any node, until `Icon` exists), `style` (e.g. a fixed width). Pressed
+- **Button**: `icon` (any node; `Icon` has since been built), `style` (e.g. a fixed width). Pressed
   state is tracked with `onPressIn` / `onPressOut`.
 - **Gif**: shows the slot's local file from `assets/gifs/` (`lib/gifs.ts` `localGif()`)
   straight on the screen, no frame or background (2026-11-16); a slot with no file keeps its
@@ -145,15 +149,19 @@ Props added while building, beyond the tables above:
 
 ## As built (2026-11-17, Upload part 1)
 
-- **StatusBar** (controls): `segments: { text, dot? }[]`. A sunken Bevel, segments right
+- **StatusBar** (controls): `segments: { text, dot? }[]`, `time?`. A sunken Bevel, segments right
   aligned in caption text with muted `|` between them; `dot` adds the green
-  (`success`, `sizes.statusDot`) "connected" dot after the text. One screen-reader stop,
-  read as "a, b, c".
+  (`success`, `sizes.statusDot`) "connected" dot after the text. The segments are one
+  screen-reader stop, read as "a, b, c" (`strings.ui.statusBarLabel`), and a polite live
+  region. `time` (Upload's and Server status's clock, 2026-12-16) is drawn last, after a bar,
+  as its own stop with no live region, so the minute ticking over isn't announced. The bars
+  are hidden from screen readers.
 - **FileList**, upload variant (`variant="upload"`, `files: UploadRow[]`, `onRemove`):
   `UploadRow` = `{ id, name, size, status: queued | waiting | sending | failed, progress? }`.
   One line: name (cut) · size (muted) · then ✕ (queued only; the `close` Icon in a
   pressable labelled "Remove name", 44px target), `%` for sending (rounded down, right-aligned
-  in a `sizes.uploadRowPercent`-wide box so the size doesn't move as the number grows),
+  in a box at least `sizes.uploadRowPercent` wide, so the size doesn't move as the number grows;
+  with system text past 1.5× the box grows instead of wrapping, 2026-12-16),
   "Waiting" (muted), "Failed" (bold, error). The row's `mini` ProgressBar was removed on
   2026-11-18: at 40 px its 20 blocks didn't fit and it looked empty; the `mini` size stays
   on ProgressBar.
@@ -186,9 +194,10 @@ Props added while building, beyond the tables above:
 - **GroupBox** (controls): `label`, `soon?`, `children`. An `etched` Bevel; the label sits
   over the top line on a `face` background, absolutely placed, with the root padded down so
   it doesn't overlap the content above. `soon` greys the label (`disabled` tone) and adds the
-  SoonTag. Label (and tag) are one `header` for screen readers ("Storage, Soon to come").
+  SoonTag. Label (and tag) are one `header` for screen readers ("Storage, Soon to come",
+  `strings.ui.soonLabel`).
   It doesn't grey its children: the screen gives them the `disabled` tone itself.
-- **PropertyRow** (controls): `label`, `value`, `mono?`, `tone?` (`normal` · `disabled`),
+- **PropertyRow** (controls): `label`, `value`, `mono?`,
   `dot?` (the StatusBar's green connected dot), `action?` (any node, e.g. a Button). Label
   `label` role, muted, in a fixed `sizes.propertyLabelWidth` (72) column; value `body` or
   `mono`. Label and value are one accessible stop (`strings.ui.propertyRow.label`: "Name,
@@ -263,14 +272,15 @@ Props added while building, beyond the tables above:
   over the whole screen (seen on the phone; Jest doesn't lay out, so the test pins the
   fixed height).
 - **Taskbar** (patterns): `onProperties`. A `face` strip, 2px `bevelLight` top edge,
-  `minHeight: sizes.taskbarHeight`, with a `start` Button (gear icon, "Properties"). In
+  a fixed `height: sizes.taskbarHeight + inset` (was `minHeight`, see Button `start` above),
+  with a `start` Button (gear icon, "Properties"). In
   normal layout at the bottom of the `(taskbar)` layout. **Changed 2026-11-28:** it reaches
   the screen's bottom edge: it grows taller by the bottom inset (`useSafeAreaInsets().bottom`,
   Android's navigation buttons or gesture bar), as `minHeight: sizes.taskbarHeight + inset`
   and `paddingBottom: spacing.xs + inset`, so its grey fills that area and the button stays
   above it; no inset, normal height. (Superseded the same day: the bar's bottom padding is
   back to `spacing.xs`; the start button fills the inset and lifts its content, see Button
-  `start` below.) The root layout no longer pads the bottom: it's a plain
+  `start` above.) The root layout no longer pads the bottom: it's a plain
   view (`app-root`) padded by the top, left and right insets, and the root Stack pads each
   screen's content by the bottom inset (`contentStyle`), except the `(taskbar)` group's
   (its own `Stack.Screen` options). The inset belongs to each screen, not to a spacer under
@@ -295,15 +305,18 @@ Props added while building, beyond the tables above:
   title-bar text), `message`, `code?: string | number`, `details?: string`, `primary`,
   `secondary?`, `testID?`. A full-screen absolute overlay (no dimming, no RN `Modal`, which
   would be its own native window above the DEV button) on `layers.dialog` (`theme.ts`, below
-  the DEV button's 1000). The window sits in a view with `accessibilityRole="alert"`.
+  the DEV button's `layers.devButton`, 1000). The window sits in a view with `accessibilityRole="alert"`.
   Focus: `AccessibilityInfo.sendAccessibilityEvent(ref, 'focus')` on the primary button
   (`setAccessibilityFocus` is deprecated). The error icon is drawn with views (an `error`
-  red disc, black 1px edge, white ✕), sizes `sizes.dialogIcon`, until `Icon` exists. A 422
+  red disc, black 1px edge, white ✕), sizes `sizes.dialogIcon` (still views: `Icon` exists, but there's no `iconError` colour in `theme.ts` yet). A 422
   `detail` list must be turned into text by the caller before it goes in `details`.
 - **Dialog and screen readers:** the window view has `accessibilityViewIsModal` (iOS only).
   On Android the overlay blocks touches but TalkBack can still reach the screen behind, so
   **a screen showing a Dialog sets `importantForAccessibility="no-hide-descendants"` on its
-  own content** while it's open, and handles Android's Back button (`BackHandler`) itself.
+  own content** while it's open, and handles Android's Back button itself through
+  `usePopupBack` (below), never a bare `BackHandler` effect. Exception: where Back already
+  does what the Dialog's button does, the screen leaves Back to the stack (Pairing step 2's
+  error, whose Back returns to step 1, 1080).
 
 ## Notes
 
@@ -354,3 +367,75 @@ Props added while building, beyond the tables above:
   `rowHint?` make a **queued** row's name, size and status one button (its label as before,
   the hint added, at least `sizes.touchTarget` tall); the ✕ stays a separate button, and
   waiting / sending / failed rows stay plain. `RenameDialog` is reused there unchanged.
+
+## As built (2026-12-15, popups own Back only while their screen is in focus)
+
+- **`usePopupBack(open, onBack)`** (`src/lib/usePopupBack.ts`, new): the one way a screen's
+  popup takes Android's Back. While `open` is true **and** its screen is focused
+  (`useFocusEffect`), a `hardwareBackPress` listener calls `onBack` and returns `true`; blur,
+  close and unmount remove it. `onBack` decides what closes (or nothing, e.g. while busy); the
+  newest `onBack` is always called. Why: a screen under a Stack stays mounted when another
+  opens on top, so the old `useEffect` + `BackHandler` kept taking Back from the screen on top
+  (Back on Properties did nothing while Upload or Server status had a popup open). Used by
+  Register, Properties, Upload, Server status (`useRenameFile`) and `QrScanStep` (Pairing
+  step 1, Server config). While open and focused it also counts the popup in the session
+  (`popupOpened` / `popupClosed`, `openPopups`, 1010), which turns the Taskbar off.
+- **Server status** closes its rename popup and error Dialog when another screen opens on
+  top, as Upload already did. A rename already sent keeps going: its answer still updates the
+  list (200) or reloads it (404 / 409), but opens nothing and leaves alone any popup opened
+  since (a count in `useRenameFile` that goes up on each blur tells the two apart). Once the
+  screen has closed, an answer changes nothing.
+- **Taskbar**: `disabled?` turns the Properties button off and hides the bar from screen
+  readers (`importantForAccessibility="no-hide-descendants"`, `accessibilityElementsHidden`).
+  The `(taskbar)` layout sets it while the session's `openPopups` is above 0
+  ([1010](1010-app-state.md)), so a popup can't be left open under Properties.
+
+## As built (2026-12-16, shared text and announcements)
+
+- **Text:** a `ui/` component reads only shared groups of `strings.ts` (`ui`, `format`,
+  `connection`, `serverAccess`, and the Taskbar's own `taskbar`), never a screen's.
+  `RenameDialog` reads `strings.ui.renameDialog`; `FileList` reads `strings.ui.fileList`, which
+  also holds the search, no-match, file-count and row-hint texts Upload and Server status
+  share (each defined once). Server status keeps the rename's error lines and notices in
+  `strings.serverFiles.rename`. `src/constants/strings.test.ts` scans `components/ui` for this.
+- **Announcements** (`accessibilityLiveRegion="polite"`, Android): RenameDialog's error line and
+  "Renaming…", ListBox's empty text, the StatusBar (all but its `time`), ResultPopup's
+  message, and the waits on the server-config check and Pairing step 2. Home and Register's
+  status lines already had one.
+- **Dialog focus:** a Dialog takes screen-reader focus on mount only. A screen that swaps one
+  Dialog's content (Properties: confirm → error) gives it a `key` per outcome, so the new
+  message is a new Dialog and is announced.
+
+## As built (2026-12-16, reuse and structure)
+
+- **SearchField** (patterns, new): the search field above a file list, on Server status (1070)
+  and Upload (1090). A `TextField` with the `search` icon, `labelHidden`, label and
+  placeholder `strings.ui.fileList.search`. Props: `value`, `onChangeText`, `testID?` (the
+  icon gets `${testID}-icon`). Screens no longer build that TextField themselves.
+- **StatusBar**'s segment type `StatusSegment` (`{ text, dot? }`) lives in
+  `lib/statusSegments.ts`, with `connectionSegment(connection)` and
+  `statusSegments(connection, text?)` (the connection, then the count or "Sending x of y…");
+  it is no longer exported from `@/components/ui`. Properties' server status
+  (`serverStatus`, 1110) is built on `connectionSegment` too.
+- **Imports point one way**: `app` → `components` → `lib` → `state` / `constants` (except that
+  the session store imports `lib/uploadQueue`'s types). `lib/`
+  and `state/` import nothing from `components/`, checked by `src/__tests__/structure.test.ts`.
+  So the testing menu's mock data (`mockSentFiles`, `mockUploadQueue`) moved to `src/lib/dev/`;
+  `components/dev/` keeps only `DevMenu`, `DevButton` and `devRoutes`.
+- Shared moves: `lib/navigation.ts` `goHome()` (`router.dismissTo('/home')`) and
+  `goBackOr(path)` (back when there's a screen behind, else replace with `path`), used by
+  Server status, Upload, Properties and Pairing steps 1 and 2.
+
+## As built (2026-12-16, accessibility fixes)
+
+- **TitleBar**: the title is one `accessibilityRole="header"` and wraps when it's long (no
+  `numberOfLines`); the buttons stay at the top (`alignSelf: 'flex-start'`). A disabled
+  _ ▫ ✕ is hidden from screen readers (`accessibilityElementsHidden`,
+  `importantForAccessibility="no-hide-descendants"`): it does nothing, so it's no stop. Only an
+  enabled button gets the `hitSlop`: the 16px buttons sit 2px apart, so a 15px slop on each
+  overlapped its neighbours by 28px, and a disabled _ or ▫ could take a tap meant for ✕.
+  Tests reach a disabled title-bar button with `includeHiddenElements: true`.
+- **`useHoldBack(active)`** (`src/lib/useHoldBack.ts`, new), beside `usePopupBack`: while
+  `active` and its screen is focused, Android's Back does nothing (the listener returns
+  `true`). It closes nothing and counts no popup in the session, so the Taskbar stays. Blur,
+  off and unmount release it. Used by Server config's checking look (1100).

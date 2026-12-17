@@ -30,9 +30,7 @@ generated files (`expo-env.d.ts`, `.expo/types/`) and test files (`*-test.ts(x)`
 | User-facing text | `src/constants/strings.ts` |
 | Config: server paths, timeouts, size limits, retry counts, storage keys, feature flags | `src/constants/config.ts` |
 | Reading `process.env.EXPO_PUBLIC_*` | `src/constants/config.ts` only, exported as named constants |
-| Colors, spacing, font sizes, border widths | `theme.ts` (see the UI rules in `CLAUDE.md`), not `src/constants/` |
-
-If a file in that table doesn't exist yet, say in the report that it should be created.
+| Colors, spacing, font sizes, border widths | `src/theme.ts` (see `context/details/2000-ui.md`), not `src/constants/` |
 
 ## Checks
 
@@ -151,10 +149,9 @@ Look at components and screens (`.tsx` files) for:
 
 - **Duplicated UI**: the same or nearly the same JSX in two or more places. Suggest one
   component in `components/`, with props for the parts that differ.
-- **Not using the shared components**: screens that build their own windows, title bars,
-  buttons, text fields, lists, status bars or progress bars instead of using `Window`,
-  `TitleBar`, `Button`, `TextField`, `ListBox`, `StatusBar` and `ProgressBar` from
-  `components/` (see the UI rules in `CLAUDE.md`).
+- **Not using the shared components**: screens that build their own version of something
+  a shared component already does. The components are listed in
+  `src/components/ui/index.ts` and described in `context/details/2010-components.md`.
 - **Repeated styles**: the same style objects in several `StyleSheet.create` calls, or the
   bevel (raised or sunken border) written out by hand. Suggest a shared style or theme token.
 - **Inline styles**: `style={{ ... }}` objects that belong in `StyleSheet.create`.
@@ -187,8 +184,7 @@ Report the findings without changing anything.
    refactor also has a Priority column, with high first. If a category has no findings,
    keep its heading and write "Nothing found."
 3. **Suggestions**: borderline items that could reasonably stay where they are.
-4. **Files to create**: new files the suggested fixes need (for example
-   `src/constants/strings.ts`).
+4. **Files to create**: new files the suggested fixes need, if any.
 5. **Skipped**: any check that couldn't run, and why.
 
 End the report there. Don't offer to apply the fixes, and don't start fixing.

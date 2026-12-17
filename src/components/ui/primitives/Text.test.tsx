@@ -64,6 +64,8 @@ test('other tones have no shadow', async () => {
 test('caps how far system font scaling can grow the text', async () => {
   const { props } = await styleOf(<Text>hello</Text>);
   expect(props.maxFontSizeMultiplier).toBe(maxFontSizeMultiplier);
+  // Up to 200% with the system font size (2020, decided 2026-12-16).
+  expect(maxFontSizeMultiplier).toBe(2);
 });
 
 test('align sets the text alignment', async () => {

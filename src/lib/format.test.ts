@@ -75,7 +75,8 @@ describe('trimName', () => {
 describe('fileType', () => {
   test("the extension after the last dot, in capitals", () => {
     expect(fileType('holiday-photo.jpg')).toBe('JPG');
-    expect(fileType('backup.tar.gz')).toBe('GZ');
+    expect(fileType('backup.tar.gz')).toBe('TAR.GZ');
+    expect(fileType('Backup.TAR.GZ')).toBe('TAR.GZ');
     expect(fileType('Report.Pdf')).toBe('PDF');
   });
 

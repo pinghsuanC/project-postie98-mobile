@@ -1,6 +1,9 @@
 // All user-facing text, grouped by screen. Text with values in it is a function.
 import type { FileStatus } from './enums';
 
+/** The tag on a feature that isn't built yet (SoonTag, GroupBox `soon`). */
+const SOON = 'Soon to come';
+
 /** Text shared by every screen that scans a QR code on the PC (1080, 1100). */
 const qrScan = {
   openCamera: 'Open camera',
@@ -44,13 +47,50 @@ export const strings = {
       label: (label: string, value: string) => `${label}, ${value}`,
     },
     /** The tag on a feature that isn't built yet (SoonTag, GroupBox `soon`). */
-    soon: 'Soon to come',
+    soon: SOON,
+    /** GroupBox's label with its "Soon to come" tag, read as one header. */
+    soonLabel: (label: string) => `${label}, ${SOON}`,
+    /** What a screen reader says for the StatusBar's announced segments: "Connected, 3 files". */
+    statusBarLabel: (texts: string[]) => texts.join(', '),
     dialog: {
       /** Default heading of an error dialog. */
       error: 'Error',
       code: 'Code',
       details: 'Details',
     },
+    /** The rename popup (RenameDialog, 2010), on Server status and in the Upload queue. */
+    renameDialog: {
+      title: 'Rename file',
+      label: 'File name',
+      ok: 'OK',
+      cancel: 'Cancel',
+      busy: 'Renaming…',
+      /** What screen readers say for the extension after the field. */
+      extensionLabel: (extension: string) => `Extension ${extension}, kept`,
+    },
+    /** File lists (FileList, 2010) and the search and count around them, on Upload and Server status. */
+    fileList: {
+      search: 'Search files',
+      noMatch: (query: string) => `No files match "${query}"`,
+      /** A status bar segment: how many files the list holds. */
+      fileCount: (n: number) => (n === 1 ? '1 file' : `${n} files`),
+      /** What screen readers add to a row: a tap opens the rename popup. */
+      rowHint: 'Opens rename',
+      /** A queued row's ✕, for screen readers. */
+      remove: (name: string) => `Remove ${name}`,
+      waiting: 'Waiting',
+      failed: 'Failed',
+      percent: (n: number) => `${n}%`,
+      /** What a screen reader says for a queued row: name, size, then its status when it has one. */
+      rowLabel: (name: string, size: string, status?: string) => [name, size, status].filter(Boolean).join(', '),
+    },
+  },
+  /**
+   * Cloudflare Access turned the phone away after start-up (1100): every flow shows this one
+   * message. The next launch's /health sends the phone to Server config to scan again.
+   */
+  serverAccess: {
+    refused: 'Your server turned this phone away. Close and reopen the app to scan its code again.',
   },
   landing: {
     connecting: 'Trying to connect ...',
@@ -59,6 +99,8 @@ export const strings = {
     welcomeTitle: 'Welcome back',
     welcome: (userName: string) => `Welcome back ${userName}, redirecting..`,
     welcomeNoName: 'Welcome back, redirecting..',
+    signInFailedTitle: "Can't sign in",
+    signInFailed: 'If you keep having issues, please contact the database owner.',
     unreachableTitle: 'Server unreachable',
     unreachable: "Can't reach your server. Make sure it's running, then retry.",
     retry: 'Retry',
@@ -97,6 +139,8 @@ export const strings = {
     titleUnpaired: 'Not connected to a PC',
     titlePaired: 'Connected to your server',
     titleServerError: "Can't reach your server",
+    /** Cloudflare Access turned the phone away (1100); its status line is serverAccess.refused. */
+    titleRefused: 'Your server refused this phone',
     connect: 'I want to connect to my PC',
     viewServerFiles: 'View server files',
     retry: 'Retry',
@@ -118,7 +162,6 @@ export const strings = {
    */
   qrScan,
   pairing: {
-    ...qrScan,
     balloonTitle: "Let's pair!",
     balloonText: 'Please run the program on your computer. A QR code should appear for this phone.',
     stepOneTitle: 'Pair with your PC — Step 1 of 2',
@@ -157,40 +200,34 @@ export const strings = {
     /** The server answered, but secure storage couldn't keep the values. */
     saveFailed: "Couldn't save the values on this phone. Please scan the QR code again.",
   },
-  /** The connection segment of a status bar (Upload, Server status; lib/useConnection.ts). */
+  /** The connection segment of a status bar (Upload, Server status, Properties; lib/statusSegments.ts). */
   connection: {
     checking: 'Checking…',
     connected: 'Connected',
     notConnected: 'Not connected',
     serverError: "Can't reach server",
+    /** Cloudflare Access turned the phone away (1100). */
+    refused: 'Server refused',
   },
   serverFiles: {
     title: 'Server status',
-    search: 'Search files',
     empty: 'No files on server',
-    noMatch: (query: string) => `No files match "${query}"`,
     loading: 'Loading…',
     loadError: "Can't reach your server",
     retry: 'Retry',
     back: 'Back',
-    /** The status bar's middle segment once the list has loaded. */
-    fileCount: (n: number) => (n === 1 ? '1 file' : `${n} files`),
-    /** What screen readers add to a file row: a tap opens the rename popup. */
-    rowHint: 'Opens rename',
-    /** The rename popup (RenameDialog, 2010). */
+    /** Renaming on the server: the popup's error lines and the notices after it (1070). */
     rename: {
-      title: 'Rename file',
-      label: 'File name',
+      /** The notice Dialog's button. */
       ok: 'OK',
-      cancel: 'Cancel',
-      busy: 'Renaming…',
-      /** What screen readers say for the extension after the field. */
-      extensionLabel: (extension: string) => `Extension ${extension}, kept`,
       /** The server refused the name (400); shown under the field. */
       badName: "Use only letters, digits, spaces, '-' and '_'.",
       /** No answer from the server (or a 5xx); shown under the field, OK tries again. */
       unreachable: "Can't reach your server. Try again.",
-      /** Any other refusal (401, 403, 422, Cloudflare); shown under the field. */
+      /**
+       * Any other refusal (401, 403, 422); shown under the field. Cloudflare's refusal shows
+       * serverAccess.refused instead.
+       */
       rejected: (status: number) => `The server refused the rename (${status}).`,
       /** 404: the error Dialog after the popup closes. */
       gone: 'This file is no longer on the server.',
@@ -221,26 +258,14 @@ export const strings = {
   },
   upload: {
     title: 'Pending upload',
-    search: 'Search files',
     empty: 'Your upload queue is empty',
-    noMatch: (query: string) => `No files match "${query}"`,
     clearAll: 'Clear all',
     add: 'Add…',
     upload: 'Upload',
     sending: 'Sending…',
     /** Takes Upload's place while the queue has failed files (it sends only those). */
     retryFailed: 'Retry failed',
-    /** A queued row's ✕, for screen readers. */
-    remove: (name: string) => `Remove ${name}`,
-    /** What screen readers add to a queued row: a tap opens the rename popup (1090). */
-    rowHint: 'Opens rename',
-    waiting: 'Waiting',
-    failed: 'Failed',
-    percent: (n: number) => `${n}%`,
-    /** What a screen reader says for a queued row: name, size, then its status when it has one. */
-    rowLabel: (name: string, size: string, status?: string) => [name, size, status].filter(Boolean).join(', '),
     /** Status bar segments (the connection's are in `connection`). */
-    fileCount: (n: number) => (n === 1 ? '1 file' : `${n} files`),
     sendingCount: (current: number, total: number) => `Sending ${current} of ${total}`,
     /** Before the first file goes: checksums and the server's go-ahead. */
     preparing: 'Preparing…',
@@ -269,6 +294,8 @@ export const strings = {
   },
   properties: {
     title: 'Properties',
+    /** What stands for the hidden middle of the device ID: `3f9a7***c5a`. */
+    idMask: '***',
     /** A value that exists but isn't known (the PropertySheet rule, 2010). */
     unknown: 'Unknown',
     /** A value that doesn't exist, e.g. no paired PC. */

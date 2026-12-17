@@ -1,11 +1,12 @@
 import { useCameraPermissions } from 'expo-camera';
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 
 import { QrCamera } from '@/components/pairing/QrCamera';
 import { Balloon, Button, Dialog, Icon, Notice, ProgressBar, Text, Window } from '@/components/ui';
 import { strings } from '@/constants/strings';
 import { cameraStep, type CameraPermission } from '@/lib/cameraAccess';
+import { usePopupBack } from '@/lib/usePopupBack';
 import { sizes, spacing } from '@/theme';
 
 // Scanning a QR code on the PC (context/details/1080, 1100): Pairing step 1 and the server
@@ -33,7 +34,7 @@ type Props = {
   text: QrScanText;
   /** A scanned QR's text. Return true when the screen takes it (and moves on), false for `text.wrongCode`. */
   onScan: (data: string) => boolean;
-  /** ✕ on the start look. None: no ✕. */
+  /** ✕ on the start look. None: the ✕ is drawn greyed out. */
   onClose?: () => void;
   /** Android Back on the start look does nothing: there's no screen to go back to. */
   holdBack?: boolean;
@@ -58,14 +59,7 @@ export function QrScanStep({ text, onScan, onClose, holdBack = false, initialLoo
 
   // Android Back closes the note, the error or the camera, back to the start look. On the start
   // look it goes back as usual, unless holdBack keeps the user here.
-  useEffect(() => {
-    if (look === 'start' && !holdBack) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      backToStart();
-      return true;
-    });
-    return () => sub.remove();
-  }, [look, holdBack, backToStart]);
+  usePopupBack(look !== 'start' || holdBack, backToStart);
 
   const showError = useCallback((next: ScanError) => {
     setError(next);

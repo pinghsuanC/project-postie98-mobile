@@ -56,3 +56,6 @@ coverage/
 
 # ui-reviewer captures
 .ui-review/
+
+# Review reports (project-reviewer, docs-checker): local only
+context/reports/

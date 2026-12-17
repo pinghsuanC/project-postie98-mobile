@@ -119,7 +119,8 @@ Read its exit code:
   doesn't exist yet; `start` creates it.
 - **2**: tracked files have uncommitted changes, and the script changed nothing. Show the
   `DIRTY` lines and ask the user what to do with them. Never stash, reset or discard changes
-  on your own. Run the script again once the tree is clean.
+  on your own. Run the script again once the tree is clean. One exception, in `start`: see
+  its step 2.
 - **1**: a git command failed (often a network problem or a branch that can't
   fast-forward). Show the error and stop.
 
@@ -141,7 +142,6 @@ Run all of these and report each result:
 
 ```bash
 npm test
-npx jest --coverage
 npx tsc --noEmit
 npm run lint
 ```
@@ -170,7 +170,7 @@ Plan the next part into `## Details`.
 2. Run **Local branch cleanup**.
 3. Work out what to load:
    - **Prompt file given**: find it. Try the path as given, then search
-     `context/requirements/`, then the rest of `context/`. If several files match, ask which
+     `context/requirements/` (if it exists), then the rest of `context/`. If several files match, ask which
      one. If none match, say so and stop.
    - **Description given**: use it.
    - **Nothing given**: take the first part under `## Next` in the parts file. If that's
@@ -186,7 +186,9 @@ Plan the next part into `## Details`.
      into `main`.
 5. Read the related material:
    - matching screenshots in `context/prototypes/`
-   - the "How the app works", API contract, crypto and UI rules in `CLAUDE.md`
+   - the matching records in `context/details/` (its `README.md` lists them)
+   - the rules in `CLAUDE.md`, and the server's `A:/Coding/file-dropper/API.md` for any
+     route the part calls
    - existing code the part touches
 6. Write `## Details` for **this part only**, with these sections. Where the source is
    unclear, write the question under **Open questions** instead of guessing.
@@ -194,8 +196,8 @@ Plan the next part into `## Details`.
    - **Goal**: one or two sentences
    - **Requirements**: a checklist, one item per testable behavior
    - **Out of scope**: what this part does not include (name the later parts)
-   - **API routes**: each server route used, with request and response fields from the
-     contract in `CLAUDE.md`
+   - **API routes**: each server route used, with request and response fields from
+     `API.md` (CLAUDE.md's routes table is a summary; `API.md` wins)
    - **Screens and components**: Expo Router screens in `src/app/` and components to
      add or reuse
    - **Test plan**: the unit tests to write first, per requirement, per API route and per
@@ -214,7 +216,17 @@ Plan the next part into `## Details`.
 1. Read the tracker. If `## Details` is empty, stop and ask the user to run `load` first.
    If the status is already `In Progress`, check out the recorded branch, skip steps 2–4,
    and continue from where the work left off.
-2. Run **Local branch cleanup**.
+2. Run **Local branch cleanup**. If it exits 2 and the only `DIRTY` lines are
+   `context/tracker/current-feature.md` and `context/tracker/current-feature-parts.md`
+   (the plan `load` wrote, not yet committed), don't ask: those edits belong in this part's
+   commit, so carry them onto the part branch instead.
+   - `git fetch --prune`, then get onto the base branch: stay if you're on it, otherwise
+     `git checkout <base>` (git keeps the edits when the base doesn't change those files).
+   - Bring it up to date with `git merge --ff-only origin/<base>` when `git status -sb` shows
+     it behind. A feature branch that isn't on `origin` yet is created in step 3.
+   - If any of these git commands refuses (conflict, not a fast-forward), stop and ask, as
+     for exit 2. Skip the branch deletion: the next `load` or `start` with a clean tree does it.
+   - Step 4's `git checkout -b` then takes the tracker edits along to the part branch.
 3. Make sure the base branch exists and is current:
    - No feature branch: you're on the updated `main`.
    - Feature branch on `origin`: the script left you on it, fast-forwarded.

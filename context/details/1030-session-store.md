@@ -1,6 +1,6 @@
 # 1030: Session store (Zustand) and routes
 
-Accepted, implemented · 2026-11-13 · Part of [1000 App](1000-app.md) · Replaces the
+Accepted, implemented · 2026-11-13 · updated 2026-12-16 (`UploadOutcome` type moved to `lib/uploadQueue.ts`) · Part of [1000 App](1000-app.md) · Replaces the
 "React Context is enough" line in [1010](1010-app-state.md)
 
 ## Session store
@@ -23,7 +23,7 @@ Provider: any component reads it, and code outside React reads it too.
 | `quote` | first entry of `assets/quotes.json` | `setQuote(text)` |
 | `uploadQueue` | `[]` | `setUploadQueue(list \| (queue) => list)`, `updateQueuedFile(id, change)` (1090) |
 | `uploadSending` | `null` (not sending) | `setUploadSending({ run, current, total } \| null)`; `current` 0 = preparing; `run` tells a send apart, so a replaced one stops |
-| `uploadOutcome` | `null` | `setUploadOutcome({ kind: 'sent', count } \| { kind: 'partial', sent, total } \| null)`: how the last send ended, until its popup closes |
+| `uploadOutcome` | `null` | `setUploadOutcome({ kind: 'sent', count } \| { kind: 'partial', sent, total } \| null)`: how the last send ended, until its popup closes. The `UploadOutcome` type lives in `lib/uploadQueue.ts` with `QueuedFile` (2026-12-16), so the queue's rules don't import the store |
 | (all) | | `reset()` back to the start values |
 
 `gifs` (1010) is added with its feature. The upload fields came with Upload Part 2 (2026-11-17).
@@ -64,8 +64,9 @@ src/app/
 - Screen states (success, failed, errors, camera note) are states of one route, not
   routes, so Back never steps between states.
 - The taskbar is on Home, Server files and Upload only.
-- Landing stays the entry route; once start-up is built it moves on with
-  `router.replace`, so Back can't return to it.
+- Landing stays the entry route. Start-up moves on from it with `router.replace`, so Back
+  can't return to it; when the server config is needed it replaces Landing with
+  `/update-server-config` ([1100](1100-server-config.md)).
 - **No `index.tsx` in sub-folders (Windows):** Expo's typed-routes generator types
   `pairing\index.tsx` as `/pairing/index` on Windows (it strips `/index` before turning
   `\` into `/`). Routing works, but `href="/pairing"` fails the type check. Name

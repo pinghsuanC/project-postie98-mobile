@@ -10,13 +10,15 @@ import { strings } from '@/constants/strings';
 import { useScreenState } from '@/lib/screenState';
 import { applyServerConfig, type ServerConfigResult } from '@/lib/serverConfig';
 import { serverConfigFrom, type ServerConfig } from '@/lib/serverConfigQr';
+import { useHoldBack } from '@/lib/useHoldBack';
 import { atLeast } from '@/lib/wait';
 import { spacing } from '@/theme';
 
 // The server config (context/details/1100), before Landing: scan the PC's server-config QR
 // code (the shared scan, components/pairing/QrScanStep), check it with GET /health, keep it,
 // and go back to Landing to start up. A failed check keeps nothing and shows its error over the
-// scan. There's no ✕ and Back doesn't leave: the app can't start without a working server.
+// scan. There's no ✕ and Back doesn't leave: the app can't start without a working server
+// (the scan looks hold it through QrScanStep, the checking look through useHoldBack).
 
 type Phase = { kind: 'scan'; look: QrScanLook; error?: string } | { kind: 'checking' };
 
@@ -51,6 +53,8 @@ export default function UpdateServerConfig() {
   const [phase, setPhase] = useState<Phase>(() => (testState ? TEST_PHASES[testState] : { kind: 'scan', look: 'start' }));
   // A new scan look after each failed check, so the scan starts again from its error.
   const [attempt, setAttempt] = useState(0);
+  // QrScanStep, which holds Back on the scan looks, is gone while the check runs.
+  useHoldBack(phase.kind === 'checking');
 
   const check = useCallback(async (config: ServerConfig) => {
     setPhase({ kind: 'checking' });
@@ -79,7 +83,7 @@ export default function UpdateServerConfig() {
       <ScrollView testID="server-config-checking" contentContainerStyle={styles.content}>
         <Balloon title={c.balloonTitle} text={c.balloonText} />
         <Window title={c.windowTitle}>
-          <Text>{c.checking}</Text>
+          <Text accessibilityLiveRegion="polite">{c.checking}</Text>
           <ProgressBar />
         </Window>
       </ScrollView>

@@ -134,7 +134,7 @@ describe('the form', () => {
     await openRegister();
     const { minimize, maximize, close } = strings.ui.titleBar;
     for (const name of [minimize, maximize, close]) {
-      expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+      expect(screen.getByRole('button', { name, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
     }
   });
 
@@ -284,6 +284,16 @@ describe('error dialogs', () => {
     expect(within(open).getByText(t.serverError)).toBeTruthy();
     expect(within(open).getByText('409')).toBeTruthy();
     expect(within(open).getByText('Public key already registered')).toBeTruthy();
+  });
+
+  test('refused (Cloudflare): the shared "turned this phone away" dialog with no code box', async () => {
+    const run = deferred();
+    await openRegister();
+    await fillAndSubmit();
+    await run.finish({ kind: 'refused' });
+    const open = dialog();
+    expect(within(open).getByText(strings.serverAccess.refused)).toBeTruthy();
+    expect(within(open).queryByText(strings.ui.dialog.code)).toBeNull();
   });
 
   test('rejected with no detail: only the Code row', async () => {

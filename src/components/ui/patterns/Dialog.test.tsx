@@ -93,8 +93,8 @@ test('with two buttons, ✕ does what the secondary does', async () => {
 
 test('minimize and maximize are disabled, close is enabled', async () => {
   await render(<Dialog kind="error" message="m" primary={ok()} />);
-  expect(screen.getByRole('button', { name: minimize }).props.accessibilityState).toMatchObject({ disabled: true });
-  expect(screen.getByRole('button', { name: maximize }).props.accessibilityState).toMatchObject({ disabled: true });
+  expect(screen.getByRole('button', { name: minimize, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
+  expect(screen.getByRole('button', { name: maximize, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
   expect(screen.getByRole('button', { name: close }).props.accessibilityState).toMatchObject({ disabled: false });
 });
 
@@ -163,7 +163,7 @@ describe('disabled', () => {
     const onNo = jest.fn();
     await render(<Dialog kind="warning" message="m" {...yesNo(onYes, onNo)} disabled />);
     for (const name of ['Yes', 'No', close]) {
-      const button = screen.getByRole('button', { name });
+      const button = screen.getByRole('button', { name, includeHiddenElements: true });
       expect(button.props.accessibilityState).toMatchObject({ disabled: true });
       await fireEvent.press(button);
     }

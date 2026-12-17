@@ -13,10 +13,12 @@ import { Icon } from '../controls/Icon';
 
 type Props = {
   onProperties: () => void;
+  /** A popup is open on the screen above: Properties is off and the bar hidden from screen readers. */
+  disabled?: boolean;
   testID?: string;
 };
 
-export function Taskbar({ onProperties, testID }: Props) {
+export function Taskbar({ onProperties, disabled = false, testID }: Props) {
   const { bottom } = useSafeAreaInsets();
   return (
     <View
@@ -24,12 +26,16 @@ export function Taskbar({ onProperties, testID }: Props) {
       // A fixed height: the start button grows to fill the bar, so an open-ended one would let it
       // stretch the bar over the whole screen.
       style={[styles.bar, { height: sizes.taskbarHeight + bottom }]}
+      // While a popup is open, TalkBack stays inside it (2010 "Dialog and screen readers").
+      importantForAccessibility={disabled ? 'no-hide-descendants' : 'auto'}
+      accessibilityElementsHidden={disabled}
     >
       <Button
         variant="start"
         label={strings.taskbar.properties}
         icon={<Icon name="gear" size="start" testID={testID ? `${testID}-gear` : undefined} />}
         onPress={onProperties}
+        disabled={disabled}
         testID={testID ? `${testID}-button` : undefined}
       />
     </View>

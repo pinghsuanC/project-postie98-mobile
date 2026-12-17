@@ -1,7 +1,7 @@
 // Renaming a file on the server (context/details/1070, Rename): POST /files/rename-file, turned
 // into an outcome for Server status. It never throws, so the screen has one branch per outcome.
 import { renameFile } from '@/api/files';
-import { ApiError } from '@/api/client';
+import { classifyError } from '@/lib/serverError';
 
 export type RenameOutcome =
   /** 200: the stored name, with the file's old extension lower-cased (`holiday.png`). */
@@ -14,7 +14,9 @@ export type RenameOutcome =
   | { kind: 'locked' }
   /** No usable answer (network, timeout, 5xx, no server URL). */
   | { kind: 'unreachable' }
-  /** Any other refusal (401, 403, 422, Cloudflare, an answer without the envelope). */
+  /** Cloudflare Access turned the phone away (1100). */
+  | { kind: 'refused' }
+  /** Any other refusal (401, 403, 422, an answer without the envelope). */
   | { kind: 'rejected'; status: number };
 
 /** Rename `fileId` to `stem` (the new name without its extension, already trimmed). */
@@ -28,9 +30,10 @@ export async function renameServerFile(fileId: string, stem: string): Promise<Re
 }
 
 function failureOf(error: unknown): RenameOutcome {
-  if (!(error instanceof ApiError) || error.status >= 500) return { kind: 'unreachable' };
-  // A Cloudflare Access refusal (a 401 / 403, or its login page) lands in default: rejected.
-  switch (error.status) {
+  const failure = classifyError(error);
+  if (failure.kind === 'unreachable') return { kind: 'unreachable' };
+  if (failure.kind === 'cloudflare') return { kind: 'refused' };
+  switch (failure.status) {
     case 400:
       return { kind: 'badName' };
     case 404:
@@ -38,6 +41,6 @@ function failureOf(error: unknown): RenameOutcome {
     case 409:
       return { kind: 'locked' };
     default:
-      return { kind: 'rejected', status: error.status };
+      return { kind: 'rejected', status: failure.status };
   }
 }

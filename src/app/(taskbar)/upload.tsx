@@ -6,13 +6,13 @@
 // stay Failed, with Retry failed in Upload's place, until the user leaves the screen. A
 // testing-menu look works on its own mock queue and never touches the store. A tap on a queued
 // file opens the rename popup (RenameDialog, as on Server status); OK renames it in the queue,
-// with no request (1090, Rename).
+// with no request (1090, Rename). The popups' state and Back live in lib/useUploadPopups.ts.
 import { getDocumentAsync } from 'expo-document-picker';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { mockUploadLook } from '@/components/dev/mockUploadQueue';
+import { mockUploadLook } from '@/lib/dev/mockUploadQueue';
 import {
   Button,
   ConfirmWindow,
@@ -22,38 +22,26 @@ import {
   Icon,
   ProgressBar,
   RenameDialog,
+  SearchField,
   StatusBar,
-  TextField,
   Window,
-  type StatusSegment,
 } from '@/components/ui';
 import { UploadState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { useScreenState } from '@/lib/screenState';
 import { sendQueue } from '@/lib/sendQueue';
-import {
-  addPicked,
-  dropFailed,
-  filterQueue,
-  outcomePopup,
-  pickProblem,
-  removeFile,
-  renameQueued,
-  type QueuedFile,
-  type UploadPopup,
-} from '@/lib/uploadQueue';
-import { connectionSegment, useConnection } from '@/lib/useConnection';
+import { goHome } from '@/lib/navigation';
+import { statusSegments } from '@/lib/statusSegments';
+import { addPicked, dropFailed, filterQueue, pickProblem, removeFile, type QueuedFile } from '@/lib/uploadQueue';
+import { useConnection } from '@/lib/useConnection';
 import { useNow } from '@/lib/useNow';
+import { useUploadPopups } from '@/lib/useUploadPopups';
 import { getSession, useSession, type UploadSending } from '@/state/session';
 import { spacing } from '@/theme';
 
 const u = strings.upload;
-
-/** The open rename popup: which queued file. */
-type Rename = { fileId: string; fileName: string };
-
-const goHome = () => router.dismissTo('/home');
+const f = strings.ui.fileList;
 
 export default function Upload() {
   const testState = useScreenState(UploadState);
@@ -62,18 +50,18 @@ export default function Upload() {
   const [mockQueue, setMockQueue] = useState<QueuedFile[]>(first?.queue ?? []);
   const storeQueue = useSession((s) => s.uploadQueue);
   const storeSending = useSession((s) => s.uploadSending);
-  const outcome = useSession((s) => s.uploadOutcome);
   const queue = first ? mockQueue : storeQueue;
   const setQueue = first ? setMockQueue : getSession().setUploadQueue;
   const sending = first ? first.sending : storeSending;
-  // A pick problem or a look's popup first; otherwise how the last send ended.
-  const [pickPopup, setPickPopup] = useState<UploadPopup | null>(first?.popup ?? null);
-  const popup = pickPopup ?? (outcome && !first ? outcomePopup(outcome) : null);
+  const { popup, showPickPopup, closePopup, rename, openRename, closeRename, submitRename } = useUploadPopups({
+    look: first,
+    queue,
+    setQueue,
+  });
   // Home's check once when the screen opens, "Checking…" held a moment; a look skips it.
   const { connection } = useConnection(!!first);
   const [query, setQuery] = useState('');
   const now = useNow();
-  const [rename, setRename] = useState<Rename | null>(first?.rename ?? null);
 
   // Leaving the screen (Yes, ✕, the taskbar, Android Back) drops failed files; a running
   // send's waiting and sending files stay (the Back note). A look never touches the store.
@@ -89,41 +77,6 @@ export default function Upload() {
     }, [first]),
   );
 
-  // Leaving Upload closes the rename popup, in every look: the taskbar opens Properties over
-  // this screen, which stays mounted, so coming back would show it again (1090, Rename).
-  useFocusEffect(useCallback(() => () => setRename(null), []));
-
-  const closePopup = useCallback(() => {
-    // No pick popup open: the one showing is the send's outcome.
-    if (pickPopup) setPickPopup(null);
-    else getSession().setUploadOutcome(null);
-  }, [pickPopup]);
-
-  // Android Back closes a popup first (Dialog notes, 2010): the rename popup, else the Dialog.
-  // (They're never open together: a send can't start or end while renaming.)
-  useEffect(() => {
-    if (!popup && !rename) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (rename) setRename(null);
-      else closePopup();
-      return true;
-    });
-    return () => sub.remove();
-  }, [popup, rename, closePopup]);
-
-  // FileList makes only queued rows tappable, and none while a send runs (it would send the
-  // old name: onPressRow is off then).
-  const openRename = (fileId: string) => {
-    const file = queue.find((f) => f.id === fileId);
-    if (file) setRename({ fileId, fileName: file.name });
-  };
-  // OK: the new name goes into the queue (store, or a look's mock queue); nothing is sent.
-  const submitRename = (stem: string) => {
-    if (!rename) return;
-    setQueue((q) => renameQueued(q, rename.fileId, stem));
-    setRename(null);
-  };
-
   const add = async () => {
     try {
       // The picker's own content:// links, not cache copies: in Expo Go, expo-file-system can't
@@ -132,9 +85,9 @@ export default function Upload() {
       if (result.canceled) return;
       const added = addPicked(queue, result.assets);
       setQueue(added.queue);
-      setPickPopup(pickProblem(added));
+      showPickPopup(pickProblem(added));
     } catch {
-      setPickPopup({ kind: 'error', message: u.pickError });
+      showPickPopup({ kind: 'error', message: u.pickError });
     }
   };
 
@@ -144,12 +97,8 @@ export default function Upload() {
   const hasFailed = !sending && queue.some((file) => file.status === 'failed');
 
   const rows = filterQueue(queue, query);
-  const emptyText = queue.length === 0 ? u.empty : u.noMatch(query.trim());
-  const status: StatusSegment[] = [
-    connectionSegment(connection),
-    { text: sendingText(sending) ?? u.fileCount(queue.length) },
-    { text: formatTime(now) },
-  ];
+  const emptyText = queue.length === 0 ? u.empty : f.noMatch(query.trim());
+  const status = statusSegments(connection, sendingText(sending) ?? f.fileCount(queue.length));
 
   return (
     <View style={styles.screen}>
@@ -165,21 +114,15 @@ export default function Upload() {
           {sending ? (
             <Gif slot="sending" size="small" testID="upload-sending-gif" />
           ) : (
-            <TextField
-              label={u.search}
-              labelHidden
-              placeholder={u.search}
-              value={query}
-              onChangeText={setQuery}
-              icon={<Icon name="search" size="start" />}
-            />
+            <SearchField value={query} onChangeText={setQuery} testID="upload-search" />
           )}
           <FileList
             variant="upload"
             files={rows}
             onRemove={(id) => setQueue((q) => removeFile(q, id))}
+            // Only queued rows are tappable, and none while a send runs (it would send the old name).
             onPressRow={sending ? undefined : openRename}
-            rowHint={u.rowHint}
+            rowHint={f.rowHint}
             emptyText={emptyText}
             testID="upload-list"
           />
@@ -206,7 +149,7 @@ export default function Upload() {
               <Button label={sending ? u.sending : u.upload} onPress={() => void sendQueue()} disabled={!canUpload} />
             </View>
           )}
-          <StatusBar segments={status} testID="upload-status" />
+          <StatusBar segments={status} time={formatTime(now)} testID="upload-status" />
         </Window>
 
         <ConfirmWindow
@@ -225,7 +168,7 @@ export default function Upload() {
           key={rename.fileId}
           fileName={rename.fileName}
           onSubmit={submitRename}
-          onCancel={() => setRename(null)}
+          onCancel={closeRename}
           testID="upload-rename"
         />
       ) : null}

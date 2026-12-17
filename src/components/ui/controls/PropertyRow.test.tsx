@@ -30,11 +30,6 @@ test('no dot by default', async () => {
   expect(screen.queryByTestId('row-dot', HIDDEN)).toBeNull();
 });
 
-test('disabled tone greys label and value', async () => {
-  await render(<PropertyRow label="App" value="x" tone="disabled" />);
-  expect(StyleSheet.flatten(screen.getByText('x', HIDDEN).props.style).color).toBe(colors.disabled);
-});
-
 test('an action sits on the row, outside the read-out stop', async () => {
   await render(<PropertyRow label="Name" value="DESKTOP-01" action={<RNText>act</RNText>} />);
   expect(screen.getByText('act')).toBeTruthy();

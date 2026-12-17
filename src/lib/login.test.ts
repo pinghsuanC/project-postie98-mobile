@@ -59,6 +59,11 @@ describe('logIn', () => {
 });
 
 describe('startSession', () => {
+  it('checks the brand-new token without logging in again on a 401 (start-up decides, 1010)', async () => {
+    await startSession({ deviceId: 'dev-1', userName: 'Alex' }, 'token-1');
+    expect(getMe).toHaveBeenCalledWith({ renew: false });
+  });
+
   it('keeps the token, checks it with /auth/me and sets the identity with the server name', async () => {
     let tokenDuringMe: string | null = null;
     jest.mocked(getMe).mockImplementation(async () => {

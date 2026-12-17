@@ -3,7 +3,7 @@
 // the screen; it never throws. Nothing is forgotten unless the server has let the phone go.
 import { setCloudflareAccess } from '@/api/apiHeaders';
 import { unregisterDevice } from '@/api/auth';
-import { ApiError, CloudflareRefusedError, detailText } from '@/api/client';
+import { classifyError, type ServerFailure } from '@/lib/serverError';
 import { resetServerConfigDone } from '@/lib/serverConfig';
 import { clearCloudflareAccess, clearDevice } from '@/lib/storage';
 import { getSession } from '@/state/session';
@@ -15,14 +15,18 @@ export type UnregisterOutcome =
   | { kind: 'filesWaiting' }
   /** No usable answer (network, timeout, 5xx, no server URL). Nothing changed. */
   | { kind: 'unreachable' }
-  /** Any other refusal (401, 422, Cloudflare). Nothing changed. */
+  /** Cloudflare Access turned the phone away (1100). Nothing changed. */
+  | { kind: 'refused' }
+  /** Any other refusal (401, 422). Nothing changed. */
   | { kind: 'rejected'; status: number; detail?: string };
 
 export async function unregisterPhone(): Promise<UnregisterOutcome> {
   try {
     await unregisterDevice();
   } catch (error) {
-    if (!isAlreadyRevoked(error)) return failureOf(error);
+    const failure = classifyError(error);
+    // The server's own 403 (already revoked) lets the phone go too. Cloudflare's is `cloudflare`.
+    if (!(failure.kind === 'status' && failure.status === 403)) return outcomeOf(failure);
   }
   await forgetEverything();
   return { kind: 'done' };
@@ -40,14 +44,16 @@ async function forgetEverything(): Promise<void> {
   resetServerConfigDone();
 }
 
-/** The server's own 403 (revoked). A Cloudflare refusal is also a 403, but isn't the server's. */
-function isAlreadyRevoked(error: unknown): boolean {
-  return error instanceof ApiError && !(error instanceof CloudflareRefusedError) && error.status === 403;
-}
-
-function failureOf(error: unknown): UnregisterOutcome {
-  if (!(error instanceof ApiError) || error.status >= 500) return { kind: 'unreachable' };
-  if (error.status === 409) return { kind: 'filesWaiting' };
-  const detail = detailText(error.detail);
-  return detail === undefined ? { kind: 'rejected', status: error.status } : { kind: 'rejected', status: error.status, detail };
+function outcomeOf(failure: ServerFailure): UnregisterOutcome {
+  switch (failure.kind) {
+    case 'unreachable':
+      return { kind: 'unreachable' };
+    case 'cloudflare':
+      return { kind: 'refused' };
+    case 'status':
+      if (failure.status === 409) return { kind: 'filesWaiting' };
+      return failure.detail === undefined
+        ? { kind: 'rejected', status: failure.status }
+        : { kind: 'rejected', status: failure.status, detail: failure.detail };
+  }
 }

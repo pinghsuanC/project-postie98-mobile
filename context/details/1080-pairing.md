@@ -1,6 +1,6 @@
 # 1080: Pairing
 
-Accepted, implemented · 2026-11-17 · updated 2026-11-19 (step 2: claim the code, then Home; asking again after a refusal, Open settings, Open camera's width) · updated 2026-11-22 (step 1 is the shared `QrScanStep`, also used by the server config, [1100](1100-server-config.md)) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-17 · updated 2026-11-19 (step 2: claim the code, then Home; asking again after a refusal, Open settings, Open camera's width) · updated 2026-11-22 (step 1 is the shared `QrScanStep`, also used by the server config, [1100](1100-server-config.md)) · updated 2026-12-16 (a claim that answers after you left step 2; camera texts, a 401) · Part of [1000 App](1000-app.md)
 
 Pairing connects this phone to the user's PC: the PC shows a QR code holding a pairing code
 (`{ "pairing_token": "..." }`), the phone scans it and claims it on the server (`POST /pairing-request/claim`), which
@@ -13,7 +13,7 @@ Since 2026-11-22 step 1 is a thin screen around the shared `QrScanStep`
 (`components/pairing/`, [2010](2010-components.md)), which the server config (1100) uses too:
 the looks, permission order and errors below are that component's. Step 1 gives it Pairing's
 text, its ✕, and what a scanned code does (`pairingTokenFrom`). The camera texts are
-`strings.qrScan`, spread into `strings.pairing`. The test IDs are `pairing-start`,
+`strings.qrScan`, read by `QrScanStep` itself. The test IDs are `pairing-start`,
 `pairing-open-camera`, `pairing-note`, `pairing-error`.
 
 Opened from Home – unpaired ("I want to connect to my PC"). Four looks:
@@ -107,14 +107,18 @@ stretches to its window's width, never had it. See the Button note in 2010.
   `atLeast()` in `lib/wait.ts`, as Home holds "Checking…"), for success and failure alike: a
   fast claim made step 2 flash by (decided 2026-11-19). A slower claim isn't held longer.
 - **Paired**: `pairedWith` = `{ pcName, deviceId }` from `paired_with`, then
-  `router.dismissTo('/home')`: back to the Home under Pairing, or Home when there is none.
+  `goHome()` (`lib/navigation.ts`, `router.dismissTo('/home')`): back to the Home under Pairing, or Home when there is none.
   That Home checked before pairing and found no PC, so `useConnection` shows "paired" when the
   check said "unpaired" but the session now has a paired PC (no second check, no flash of
-  "Checking…"). Upload and Server status read the same hook.
+  "Checking…"). Upload, Server status and Properties read the same hook.
 - **Any failure** (404 invalid / expired / used code, 409 this phone or that PC already
-  paired, 401, 403, 5xx, no answer): the one message, decided 2026-11-19 (the prototype's).
+  paired, 401 (after logging in again fails, 1010), 403, 5xx, no answer): the one message, decided 2026-11-19 (the prototype's).
   Back returns to step 1 (`router.back()`, or step 1 when there's nothing behind), where Open
   camera reads a new code. Android Back does the same through the Pairing stack.
+- **Left before the answer** (decided 2026-12-16): Back still leaves step 2 while the claim
+  waits (not held). The claim isn't cancelled: paired, `pairedWith` is still set, silently, and
+  the app stays where you are (Home shows Connected when you get there); failed, nothing is
+  shown. A `mounted` ref, set in its own effect, tells the answer whether step 2 is still there.
 - Opened with no code (e.g. from the testing menu or a link): the error at once, no call.
 - No Cancel while waiting yet (Future Features).
 

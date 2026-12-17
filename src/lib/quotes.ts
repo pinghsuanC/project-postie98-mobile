@@ -1,6 +1,6 @@
 // Quote of the day (context/details/1060): one quote from assets/quotes.json per calendar day,
 // in list order. No server route.
-import { localDayNumber } from '@/lib/greeting';
+import { localDayNumber } from '@/lib/date';
 import type { Quote } from '@/state/session';
 
 // Relative: jest-expo maps every `@/…` to src/, so `@/assets/…` doesn't resolve in Jest.

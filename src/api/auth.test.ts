@@ -1,5 +1,5 @@
 import { getMe, registerDevice, requestChallenge, unregisterDevice, verifyChallenge } from '@/api/auth';
-import { ApiError } from '@/api/client';
+import { ApiError, setSessionRenewer } from '@/api/client';
 import { getSession } from '@/state/session';
 
 jest.mock('@/constants/config', () => ({
@@ -97,6 +97,29 @@ describe('getMe', () => {
   it.each([401, 403, 422])('throws ApiError on %i', async (status) => {
     respond(status, { detail: 'x' });
     await expect(getMe()).rejects.toMatchObject({ status });
+  });
+});
+
+describe('getMe and logging in again (1010)', () => {
+  const renew = jest.fn(async () => true);
+  beforeEach(() => {
+    renew.mockClear();
+    setSessionRenewer(renew);
+  });
+  afterEach(() => setSessionRenewer(null));
+
+  it('by default a 401 logs in again', async () => {
+    respond(401, { detail: 'Invalid or expired session' });
+    respond(200, { message: 'ok', data: { device_id: 'dev-1', name: 'Pixel', platform: 'android' } });
+    await getMe();
+    expect(renew).toHaveBeenCalledTimes(1);
+  });
+
+  it('with { renew: false } a 401 is passed on without logging in again', async () => {
+    respond(401, { detail: 'Invalid or expired session' });
+    await expect(getMe({ renew: false })).rejects.toMatchObject({ status: 401 });
+    expect(renew).not.toHaveBeenCalled();
+    expect(getSession().sessionLost).toBe(false);
   });
 });
 

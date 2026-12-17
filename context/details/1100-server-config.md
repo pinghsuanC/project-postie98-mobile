@@ -1,6 +1,6 @@
 # 1100: Server config
 
-Accepted, implemented · 2026-11-22 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-22 · updated 2026-12-16 (one classifier and one message for a refusal after start-up; Back held while checking) · Part of [1000 App](1000-app.md)
 
 The deployed server sits behind a **Cloudflare Access** tunnel: Cloudflare answers every
 request (`/health` and `/auth/*` included) before the server does, unless it carries a
@@ -36,12 +36,14 @@ The desktop shows it as JSON, apart from the pairing QR code:
 `lib/startup.ts` returns `serverConfig`, and Landing does `router.replace('/update-server-config')`
 with no popup, when:
 
-1. no `device_id` is stored (a new phone, or one the server forgot), unless the config was
-   already done in this launch;
+1. no `device_id` is stored (a new phone, or one the server forgot);
 2. no Cloudflare values are stored and `CLOUDFLARE_ACCESS_REQUIRED` (`APP_ENV` isn't `local`:
    on local the phone talks to uvicorn directly);
 3. Cloudflare refused a start-up call: the `GET /health` every start-up now runs first, or
    challenge / verify / `/auth/me` after it.
+
+Conditions 1 and 2 don't apply once the config was already done in this launch; condition 3
+always does.
 
 It also shows after Delete registry from server ([1055](1055-unregister.md)): Properties
 resets the history to this screen, with the device, the Cloudflare values and the "done this
@@ -51,8 +53,17 @@ launch" flag all cleared.
 whose `reset()` start-up calls when the server forgot the phone). Without it a new phone would
 come straight back here after its scan, still having no `device_id`.
 
-A refusal after start-up (Home, Upload, Server status, Pairing step 2) still shows that
-screen's usual error; the next launch's `/health` catches it (decided 2026-11-22).
+Until 2026-12-16, a refusal after start-up (Home, Upload, Server status, Pairing step 2)
+showed that screen's usual error; the next launch's `/health` catches it (decided 2026-11-22).
+
+**Since 2026-12-16** the decision above stands (no navigation from a screen), but every flow
+sorts a failure the same way, through `lib/serverError.ts` `classifyError()`: `unreachable`
+(no answer, timeout, 5xx, no server URL, storage), `cloudflare` (`CloudflareRefusedError`) or
+`status` (the server's own answer, with its detail as text). Start-up maps `cloudflare` to Server
+config as before. Register, Unregister and a rename get a `refused` outcome and Home's check a
+`refused` result, all showing one message, `strings.serverAccess.refused`: "Your server turned this phone away. Close and reopen the app to scan its code again." Before, Register,
+Unregister and a rename showed "refused (403)" and Home "Can't reach your server". Upload and
+Pairing step 2 still show their own failure (a failed send, the claim error).
 
 ## The screen
 
@@ -61,7 +72,8 @@ same camera-permission order, camera window and errors, with its own text (`stri
 balloon "Let's connect!", window "Connect to the server", the "Don't share" warning, the prompt
 "Scan the code on the desktop if you want to join the server.", and a footnote. The ✕ is drawn
 but off, and Android Back on the start look does nothing (`holdBack`): the app can't start
-without a working server. Back still closes the camera and popups.
+without a working server. Back still closes the camera and popups. While the check runs,
+the scan is gone and Back does nothing too (`useHoldBack`, 2010).
 
 After a valid scan:
 

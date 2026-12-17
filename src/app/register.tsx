@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Dialog, Gif, Text, TextField, Window } from '@/components/ui';
 import { NAME_MAX_LENGTH, REGISTERED_REDIRECT_MS } from '@/constants/config';
@@ -9,6 +9,7 @@ import { strings } from '@/constants/strings';
 import { cleanName } from '@/lib/names';
 import { registerPhone, validateNames, type RegisterStep } from '@/lib/register';
 import { useScreenState } from '@/lib/screenState';
+import { usePopupBack } from '@/lib/usePopupBack';
 import { sizes, spacing, type TextTone } from '@/theme';
 
 // Register (context/details/1050): two names, then lib/register makes or reuses the key,
@@ -20,7 +21,13 @@ const t = strings.register;
 /** The line under the button. */
 type Status = { text: string; tone: TextTone } | null;
 
-type ErrorDialog = { kind: 'unreachable' } | { kind: 'rejected'; code: string | number; details?: string };
+type ErrorDialog = { kind: 'unreachable' } | { kind: 'refused' } | { kind: 'rejected'; code: string | number; details?: string };
+
+const DIALOG_MESSAGE: Record<ErrorDialog['kind'], string> = {
+  unreachable: t.unreachable,
+  refused: strings.serverAccess.refused,
+  rejected: t.serverError,
+};
 
 const STEP_TEXT: Record<RegisterStep, string> = {
   keys: t.creatingKeys,
@@ -74,7 +81,8 @@ export default function Register() {
         router.replace('/');
         return;
       case 'unreachable':
-        setDialog({ kind: 'unreachable' });
+      case 'refused':
+        setDialog({ kind: outcome.kind });
         return;
       case 'rejected':
         setDialog({ kind: 'rejected', code: outcome.status, details: outcome.detail });
@@ -97,14 +105,7 @@ export default function Register() {
   }, [registered]);
 
   // While a dialog is open, Android's Back closes it instead of leaving the screen (2010).
-  useEffect(() => {
-    if (!dialog) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeDialog();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [dialog, closeDialog]);
+  usePopupBack(!!dialog, closeDialog);
 
   return (
     <View style={styles.screen}>
@@ -153,7 +154,7 @@ export default function Register() {
       {dialog ? (
         <Dialog
           kind="error"
-          message={dialog.kind === 'unreachable' ? t.unreachable : t.serverError}
+          message={DIALOG_MESSAGE[dialog.kind]}
           code={dialog.kind === 'rejected' ? dialog.code : undefined}
           details={dialog.kind === 'rejected' ? dialog.details : undefined}
           primary={{ label: t.ok, onPress: closeDialog }}

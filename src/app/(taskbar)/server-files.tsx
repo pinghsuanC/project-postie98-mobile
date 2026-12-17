@@ -4,37 +4,37 @@
 // A tap on a file opens the rename popup (RenameDialog); its state, the request and the error
 // Dialog are in lib/useRenameFile.ts (1070, Rename). A testing-menu state shows a mock list
 // instead of calling the server.
-import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { getSentFiles } from '@/api/files';
 import type { SentFile } from '@/api/types';
-import { mockSentFiles } from '@/components/dev/mockSentFiles';
+import { mockSentFiles } from '@/lib/dev/mockSentFiles';
 import {
   Button,
   Dialog,
   FileList,
   Gif,
-  Icon,
   RenameDialog,
+  SearchField,
   StatusBar,
-  TextField,
   Window,
   type FileRow,
-  type StatusSegment,
 } from '@/components/ui';
 import { ServerFilesState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
 import { formatTime } from '@/lib/format';
 import { useScreenState } from '@/lib/screenState';
 import { matchesName } from '@/lib/search';
-import { connectionSegment, useConnection } from '@/lib/useConnection';
+import { goHome } from '@/lib/navigation';
+import { statusSegments } from '@/lib/statusSegments';
+import { useConnection } from '@/lib/useConnection';
 import { useNow } from '@/lib/useNow';
 import { useRenameFile } from '@/lib/useRenameFile';
 import { spacing } from '@/theme';
 
 const s = strings.serverFiles;
+const f = strings.ui.fileList;
 
 type Load = { kind: 'loading' } | { kind: 'failed' } | { kind: 'loaded'; files: SentFile[] };
 
@@ -45,8 +45,6 @@ const toRow = (file: SentFile): FileRow => ({
   createdAt: file.created_at,
   status: strings.format.fileStatus[file.status],
 });
-
-const goHome = () => router.dismissTo('/home');
 
 export default function ServerFiles() {
   const testState = useScreenState(ServerFilesState);
@@ -113,14 +111,10 @@ export default function ServerFiles() {
         ? s.loadError
         : files.length === 0
           ? s.empty
-          : s.noMatch(query.trim());
+          : f.noMatch(query.trim());
 
-  // As on Upload: connection · "N files" (once loaded) · the time.
-  const status: StatusSegment[] = [
-    connectionSegment(connection),
-    ...(load.kind === 'loaded' ? [{ text: s.fileCount(files.length) }] : []),
-    { text: formatTime(now) },
-  ];
+  // As on Upload: connection · "N files" (once loaded); the time goes after them (StatusBar `time`).
+  const status = statusSegments(connection, load.kind === 'loaded' ? f.fileCount(files.length) : null);
 
   return (
     <View style={styles.screen}>
@@ -133,27 +127,20 @@ export default function ServerFiles() {
       >
         <Gif slot="banner" size="large" testID="server-files-gif" />
         <Window title={s.title} onClose={goHome}>
-          <TextField
-            label={s.search}
-            labelHidden
-            placeholder={s.search}
-            value={query}
-            onChangeText={setQuery}
-            icon={<Icon name="search" size="start" />}
-          />
+          <SearchField value={query} onChangeText={setQuery} testID="server-files-search" />
           <FileList
             files={rows}
             emptyText={emptyText}
             now={now}
             onPressRow={openRename}
-            rowHint={s.rowHint}
+            rowHint={f.rowHint}
             testID="server-files-list"
           />
           <View style={styles.buttons}>
             {load.kind === 'failed' ? <Button label={s.retry} onPress={() => void retry()} /> : null}
             <Button label={s.back} onPress={goHome} />
           </View>
-          <StatusBar segments={status} testID="server-files-status" />
+          <StatusBar segments={status} time={formatTime(now)} testID="server-files-status" />
         </Window>
       </ScrollView>
       {rename ? (

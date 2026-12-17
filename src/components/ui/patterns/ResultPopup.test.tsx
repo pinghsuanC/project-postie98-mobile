@@ -19,7 +19,7 @@ test('its title-bar buttons are all disabled', async () => {
   await render(<ResultPopup title="T" slot="welcome" message="m" />);
   const { minimize, maximize, close } = strings.ui.titleBar;
   for (const name of [minimize, maximize, close]) {
-    expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByRole('button', { name, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
   }
 });
 
@@ -48,4 +48,9 @@ test('without an offset it sits flush with the right edge', async () => {
   await render(<ResultPopup title="T" slot="welcome" message="m" testID="p" />);
   expect(flat('p').right).toBe(0);
   expect(flat('p-body').paddingRight).toBe(spacing.lg);
+});
+
+test('the message is a polite live region, so the outcome is heard when the popup appears (Part 4)', async () => {
+  await render(<ResultPopup title="T" slot="welcome" message="Welcome back" />);
+  expect(screen.getByText('Welcome back').props.accessibilityLiveRegion).toBe('polite');
 });

@@ -53,7 +53,7 @@ test('an enabled secondary button calls its handler', async () => {
 test("can't be closed: every title-bar button is disabled", async () => {
   await renderUpload();
   for (const name of [minimize, maximize, close]) {
-    expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByRole('button', { name, includeHiddenElements: true }).props.accessibilityState).toMatchObject({ disabled: true });
   }
 });
 

@@ -242,7 +242,7 @@ describe('connected (check: paired)', () => {
   test("No is disabled, and the Upload window can't be closed", async () => {
     expect(screen.getByRole('button', { name: h.no }).props.accessibilityState).toMatchObject({ disabled: true });
     const upload = screen.getByTestId('home-upload');
-    expect(within(upload).getByRole('button', { name: strings.ui.titleBar.close }).props.accessibilityState).toMatchObject({
+    expect(within(upload).getByRole('button', { name: strings.ui.titleBar.close, includeHiddenElements: true }).props.accessibilityState).toMatchObject({
       disabled: true,
     });
   });
@@ -270,6 +270,27 @@ describe("can't reach (check: serverError)", () => {
     expect(screen).toHavePathname('/home');
     await check.resolve('paired');
     expect(screen.getByText(h.serverConnected)).toBeTruthy();
+  });
+});
+
+describe('Cloudflare refused (check: refused)', () => {
+  beforeEach(async () => {
+    mockCheck.mockResolvedValue('refused');
+    await openHome();
+  });
+
+  test('its own title, the shared message in red, Retry, Upload window', async () => {
+    expect(screen.getByText(h.titleRefused)).toBeTruthy();
+    expect(colorOf(strings.serverAccess.refused)).toBe(tones.error);
+    expect(screen.getByRole('button', { name: h.retry })).toBeTruthy();
+    expect(screen.queryByText(h.titleServerError)).toBeNull();
+    expect(screen.getByText(h.uploadPrompt)).toBeTruthy();
+  });
+
+  test('Retry checks again', async () => {
+    mockCheck.mockResolvedValue('paired');
+    await press(h.retry);
+    expect(mockCheck).toHaveBeenCalledTimes(2);
   });
 });
 

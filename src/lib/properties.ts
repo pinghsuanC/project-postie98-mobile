@@ -2,9 +2,9 @@
 // Unknown when the thing exists but isn't known, N/A when it doesn't exist.
 import Constants from 'expo-constants';
 
-import type { StatusSegment } from '@/components/ui';
 import { apiBaseUrl } from '@/constants/config';
 import { strings } from '@/constants/strings';
+import { connectionSegment, type StatusSegment } from '@/lib/statusSegments';
 import type { Connection } from '@/lib/useConnection';
 
 const p = strings.properties;
@@ -13,7 +13,7 @@ const c = strings.connection;
 /** How many characters of the device ID stay visible at each end. */
 const ID_HEAD = 5;
 const ID_TAIL = 3;
-const ID_MASK = '***';
+const ID_MASK = p.idMask;
 
 /** `3f9a7***c5a`: enough to recognise the device, never the whole ID on screen. */
 export function maskDeviceId(id: string): string {
@@ -46,15 +46,8 @@ export function serverAddress(): string | null {
  */
 export function serverStatus(registered: boolean, connection: Connection): StatusSegment {
   if (!registered) return { text: c.notConnected, dot: false };
-  switch (connection) {
-    case 'checking':
-      return { text: c.checking, dot: false };
-    case 'paired':
-    case 'unpaired':
-      return { text: c.connected, dot: true };
-    case 'serverError':
-      return { text: c.serverError, dot: false };
-  }
+  // The status bars' segment, except that a server answering an unpaired phone is Connected.
+  return connectionSegment(connection === 'unpaired' ? 'paired' : connection);
 }
 
 /** The app's name and version from app.json, through expo-constants. */

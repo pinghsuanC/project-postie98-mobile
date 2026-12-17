@@ -1,6 +1,6 @@
 // Server request and response shapes (the server repo's API.md). snake_case, exactly as the
 // server's Pydantic models name them: a mismatch is a 422.
-import type { FileStatus } from '@/constants/enums';
+import type { FileStatus, Platform } from '@/constants/enums';
 
 /** Every successful response: `{ message, data }`. */
 export type Envelope<T> = { message: string; data: T };
@@ -19,7 +19,7 @@ export type VerifyChallengeData = { token: string };
 
 export type RegisterRequest = {
   name: string;
-  platform: 'android';
+  platform: typeof Platform.ANDROID;
   public_key: string;
   fingerprint: string;
 };

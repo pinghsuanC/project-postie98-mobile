@@ -4,7 +4,7 @@
 //   status left out when missing). With `onPressRow`, each row is a button (Server status
 //   opens its rename popup, 1070).
 // - upload: one line per file, name and size, then by status: a ✕ (queued), the percent in a
-//   fixed-width box (sending), "Waiting", or "Failed" in the error tone. With `onPressRow`, a
+//   box with a minimum width (sending), "Waiting", or "Failed" in the error tone. With `onPressRow`, a
 //   queued row's name and size are a button (Upload opens its rename popup, 1090); the ✕ stays
 //   its own button.
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -114,7 +114,7 @@ export function FileList(props: ServerProps | UploadProps) {
   );
 }
 
-const u = strings.upload;
+const u = strings.ui.fileList;
 
 function UploadFileRow({
   file,
@@ -141,7 +141,8 @@ function UploadFileRow({
       </View>
       <Text tone="muted">{size}</Text>
       {file.status === 'sending' ? (
-        // A fixed width, so the size beside it doesn't move as 9% becomes 10% and 100%.
+        // A minimum width, so the size beside it doesn't move as 9% becomes 10% and 100%;
+        // larger system text grows the box rather than wrapping the percent.
         <View testID="upload-row-percent" style={styles.percent}>
           <Text align="right">{statusText}</Text>
         </View>
@@ -198,6 +199,6 @@ const styles = StyleSheet.create({
   uploadRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   uploadInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { flex: 1 },
-  percent: { width: sizes.uploadRowPercent },
+  percent: { minWidth: sizes.uploadRowPercent },
   remove: { padding: spacing.xs },
 });

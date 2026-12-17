@@ -274,6 +274,15 @@ describe('rejected', () => {
   });
 });
 
+describe('refused: Cloudflare Access turned the phone away (1100)', () => {
+  it.each([401, 403])('a %i without the server detail → refused, nothing saved but the key', async (status) => {
+    reply('/auth/register', { status });
+    await expect(registerPhone(NAMES)).resolves.toEqual({ kind: 'refused' });
+    await expect(getDevice()).resolves.toBeNull();
+    expect(paths()).toEqual(['/auth/register']);
+  });
+});
+
 describe('after an error', () => {
   it.each<[string, Reply]>([
     ['unreachable', 'network'],

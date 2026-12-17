@@ -1,12 +1,11 @@
-// Properties (context/details/1110): a read-only sheet of the user, this phone, the paired PC,
-// the file server and the app. The server's status comes from the same connection check as
-// Server status; a phone that isn't registered skips it. Unpair and Storage aren't built yet:
-// greyed out with "Soon to come". Delete registry from server (context/details/1055) asks first,
-// then unregisters and goes to the server-config screen. The testing menu's not-paired look
-// shows the prototype's Unknown / N/A sheet without checking.
-import { router } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
+// Properties (context/details/1110): a read-only sheet of the user, this phone, the paired PC, the
+// file server and the app. The server's status comes from the same connection check as Server
+// status; a phone that isn't registered skips it. Unpair and Storage aren't built yet: Unpair is
+// greyed out; Storage is greyed out with "Soon to come". Delete registry from server
+// (context/details/1055) asks first, then unregisters and goes to the server-config screen. The
+// testing menu's not-paired look shows the prototype's Unknown / N/A sheet without checking.
+import { useCallback, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button, Dialog, GroupBox, ProgressBar, PropertyRow, Text, Window } from '@/components/ui';
 import { STORAGE_LIMIT_GB } from '@/constants/config';
@@ -22,8 +21,10 @@ import {
 } from '@/lib/properties';
 import { useScreenState } from '@/lib/screenState';
 import { unregisterPhone, type UnregisterOutcome } from '@/lib/unregister';
+import { goBackOr } from '@/lib/navigation';
 import { useResetHistory } from '@/lib/useResetHistory';
 import { useConnection } from '@/lib/useConnection';
+import { usePopupBack } from '@/lib/usePopupBack';
 import { useSession } from '@/state/session';
 import { spacing } from '@/theme';
 
@@ -34,7 +35,7 @@ const u = p.unregister;
 type UnregisterDialog = { kind: 'confirm'; sending: boolean } | Exclude<UnregisterOutcome, { kind: 'done' }>;
 
 /** Back to where Properties was opened from; Home when there's nothing behind it. */
-const goBack = () => (router.canGoBack() ? router.back() : router.replace('/home'));
+const goBack = () => goBackOr('/home');
 
 export default function Properties() {
   const testState = useScreenState(PropertiesState);
@@ -114,7 +115,8 @@ export default function Properties() {
           </View>
         </Window>
       </ScrollView>
-      {dialog ? <UnregisterPopup dialog={dialog} onConfirm={confirm} onClose={closeDialog} /> : null}
+      {/* A new Dialog per outcome (`key`), so its focus effect runs and TalkBack reads the error. */}
+      {dialog ? <UnregisterPopup key={dialog.kind} dialog={dialog} onConfirm={confirm} onClose={closeDialog} /> : null}
     </View>
   );
 }
@@ -151,14 +153,7 @@ function useUnregisterDialog() {
   }, [resetTo]);
 
   // While a dialog is open, Android's Back closes it (or, while sending, does nothing).
-  useEffect(() => {
-    if (!dialog) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      closeDialog();
-      return true;
-    });
-    return () => subscription.remove();
-  }, [dialog, closeDialog]);
+  usePopupBack(!!dialog, closeDialog);
 
   return { dialog, openConfirm, closeDialog, confirm };
 }
@@ -192,6 +187,8 @@ function UnregisterPopup({
       return <Dialog kind="error" message={u.filesWaiting} primary={ok} testID={testID} />;
     case 'unreachable':
       return <Dialog kind="error" message={u.unreachable} primary={ok} testID={testID} />;
+    case 'refused':
+      return <Dialog kind="error" message={strings.serverAccess.refused} primary={ok} testID={testID} />;
     case 'rejected':
       return (
         <Dialog

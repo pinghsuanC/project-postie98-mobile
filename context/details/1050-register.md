@@ -1,6 +1,6 @@
 # 1050: Register
 
-Accepted, implemented · 2026-11-16 · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-16 · updated 2026-12-16 (Cloudflare refusal: its own message, 1100; the 409 note, 1010 Can't sign in) · Part of [1000 App](1000-app.md)
 
 The first-launch screen (`/register`): the user names themself and the phone, and the app
 registers the phone with the server, saves it and logs in. Storage and session rules are in
@@ -26,10 +26,11 @@ fields + button disabled
 "Registering…"     POST /auth/register { name: device name, platform: "android",
                                          public_key: PEM, fingerprint: SHA-256 of Android ID }
  ├─ network, timeout, 5xx, no server URL, storage error ─→ unreachable dialog  (nothing saved)
+ ├─ Cloudflare refused (1100) ────────────────────────────→ refused dialog (nothing saved)
  ├─ any 4xx (400, 409, 422) ─────────────────────────────→ server-error dialog (nothing saved)
  └─ device_id → saveDevice { deviceId, userName, deviceName } → session identity
      log in (lib/login.ts, shared with start-up): challenge → sign → verify → /auth/me
-     ├─ any failure ─→ router.replace('/')   Landing logs in again (Welcome or Retry)
+     ├─ any failure ─→ router.replace('/')   Landing logs in again (Welcome, Can't sign in or Retry)
      └─ "Registered!" (success green) → 700 ms (REGISTERED_REDIRECT_MS) → router.replace('/home')
 ```
 
@@ -37,13 +38,17 @@ fields + button disabled
   dialog closes), because the `busy` state only disables the button after the next render:
   two quick taps would otherwise make two keys on a first launch and could save one call's
   key with the other's `device_id`.
-- `registerPhone` never throws; it returns `registered` · `loginFailed` · `unreachable` ·
+- `registerPhone` never throws; it returns `registered` · `loginFailed` · `unreachable` · `refused` ·
   `rejected { status, detail }` and reports its steps (`keys`, `registering`) by callback.
 - **A failed log-in goes to Landing, not back to the form** (decided 2026-11-16). The
   device is saved and its key is on the server, so registering again would send the same
   key and get a 409.
 - **A 409 is not retried** with a new key (decided 2026-11-15): it shows the server-error
-  dialog.
+  dialog. Since 2026-12-16 start-up no longer sends a phone whose sign-in was refused (401)
+  here (1010), so that case no longer hits this 409. Other start-up paths still reach Register
+  with the stored device and key: a 403 (revoked) or 422 from challenge or verify, and any 4xx
+  from `/auth/me`. A revoked device whose key the server still holds would get 409 on every
+  try (open question in `context/tracker/open-decisions.md`, Start-up).
 - A key made before an error stays saved: the next press reuses it. After an unregister,
   `clearDevice()` deletes the key, so Register makes a new one (1010).
 
@@ -54,9 +59,10 @@ fields + button disabled
 | Outcome | Message | Code box |
 |---|---|---|
 | unreachable | "Couldn't reach your server, so this phone wasn't registered. Make sure the server is running, then try again." | none |
+| refused (Cloudflare Access, 1100) | "Your server turned this phone away. Close and reopen the app to scan its code again." | none |
 | rejected | "The server couldn't register this phone." | Code = status; Details = `detailText(detail)` (`api/client.ts`: a 422 list becomes `field: message` lines) |
 
-- OK, ✕ or Android Back (`BackHandler`, only while the dialog is open) closes it,
+- OK, ✕ or Android Back (`usePopupBack`, only while the dialog is open and Register is in focus) closes it,
   re-enables the form and clears the status. The names typed stay.
 - While it's open, the form's `ScrollView` has `importantForAccessibility="no-hide-descendants"`
   so TalkBack stays in the dialog (2010 "Dialog and screen readers").

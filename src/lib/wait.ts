@@ -1,5 +1,5 @@
-// Short waits that keep a busy look on screen (context/details/1060, 1090): on a fast network
-// "Checking…" and "Preparing…" would otherwise flash by.
+// Short waits that keep a busy look on screen (context/details/1060, 1080, 1090, 1100): on a
+// fast network "Checking…", "Waiting…" and "Preparing…" would otherwise flash by.
 
 /**
  * Settle with `promise`'s own result (value or rejection), but never before `ms` has passed.

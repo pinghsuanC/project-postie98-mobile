@@ -9,7 +9,7 @@ import { layers } from '@/theme';
 
 import { RenameDialog } from './RenameDialog';
 
-const r = strings.serverFiles.rename;
+const r = strings.ui.renameDialog;
 
 type Props = Partial<Parameters<typeof RenameDialog>[0]>;
 
@@ -132,7 +132,7 @@ describe('busy (while the server renames)', () => {
     expect(field().props.editable).toBe(false);
     expect(isDisabled(okButton())).toBe(true);
     expect(isDisabled(screen.getByRole('button', { name: r.cancel }))).toBe(true);
-    await fireEvent.press(screen.getByRole('button', { name: strings.ui.titleBar.close }));
+    await fireEvent.press(screen.getByRole('button', { name: strings.ui.titleBar.close, includeHiddenElements: true }));
     expect(onCancel).not.toHaveBeenCalled();
     expect(onSubmit).not.toHaveBeenCalled();
   });
@@ -145,13 +145,25 @@ describe('busy (while the server renames)', () => {
 
 describe('error', () => {
   test('shows under the field, and the field stays editable', async () => {
-    await open({ error: r.badName });
-    expect(screen.getByText(r.badName)).toBeTruthy();
+    await open({ error: strings.serverFiles.rename.badName });
+    expect(screen.getByText(strings.serverFiles.rename.badName)).toBeTruthy();
     expect(field().props.editable).toBe(true);
   });
 
   test('no error: no error line', async () => {
     await open();
     expect(screen.queryByTestId('rename-error')).toBeNull();
+  });
+});
+
+describe('screen readers hear what changes (Part 4)', () => {
+  test('the error line is a polite live region', async () => {
+    await open({ error: strings.serverFiles.rename.badName });
+    expect(screen.getByText(strings.serverFiles.rename.badName).props.accessibilityLiveRegion).toBe('polite');
+  });
+
+  test('"Renaming…" is a polite live region', async () => {
+    await open({ busy: true });
+    expect(screen.getByText(r.busy).props.accessibilityLiveRegion).toBe('polite');
   });
 });

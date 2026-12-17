@@ -1,6 +1,8 @@
 // App configuration (context/details/1010, 1020). The only file that reads process.env.
 // Every EXPO_PUBLIC_ value is public: anyone with the APK can read it. Never put a secret here.
 
+import { Platform } from '@/constants/enums';
+
 const APP_ENVS = ['local', 'dev', 'prod'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
 
@@ -65,7 +67,7 @@ export const UPLOAD_STALL_TIMEOUT_MS = 30_000;
 export const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 
 /** The `platform` this app registers as. */
-export const DEVICE_PLATFORM = 'android';
+export const DEVICE_PLATFORM = Platform.ANDROID;
 
 /** A request with no answer after this long counts as "server unreachable". */
 export const REQUEST_TIMEOUT_MS = 10_000;
@@ -80,8 +82,9 @@ export const NAME_MAX_LENGTH = 20;
 export const REGISTERED_REDIRECT_MS = 700;
 
 /**
- * Shortest time "Checking…" stays on screen on Home, Upload and Server status, so a fast answer
- * doesn't flash by (lib/useConnection.ts; 1060, 1070, 1090).
+ * Shortest time a "Checking…" look stays on screen (the connection check on Home, Upload, Server
+ * status and Properties, lib/useConnection.ts; Server config's check), so a fast answer doesn't
+ * flash by (1060, 1070, 1090, 1100, 1110).
  */
 export const MIN_CHECKING_MS = 800;
 
@@ -94,7 +97,10 @@ export const MIN_PAIRING_WAIT_MS = 2000;
 /** Shortest time Upload's "Preparing…" stays before the first file goes (1090). */
 export const MIN_PREPARING_MS = 600;
 
-/** Locale for dates shown in the app (Home's date line). Text itself is in strings.ts. */
+/**
+ * Locale for dates and times shown in the app (Home's date line, file lists, status bars).
+ * Text itself is in strings.ts.
+ */
 export const DATE_LOCALE = 'en-US';
 
 /** How often Home re-reads the clock, so its greeting, date and quote stay current. */

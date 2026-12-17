@@ -1,6 +1,6 @@
 # 1110: Properties
 
-Accepted, implemented · 2026-11-28 · updated 2026-12-13 (Delete registry from server works, [1055](1055-unregister.md)) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-28 · updated 2026-12-13 (Delete registry from server works, [1055](1055-unregister.md)) · updated 2026-12-16 (Server refused; the Delete registry error is announced) · Part of [1000 App](1000-app.md)
 
 The Properties screen (`/properties`), opened from the taskbar's Properties button. A sheet
 of what the phone already knows, plus Delete registry from server (`POST /auth/unregister`,
@@ -38,13 +38,15 @@ link). _ and ▫ are off.
 - **Server** is the file server, not the PC. **Address** is `EXPO_PUBLIC_API_BASE_URL` from
   `.env` as set (through `apiBaseUrl()`, trailing slash dropped); Unknown when unset.
   **Status** reuses Server status's `useConnection` hook (`GET /auth/me`, then
-  `GET /devices/paired`), not `GET /health`:
+  `GET /devices/paired`), not `GET /health`, and its `connectionSegment` (2026-12-16), with
+  two differences: not registered is Not connected, and not paired is Connected:
 
   | Phone | Status |
   |---|---|
   | Not registered (no `deviceId`) | Not connected; the check doesn't run |
   | Check running | Checking… |
   | Logged in, paired or not | Connected + green dot |
+  | Cloudflare refused (1100) | Server refused |
   | Check failed | Can't reach server |
 
   `/health` only says the server is up; this check also proves the session works, which is
@@ -60,4 +62,4 @@ link). _ and ▫ are off.
 
 ## Not built yet
 
-Unpair (Future Features), real storage numbers, font licence credits under About (2020).
+Unpair (not planned yet), real storage numbers, font licence credits under About (2020).

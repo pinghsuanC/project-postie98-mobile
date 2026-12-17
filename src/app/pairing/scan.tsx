@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { QrScanStep, type QrScanLook, type QrScanText } from '@/components/pairing/QrScanStep';
 import { PairingScanState } from '@/constants/screenStates';
 import { strings } from '@/constants/strings';
+import { goBackOr } from '@/lib/navigation';
 import { pairingTokenFrom } from '@/lib/pairingQr';
 import { useScreenState } from '@/lib/screenState';
 import { getSession } from '@/state/session';
@@ -54,6 +55,5 @@ export default function PairingScan() {
 
 /** ✕ on step 1: back where the user came from (Home), or Home when opened directly. */
 function leavePairing() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/home');
+  goBackOr('/home');
 }

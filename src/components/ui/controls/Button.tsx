@@ -24,8 +24,6 @@ type Props = {
   testID?: string;
 };
 
-const PRESS_SHIFT = 1;
-
 export function Button({ label, onPress, disabled = false, variant = 'default', icon, style, ref, testID }: Props) {
   const [pressed, setPressed] = useState(false);
   const sunk = pressed && !disabled;
@@ -76,5 +74,5 @@ const styles = StyleSheet.create({
   innerLarge: { paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   column: { flexDirection: 'column', alignItems: 'center', gap: sizes.buttonIconGap },
-  pressedContent: { transform: [{ translateX: PRESS_SHIFT }, { translateY: PRESS_SHIFT }] },
+  pressedContent: { transform: [{ translateX: sizes.pressShift }, { translateY: sizes.pressShift }] },
 });
