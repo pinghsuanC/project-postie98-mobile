@@ -1,6 +1,6 @@
 # 2020: Typography
 
-Accepted, implemented · 2026-11-12 (fonts picked 2026-11-13, built 2026-11-14) · updated 2026-12-16 (font cap 2.0) · [index](README.md)
+Accepted, implemented · 2026-11-12 (fonts picked 2026-11-13, built 2026-11-14) · updated 2026-12-16 (font cap 2.0; roles match the code) · [index](README.md)
 
 Text is styled by **role** (what it's for), never per screen. Colour is a separate
 **tone** that combines with any role.
@@ -11,9 +11,9 @@ Text is styled by **role** (what it's for), never per screen. Colour is a separa
 |---|---|---|---|---|
 | `title` | Window title bars | 13 | regular | **Silkscreen** |
 | `action` | Button labels, taskbar (`actionLarge` = 15 for big buttons) | 13 | regular | **Silkscreen** |
-| `body` | Prompts, messages, file names, date; popup heading and bubble greeting in **bold** | 13 | regular | **Atkinson Hyperlegible** |
-| `label` | Field/property/group labels, status bar, list size and date | 12 | regular | **Atkinson Hyperlegible** |
-| `caption` | Fine print, hints, counters | 11 | regular | **Atkinson Hyperlegible** |
+| `body` | Prompts, messages, file names, date, upload row size (muted); popup heading and bubble greeting in **bold** | 13 | regular | **Atkinson Hyperlegible** |
+| `label` | Field/property/group labels, Dialog details, Balloon text (*italic*) | 12 | regular | **Atkinson Hyperlegible** |
+| `caption` | Fine print, hints, counters, status bar, file-list detail line, Balloon label | 11 | regular | **Atkinson Hyperlegible** |
 | `mono` | Technical values: device ID, server address, checksums | 12 | regular | Courier Prime |
 | `terminal` | POSTIE98.EXE terminal | 20 | regular | VT323 |
 
@@ -48,13 +48,14 @@ under About in Properties later.
 ## As built (2026-11-14)
 
 - `theme.ts` `fonts`: `chrome`, `message`, `messageBold` (Atkinson Hyperlegible 700, used by
-  `bold`; Android doesn't fake bold for custom fonts), `mono`, `terminal`. Values are the
+  `bold`; Android doesn't fake bold for custom fonts), `messageItalic`, `mono`, `terminal`. Values are the
   family names registered by `useFonts` (e.g. `Silkscreen_400Regular`).
 - `bold` only changes the message font (body, label, caption); Silkscreen has no bold.
 - `italic` (2026-11-16, Home's quote) uses the real italic file
   `AtkinsonHyperlegible_400Regular_Italic` (`fonts.messageItalic`), message font only; with
   `bold`, bold wins (no bold italic is loaded).
-- `maxFontSizeMultiplier` = 2.0 on all text: up to 200% with the system font size (raised from
+- `maxFontSizeMultiplier` = 2.0 on all text (except the temporary Share `Placeholder`, which
+  uses React Native's own `Text`): up to 200% with the system font size (raised from
   1.5 on 2026-12-16; screens to be checked on a device at the largest size).
 - `disabled` shadow: 1px down/right, white, radius 0.01 (Android draws nothing at 0).
 - If a font fails to load, the app carries on with system fonts instead of hanging on the

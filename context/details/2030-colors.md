@@ -1,6 +1,6 @@
 # 2030: Colour palette
 
-Accepted, implemented · 2026-11-12 (built 2026-11-14; green decided 2026-11-16; `iconError` and `iconSearch` not yet) · [index](README.md)
+Accepted, implemented · 2026-11-12 (built 2026-11-14; green decided 2026-11-16; `iconError` and `iconSearch` not yet) · updated 2026-12-16 (contrast figure) · [index](README.md)
 
 One fixed light palette, defined only in `theme.ts` and used **by name**, never by hex.
 No dark mode (`app.json`: `userInterfaceStyle: "light"`).
@@ -37,7 +37,7 @@ No dark mode (`app.json`: `userInterfaceStyle: "light"`).
 | `terminalText` | `#c0c0c0` | Terminal text |
 
 **Contrast:** `success` is `#005000` (decided 2026-11-16, was `#008000`): ~5.4:1 on `face`
-and ~9:1 on white. The old green was ~2.8:1 on `face`, below the 4.5:1 normal text needs. `error` on grey just passes
+and ~10:1 on white. The old green was ~2.8:1 on `face`, below the 4.5:1 normal text needs. `error` on grey just passes
 (~4.6:1). `disabled` is low on purpose; it's always paired with
 `accessibilityState.disabled`.
 
