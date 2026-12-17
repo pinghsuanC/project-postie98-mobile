@@ -36,7 +36,8 @@ export const devColors = {
 } as const;
 
 /**
- * Font family names, as registered by useFonts in the root layout (the keys of FONT_FILES).
+ * Font family names, as registered by useFonts in the root layout (the keys of `fontFiles`
+ * in components/ui/fonts.ts).
  * Roles point at these, never at a font file directly.
  */
 export const fonts = {

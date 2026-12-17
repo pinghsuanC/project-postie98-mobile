@@ -1,10 +1,10 @@
 // All user-facing text, grouped by screen. Text with values in it is a function.
 import type { FileStatus } from './enums';
 
-/** Text shared by every screen that scans a QR code on the PC (1080, 1100). */
 /** The tag on a feature that isn't built yet (SoonTag, GroupBox `soon`). */
 const SOON = 'Soon to come';
 
+/** Text shared by every screen that scans a QR code on the PC (1080, 1100). */
 const qrScan = {
   openCamera: 'Open camera',
   /** The note before Android's camera permission prompt. */
