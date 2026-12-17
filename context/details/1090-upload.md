@@ -92,8 +92,8 @@ Upload sends it as `file_name`. Nothing is sent to the server on OK.
 ## Connection
 
 Opening the screen runs Home's `checkConnection()` once ([1060](1060-home.md)): "Checking…",
-then "Connected" with a green dot (paired), "Not connected" (no PC paired) or "Can't reach
-server". Part 2 enables Upload only when connected. As on Home, "Checking…" stays at least
+then "Connected" with a green dot (paired), "Not connected" (no PC paired), "Can't reach
+server" or "Server refused" (Cloudflare, 1100). Part 2 enables Upload only when connected. As on Home, "Checking…" stays at least
 `MIN_CHECKING_MS` (800 ms, `lib/wait.ts` `atLeast`, 2026-11-18), so Upload stays off
 until then; a testing-menu look shows Connected at once. The check and its status bar
 segment live in `lib/useConnection.ts` (`useConnection`) and `lib/statusSegments.ts`
@@ -195,5 +195,5 @@ Upload stays disabled.
 
 ## Not done
 
-Cancelling a send; parallel PUTs; chunking (Future Features). (Logging in again after a 401
+Cancelling a send and chunking (Future Features); parallel PUTs (not planned yet). (Logging in again after a 401
 was built on 2026-12-15.)

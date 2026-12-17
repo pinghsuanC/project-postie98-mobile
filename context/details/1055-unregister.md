@@ -32,7 +32,9 @@ Properties: Delete registry from server (enabled only when the phone has a devic
          ├─ 409 (refused: files still waiting) → error Dialog "try again later";
          │                                       nothing forgotten, OK → Properties
          ├─ unreachable (network, timeout, 5xx) → error Dialog; nothing forgotten
+         ├─ Cloudflare refused (1100) → error Dialog "turned this phone away"; nothing forgotten
          └─ any other error (401, 422) → error Dialog with code / details; nothing forgotten
+            (a 401 first logs in again, 1010; if that fails, the app goes back to Landing)
 ```
 
 - **Confirm text:** heading "Delete registry", message "Delete this phone from the server?

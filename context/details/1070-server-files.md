@@ -17,7 +17,8 @@ Components are in [2010](2010-components.md); the GIF slot in [2040](2040-gifs.m
      Each row is a button: a tap opens the rename popup (see Rename).
    - **Buttons**: Back (always), Retry (only after a failed load).
    - **StatusBar** (added 2026-11-18, as on Upload, 1090): the connection ("Checking…",
-     then "Connected" with the green dot, "Not connected" or "Can't reach server") ·
+     then "Connected" with the green dot, "Not connected", "Can't reach server" or "Server
+     refused" (Cloudflare, 1100)) ·
      "N files" (only once the list has loaded) · the time. The connection is Home's
      `checkConnection()` through `lib/useConnection.ts`, the hook Upload uses too, with
      "Checking…" held for `MIN_CHECKING_MS`. Retry checks the connection again along with

@@ -20,7 +20,7 @@ written only through `lib/storage.ts`. Storage keys are in `config.ts`.
 | `device_id` | After `POST /auth/register` | Read once at start, copied into the session |
 | User name | On Register | **Local only**: never sent to the server. May be missing (`null`). Read once at start, copied into the session |
 | Device name | On Register | Sent to the server as `name` on register (`/auth/me` returns it). Read once at start, copied into the session |
-| Cloudflare Access client id + access key | On the server config ([1100](1100-server-config.md)) | Read once at start into `api/client.ts`'s memory (not the session). Never logged or shown. `clearDevice()` leaves them; unregister clears them ([1055](1055-unregister.md)) |
+| Cloudflare Access client id + access key | On the server config ([1100](1100-server-config.md)) | Read once at start into `api/apiHeaders.ts`'s memory (not the session). Never logged or shown. `clearDevice()` leaves them; unregister clears them ([1055](1055-unregister.md)) |
 
 `getDevice()` returns `{ deviceId, userName, deviceName }`, or `null` when there's no
 `device_id`. `saveDevice()` serves Register; `clearDevice()` serves unregister and a 404 at
@@ -43,7 +43,7 @@ Unregister ([1055](1055-unregister.md)) also clears the Cloudflare values, the s
 | `pairedWith` (`{ pcName, deviceId }`, or none) | Every connection check (`GET /devices/paired`, [1060](1060-home.md)): Home, Upload, Server status and Properties, through `useConnection`; and Pairing step 2 ([1080](1080-pairing.md)) | Not stored, so it can't go stale. Start-up leaves it `null`. `deviceId` is the upload's `receiver_id` |
 | `pairingToken` | Pairing step 1 | The scanned code, from step 1 to step 2 only; step 2 clears it as it starts ([1080](1080-pairing.md)) |
 | Daily quote | Home, when it opens and when the day changes | Home bubble. No server route: `quoteForDate()` picks from `assets/quotes.json` ([1060](1060-home.md)); the store starts with the first entry |
-| GIF picks | Start-up, once | Added with its feature: [2040](2040-gifs.md) |
+| GIF picks | Start-up, once (not built yet) | Added with its feature: [2040](2040-gifs.md) |
 | Upload queue | Upload screen | Sent files leave the queue as soon as they're done (they're on the Server page). On leaving `/upload`, failed files are dropped; queued, waiting and sending files are kept. Not kept across app restarts |
 | Upload send state (`uploadSending`, `uploadOutcome`) | A running send ([1090](1090-upload.md)) | Which send is running and how far it got; how the last one ended, until its popup closes |
 | `sessionLost` | `api/client.ts`, when logging in again after a 401 fails (below) | The root layout goes back to Landing with no history and clears it |
@@ -109,7 +109,7 @@ On any call: network error, timeout, 5xx, or no server URL configured
   so the phone can't tell a passing cause (an expired challenge: Retry works) from a lasting one
   (a changed fingerprint). A lasting one needs the server: the paired PC revoking the old
   device (🚧 `POST /devices/{device_id}/revoke`); until then the database owner removes it. A
-  failed re-login mid-session (`sessionLost`, below) goes back to Landing and ends here too.
+  failed re-login mid-session (`sessionLost`, below) goes back to Landing, where a verify 401 ends here too.
 - **Missing private key** with a `device_id`: the old identity can't sign any more, so make
   and save a new key, delete only the `device_id` (names stay), and go to Register.
 - **`/auth/me` after login** confirms the new token works before Landing says Welcome,
