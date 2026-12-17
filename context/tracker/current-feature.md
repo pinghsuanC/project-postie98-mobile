@@ -2,8 +2,8 @@
 
 ## Scope
 
-- Feature: House cleaning: make the documents consistent with the code and each other, and fix what the project review found
-- Feature branch: feature-branch-house-cleaning
+- Feature:
+- Feature branch:
 - Parts: [current-feature-parts.md](current-feature-parts.md)
 
 ## Current part
@@ -15,6 +15,7 @@
 
 # History
 
+- 2026-12-16: House cleaning: the docs and records match the code, Back acts on the screen you see, an expired session logs in again, a server or Cloudflare refusal at sign-in goes to the right screen, shared search and navigation pieces, clearer TalkBack titles with large-text support, and code comments that say what the code does
 - 2026-12-15: Rename files by tapping them, on Server status (sent to the server) and in the Upload queue
 - 2026-12-13: Delete registry from server on Properties: a warning confirm, then POST /auth/unregister; on success (or already revoked) the phone forgets its device, key, Cloudflare values and session and starts over at Server config with no history behind it; a refusal while files wait says to try again later and changes nothing
 - 2026-11-29: House cleaning: the design records match the code (session fields, routes, components, icons, GIF slots), CLAUDE.md and the README link the server's auth and file-transfer write-ups, the pairing QR is { pairing_token } everywhere, and enums.ts mirrors every server enum
