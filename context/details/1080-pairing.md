@@ -1,6 +1,6 @@
 # 1080: Pairing
 
-Accepted, implemented · 2026-11-17 · updated 2026-11-19 (step 2: claim the code, then Home; asking again after a refusal, Open settings, Open camera's width) · updated 2026-11-22 (step 1 is the shared `QrScanStep`, also used by the server config, [1100](1100-server-config.md)) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-17 · updated 2026-11-19 (step 2: claim the code, then Home; asking again after a refusal, Open settings, Open camera's width) · updated 2026-11-22 (step 1 is the shared `QrScanStep`, also used by the server config, [1100](1100-server-config.md)) · updated 2026-12-16 (a claim that answers after you left step 2) · Part of [1000 App](1000-app.md)
 
 Pairing connects this phone to the user's PC: the PC shows a QR code holding a pairing code
 (`{ "pairing_token": "..." }`), the phone scans it and claims it on the server (`POST /pairing-request/claim`), which
@@ -115,6 +115,10 @@ stretches to its window's width, never had it. See the Button note in 2010.
   paired, 401, 403, 5xx, no answer): the one message, decided 2026-11-19 (the prototype's).
   Back returns to step 1 (`router.back()`, or step 1 when there's nothing behind), where Open
   camera reads a new code. Android Back does the same through the Pairing stack.
+- **Left before the answer** (decided 2026-12-16): Back still leaves step 2 while the claim
+  waits (not held). The claim isn't cancelled: paired, `pairedWith` is still set, silently, and
+  the app stays where you are (Home shows Connected when you get there); failed, nothing is
+  shown. A `mounted` ref, set in its own effect, tells the answer whether step 2 is still there.
 - Opened with no code (e.g. from the testing menu or a link): the error at once, no call.
 - No Cancel while waiting yet (Future Features).
 

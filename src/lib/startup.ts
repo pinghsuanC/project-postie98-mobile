@@ -12,8 +12,12 @@ import { classifyError } from '@/lib/serverError';
 import { clearDevice, deleteDeviceId, getCloudflareAccess, getDevice, getPrivateKey, savePrivateKey } from '@/lib/storage';
 import { getSession } from '@/state/session';
 
-/** `serverConfig`: go to /update-server-config to scan the PC's server-config QR code (1100). */
-export type StartupOutcome = 'welcome' | 'notRegistered' | 'unreachable' | 'serverConfig';
+/**
+ * `serverConfig`: go to /update-server-config to scan the PC's server-config QR code (1100).
+ * `signInFailed`: the server knows this phone but refused its signed challenge (401): stay on
+ * Landing with Retry. Register can't help, it would only resend a key the server already has.
+ */
+export type StartupOutcome = 'welcome' | 'notRegistered' | 'signInFailed' | 'unreachable' | 'serverConfig';
 
 /** Run start-up once. Retry calls it again. */
 export async function runStartup(): Promise<StartupOutcome> {
@@ -66,6 +70,8 @@ async function startup(): Promise<StartupOutcome> {
   try {
     token = await logIn(device.deviceId, privateKey);
   } catch (error) {
+    // Refused (fingerprint, challenge or signature, 1010): the device and key stay for Retry.
+    if (error instanceof ApiError && error.status === 401) return 'signInFailed';
     if (!(error instanceof ApiError && error.status === 404)) throw error;
     // The server forgot this phone (e.g. its database was reset). Forget it here too: the
     // device_id, the names and the key, so Register starts clean with a new key (1010).

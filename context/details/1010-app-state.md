@@ -1,6 +1,6 @@
 # 1010: App state and session
 
-Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · updated 2026-12-13 (unregister: the server wipes the public key; the phone also forgets the Cloudflare values, [1055](1055-unregister.md)) · updated 2026-12-15 (`openPopups`, the popup-open flag for the Taskbar) · updated 2026-12-15 (logging in again after a 401, `sessionLost`) · Part of [1000 App](1000-app.md)
+Accepted, implemented · updated 2026-11-16 (404 at start-up now forgets the phone) · updated 2026-11-19 (verify-challenge sends the fingerprint; its 404 forgets the phone too) · updated 2026-11-22 (the server config and `GET /health` come first, [1100](1100-server-config.md)) · updated 2026-11-29 (session table matches the store: who sets `pairedWith` and the quote, `pairingToken`, the upload send state) · updated 2026-12-13 (unregister: the server wipes the public key; the phone also forgets the Cloudflare values, [1055](1055-unregister.md)) · updated 2026-12-15 (`openPopups`, the popup-open flag for the Taskbar) · updated 2026-12-15 (logging in again after a 401, `sessionLost`) · updated 2026-12-16 (a verify-challenge 401 stays on Landing: Can't sign in, Retry) · Part of [1000 App](1000-app.md)
 
 Register's own flow (form, register → save → log in, error dialogs) is in
 [1050](1050-register.md).
@@ -74,7 +74,9 @@ getDevice() → session (read once)
      ├─ any other 4xx (403 revoked, 422, …) ────────→ Not registered → Register
      └─ challenge → sign → POST /auth/verify-challenge (+ fingerprint)
          ├─ 404 (server forgot this phone) → same as the challenge 404
-         ├─ any other 4xx (401, 403, …) ────────────→ Not registered → Register
+         ├─ 401 (refused: fingerprint, challenge, signature)
+         │        device and key kept ──────────────→ Can't sign in (Retry → start again)
+         ├─ any other 4xx (403, 422, …) ────────────→ Not registered → Register
          └─ token → setToken → GET /auth/me (checks the session)
              ├─ any 4xx ─────────────── clear token → Not registered → Register
              └─ name → session deviceName
@@ -100,6 +102,14 @@ On any call: network error, timeout, 5xx, or no server URL configured
   hex of the Android ID sent to `/auth/register`. `answerChallenge()` in `lib/login.ts`
   computes it with `deviceFingerprint()`, so start-up and Register log in the same way. A
   mismatch is a plain 401, like any other failed verify.
+- **A verify-challenge 401 stays on Landing** (decided 2026-12-16): Can't sign in, "If you keep
+  having issues, please contact the database owner.", with Retry, and the stored device and key
+  kept. Before, it went to Register, which resent the stored key and got 409 on every try (the
+  server's `public_key` is unique): a dead end. The server answers 401 for every failed verify,
+  so the phone can't tell a passing cause (an expired challenge: Retry works) from a lasting one
+  (a changed fingerprint). A lasting one needs the server: the paired PC revoking the old
+  device (🚧 `POST /devices/{device_id}/revoke`); until then the database owner removes it. A
+  failed re-login mid-session (`sessionLost`, below) goes back to Landing and ends here too.
 - **Missing private key** with a `device_id`: the old identity can't sign any more, so make
   and save a new key, delete only the `device_id` (names stay), and go to Register.
 - **`/auth/me` after login** confirms the new token works before Landing says Welcome,
@@ -113,7 +123,7 @@ On any call: network error, timeout, 5xx, or no server URL configured
   registered popups stay **2 seconds**, then `router.replace(...)` so Back can't return to
   Landing. The delay is a `config.ts` value.
 - The order lives in a pure `lib/startup.ts` that returns an outcome
-  (`welcome` · `notRegistered` · `unreachable` · `serverConfig`); Landing only maps outcome
+  (`welcome` · `notRegistered` · `signInFailed` · `unreachable` · `serverConfig`); Landing only maps outcome
   → popup → redirect (`serverConfig`: straight to `/update-server-config`, no popup).
 
 ## Logging in again after a 401 (2026-12-15)

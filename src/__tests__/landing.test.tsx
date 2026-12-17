@@ -155,6 +155,41 @@ describe('server unreachable', () => {
   });
 });
 
+describe("can't sign in (decided 2026-12-16)", () => {
+  test('shows the popup with its title, the exact text and a Retry button', async () => {
+    runStartupMock.mockResolvedValue('signInFailed');
+    await openLanding();
+    await settle();
+    expect(screen.getByText(strings.landing.signInFailedTitle)).toBeTruthy();
+    expect(screen.getByText('If you keep having issues, please contact the database owner.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: strings.landing.retry })).toBeTruthy();
+    expect(gifSource()).toContain('notWelcome.gif');
+  });
+
+  test('stays until Retry: never goes to Register', async () => {
+    runStartupMock.mockResolvedValue('signInFailed');
+    await openLanding();
+    await settle();
+    await advance(POPUP_REDIRECT_MS * 5);
+    expect(screen).toHavePathname('/');
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  test('Retry runs start-up again and shows the new outcome', async () => {
+    const second = deferred();
+    runStartupMock.mockResolvedValueOnce('signInFailed').mockReturnValueOnce(second.promise);
+    await openLanding();
+    await settle();
+
+    await fireEvent.press(screen.getByRole('button', { name: strings.landing.retry }));
+    expect(runStartupMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId('landing-popup')).toBeNull();
+
+    await act(async () => second.resolve('welcome'));
+    expect(screen.getByText(strings.landing.welcomeTitle)).toBeTruthy();
+  });
+});
+
 describe('server config (1100)', () => {
   test('goes straight to /update-server-config, with no popup and no wait', async () => {
     runStartupMock.mockResolvedValue('serverConfig');
