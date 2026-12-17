@@ -35,7 +35,8 @@ export async function saveDevice({ deviceId, userName, deviceName }: DeviceToSav
 }
 
 /**
- * Forget the device_id, names and private key (after unregister). Register then makes a
+ * Forget the device_id, names and private key (after unregister, or when start-up finds the
+ * server forgot this phone). Register then makes a
  * new key; the server cleared the old one, so it could register again but isn't kept.
  */
 export async function clearDevice(): Promise<void> {

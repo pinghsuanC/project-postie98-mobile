@@ -118,7 +118,10 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-/** Red disc with a white ✕, drawn with views (no icon font or SVG yet). Decorative. */
+/**
+ * Red disc with a white ✕, drawn with views (`theme.ts` has no `iconError` for an Icon yet).
+ * Decorative.
+ */
 function ErrorIcon({ testID }: { testID?: string }) {
   return (
     <View testID={testID} style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

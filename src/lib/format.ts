@@ -19,7 +19,10 @@ export function formatSize(bytes: number): string {
   return strings.format.size[UNITS[unit]](text);
 }
 
-/** "4:12 PM": the time of day (Upload's status bar, and "Today …" in file lists). */
+/**
+ * "4:12 PM": the time of day (the status bars on Upload and Server status, and "Today …" in
+ * file lists).
+ */
 export function formatTime(date: Date): string {
   // ICU puts a narrow no-break space before AM/PM; show a plain one.
   return date.toLocaleTimeString(DATE_LOCALE, { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' ');

@@ -1,7 +1,7 @@
-// The connection check of Home (1060, its look) and of Upload (1090) and Server status (1070),
-// their status bars (the segments: lib/statusSegments.ts): `checkConnection()` once when the
-// screen opens, with "Checking…" held for MIN_CHECKING_MS so a fast answer doesn't flash by.
-// A testing-menu look skips it and shows Connected.
+// The connection check of Home (1060, its look) and of Upload (1090), Server status (1070) and
+// Properties (1110), their status bars (the segments: lib/statusSegments.ts): `checkConnection()`
+// once when the screen opens, with "Checking…" held for MIN_CHECKING_MS so a fast answer doesn't
+// flash by. A testing-menu look skips it and shows Connected.
 import { useCallback, useEffect, useState } from 'react';
 
 import { MIN_CHECKING_MS } from '@/constants/config';

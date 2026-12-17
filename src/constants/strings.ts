@@ -200,7 +200,7 @@ export const strings = {
     /** The server answered, but secure storage couldn't keep the values. */
     saveFailed: "Couldn't save the values on this phone. Please scan the QR code again.",
   },
-  /** The connection segment of a status bar (Upload, Server status; lib/useConnection.ts). */
+  /** The connection segment of a status bar (Upload, Server status, Properties; lib/statusSegments.ts). */
   connection: {
     checking: 'Checking…',
     connected: 'Connected',
@@ -224,7 +224,10 @@ export const strings = {
       badName: "Use only letters, digits, spaces, '-' and '_'.",
       /** No answer from the server (or a 5xx); shown under the field, OK tries again. */
       unreachable: "Can't reach your server. Try again.",
-      /** Any other refusal (401, 403, 422, Cloudflare); shown under the field. */
+      /**
+       * Any other refusal (401, 403, 422); shown under the field. Cloudflare's refusal shows
+       * serverAccess.refused instead.
+       */
       rejected: (status: number) => `The server refused the rename (${status}).`,
       /** 404: the error Dialog after the popup closes. */
       gone: 'This file is no longer on the server.',

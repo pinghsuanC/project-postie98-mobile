@@ -1,6 +1,7 @@
 // The PUT of a file's bytes to its presigned `upload_url` (1090). R2, not the API server, so it
 // skips api/client.ts: no envelope, and never the Authorization header (CLAUDE.md). The url is
-// a secret for ~10 minutes: it is never logged and never put in an error.
+// a secret until it expires (1 hour on the server today; API.md says ~10 min): it is never
+// logged and never put in an error.
 import { File, UploadType } from 'expo-file-system';
 
 import { UPLOAD_STALL_TIMEOUT_MS } from '@/constants/config';

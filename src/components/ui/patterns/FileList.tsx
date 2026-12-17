@@ -4,7 +4,7 @@
 //   status left out when missing). With `onPressRow`, each row is a button (Server status
 //   opens its rename popup, 1070).
 // - upload: one line per file, name and size, then by status: a ✕ (queued), the percent in a
-//   fixed-width box (sending), "Waiting", or "Failed" in the error tone. With `onPressRow`, a
+//   box with a minimum width (sending), "Waiting", or "Failed" in the error tone. With `onPressRow`, a
 //   queued row's name and size are a button (Upload opens its rename popup, 1090); the ✕ stays
 //   its own button.
 import { Pressable, StyleSheet, View } from 'react-native';

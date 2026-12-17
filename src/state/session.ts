@@ -9,7 +9,7 @@ import type { QueuedFile, UploadOutcome } from '@/lib/uploadQueue';
 import defaultQuotes from '../../assets/quotes.json';
 
 export type Quote = { text: string };
-/** The paired PC: its name for Home, its `device_id` as the upload's `receiver_id`. */
+/** The paired PC: its name for Properties, its `device_id` as the upload's `receiver_id`. */
 export type PairedPc = { pcName: string; deviceId: string };
 /**
  * A running upload: `run` tells this send apart from any other (a reset or a new send replaces
