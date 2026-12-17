@@ -3,7 +3,7 @@
 // with a signed challenge, check the session with /auth/me, and fill the session.
 // Returns an outcome for Landing to act on; it never throws.
 import { setCloudflareAccess } from '@/api/apiHeaders';
-import { ApiError, checkHealth } from '@/api/client';
+import { ApiError, checkHealth, CloudflareRefusedError } from '@/api/client';
 import { CLOUDFLARE_ACCESS_REQUIRED } from '@/constants/config';
 import { generateKeyPair } from '@/lib/crypto';
 import { logIn, startSession } from '@/lib/login';
@@ -71,7 +71,10 @@ async function startup(): Promise<StartupOutcome> {
     token = await logIn(device.deviceId, privateKey);
   } catch (error) {
     // Refused (fingerprint, challenge or signature, 1010): the device and key stay for Retry.
-    if (error instanceof ApiError && error.status === 401) return 'signInFailed';
+    // Cloudflare's own 401 is not this: it falls through to outcomeOf → serverConfig (1100).
+    if (error instanceof ApiError && !(error instanceof CloudflareRefusedError) && error.status === 401) {
+      return 'signInFailed';
+    }
     if (!(error instanceof ApiError && error.status === 404)) throw error;
     // The server forgot this phone (e.g. its database was reset). Forget it here too: the
     // device_id, the names and the key, so Register starts clean with a new key (1010).

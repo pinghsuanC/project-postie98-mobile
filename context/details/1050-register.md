@@ -45,8 +45,10 @@ fields + button disabled
   key and get a 409.
 - **A 409 is not retried** with a new key (decided 2026-11-15): it shows the server-error
   dialog. Since 2026-12-16 start-up no longer sends a phone whose sign-in was refused (401)
-  here (1010), so Register is only reached with no stored device and a 409 can't come from
-  this phone's own key.
+  here (1010), so that case no longer hits this 409. Other start-up paths still reach Register
+  with the stored device and key: a 403 (revoked) or 422 from challenge or verify, and any 4xx
+  from `/auth/me`. A revoked device whose key the server still holds would get 409 on every
+  try (open question in `context/tracker/open-decisions.md`, Start-up).
 - A key made before an error stays saved: the next press reuses it. After an unregister,
   `clearDevice()` deletes the key, so Register makes a new one (1010).
 

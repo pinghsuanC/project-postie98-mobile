@@ -76,6 +76,7 @@ getDevice() → session (read once)
          ├─ 404 (server forgot this phone) → same as the challenge 404
          ├─ 401 (refused: fingerprint, challenge, signature)
          │        device and key kept ──────────────→ Can't sign in (Retry → start again)
+         │        (Cloudflare's own 401, no JSON detail, is a refusal → Server config, 1100)
          ├─ any other 4xx (403, 422, …) ────────────→ Not registered → Register
          └─ token → setToken → GET /auth/me (checks the session)
              ├─ any 4xx ─────────────── clear token → Not registered → Register
