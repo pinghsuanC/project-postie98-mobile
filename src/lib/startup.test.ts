@@ -221,6 +221,18 @@ describe('GET /health first', () => {
     await expect(getDevice()).resolves.toMatchObject({ deviceId: 'dev-1' });
   });
 
+  // Cloudflare's 401 has no JSON detail (client.ts isCloudflareRefusal). It must not read as the
+  // server refusing the sign-in (signInFailed): Retry can't fix a stale service token.
+  it.each(['/auth/challenge', '/auth/verify-challenge'])(
+    'a Cloudflare 401 on %s → serverConfig, not signInFailed',
+    async (path) => {
+      if (path === '/auth/verify-challenge') reply('/auth/challenge', ok({ challenge: CHALLENGE }));
+      reply(path, { status: 401, body: {} });
+      expect(await runStartup()).toBe('serverConfig');
+      await expect(getDevice()).resolves.toMatchObject({ deviceId: 'dev-1' });
+    },
+  );
+
   it('the server config done this launch does not skip /health', async () => {
     markServerConfigDone();
     health = 'cloudflare';
