@@ -53,8 +53,8 @@ launch" flag all cleared.
 whose `reset()` start-up calls when the server forgot the phone). Without it a new phone would
 come straight back here after its scan, still having no `device_id`.
 
-A refusal after start-up (Home, Upload, Server status, Pairing step 2) still shows that
-screen's usual error; the next launch's `/health` catches it (decided 2026-11-22).
+Until 2026-12-16, a refusal after start-up (Home, Upload, Server status, Pairing step 2)
+showed that screen's usual error; the next launch's `/health` catches it (decided 2026-11-22).
 
 **Since 2026-12-16** the decision above stands (no navigation from a screen), but every flow
 sorts a failure the same way, through `lib/serverError.ts` `classifyError()`: `unreachable`

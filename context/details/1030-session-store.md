@@ -1,6 +1,6 @@
 # 1030: Session store (Zustand) and routes
 
-Accepted, implemented · 2026-11-13 · Part of [1000 App](1000-app.md) · Replaces the
+Accepted, implemented · 2026-11-13 · updated 2026-12-16 (`UploadOutcome` type moved to `lib/uploadQueue.ts`) · Part of [1000 App](1000-app.md) · Replaces the
 "React Context is enough" line in [1010](1010-app-state.md)
 
 ## Session store

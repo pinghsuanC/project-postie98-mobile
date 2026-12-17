@@ -1,6 +1,6 @@
 # 1050: Register
 
-Accepted, implemented · 2026-11-16 · updated 2026-12-16 (Cloudflare refusal: its own message, 1100) · Part of [1000 App](1000-app.md)
+Accepted, implemented · 2026-11-16 · updated 2026-12-16 (Cloudflare refusal: its own message, 1100; the 409 note, 1010 Can't sign in) · Part of [1000 App](1000-app.md)
 
 The first-launch screen (`/register`): the user names themself and the phone, and the app
 registers the phone with the server, saves it and logs in. Storage and session rules are in
@@ -26,10 +26,11 @@ fields + button disabled
 "Registering…"     POST /auth/register { name: device name, platform: "android",
                                          public_key: PEM, fingerprint: SHA-256 of Android ID }
  ├─ network, timeout, 5xx, no server URL, storage error ─→ unreachable dialog  (nothing saved)
+ ├─ Cloudflare refused (1100) ────────────────────────────→ refused dialog (nothing saved)
  ├─ any 4xx (400, 409, 422) ─────────────────────────────→ server-error dialog (nothing saved)
  └─ device_id → saveDevice { deviceId, userName, deviceName } → session identity
      log in (lib/login.ts, shared with start-up): challenge → sign → verify → /auth/me
-     ├─ any failure ─→ router.replace('/')   Landing logs in again (Welcome or Retry)
+     ├─ any failure ─→ router.replace('/')   Landing logs in again (Welcome, Can't sign in or Retry)
      └─ "Registered!" (success green) → 700 ms (REGISTERED_REDIRECT_MS) → router.replace('/home')
 ```
 
@@ -37,7 +38,7 @@ fields + button disabled
   dialog closes), because the `busy` state only disables the button after the next render:
   two quick taps would otherwise make two keys on a first launch and could save one call's
   key with the other's `device_id`.
-- `registerPhone` never throws; it returns `registered` · `loginFailed` · `unreachable` ·
+- `registerPhone` never throws; it returns `registered` · `loginFailed` · `unreachable` · `refused` ·
   `rejected { status, detail }` and reports its steps (`keys`, `registering`) by callback.
 - **A failed log-in goes to Landing, not back to the form** (decided 2026-11-16). The
   device is saved and its key is on the server, so registering again would send the same

@@ -62,4 +62,4 @@ link). _ and ▫ are off.
 
 ## Not built yet
 
-Unpair (Future Features), real storage numbers, font licence credits under About (2020).
+Unpair (not planned yet), real storage numbers, font licence credits under About (2020).
