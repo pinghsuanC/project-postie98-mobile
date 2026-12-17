@@ -89,10 +89,12 @@ screen's source file and the components it uses.
 ### 1. UI rules (from the design records)
 
 The rules live in `context/details/`, not here: read `2000-ui.md` (the look), then the
-record for what's on screen: `2010-components.md` (components, their props and looks),
-`2020-typography.md` (text roles, sizes, fonts), `2030-colors.md` (colour names, contrast).
-Values come from `src/theme.ts`; the shared components are listed in
-`src/components/ui/index.ts`. Report what differs from those, quoting the record line.
+record for what's on screen: `2010-components.md` (components, what each is for, and the
+decisions about their looks), `2020-typography.md` (text roles, fonts), `2030-colors.md`
+(colour names, contrast). The records hold decisions, not every prop or value: props come
+from the component's own code (`src/components/ui/`, listed in `index.ts`) and values from
+`src/theme.ts`. Report what differs from those, quoting the record line or the code line.
+A prop or value the record doesn't mention is not a finding.
 
 ### 2. Layout
 

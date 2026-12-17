@@ -1,10 +1,37 @@
 # Details
 
-How the app is designed and built, one topic per file. When a decision changes, add a
-new file that replaces the old one (and say so in both) rather than rewriting history.
+The decisions behind the app, and the reasons for them, one topic per file.
 
 Thousands are areas, each with a short head file that lists its files. Files go in steps of 10
 (`2010`, `2020`, …) so new ones can be inserted between without renaming.
+
+## What a record keeps
+
+A record says what was decided and why: what someone reading the code couldn't work out
+from it, or would undo by mistake. The code, the tests, `strings.ts` and git say the rest.
+
+**Keep:**
+- Decisions and their reasons ("decided 2026-11-19: …", why Zustand over React Context).
+- Rules the code must follow (the QR code is never a route param; states never reach `prod`).
+- Gotchas found while building, which the code can't explain (the emulator's `10.0.2.2`, the
+  picker's cache copy, a `RESET` needing the Stack's whole state).
+- A one-line pointer to the code that carries a decision out, when it helps to find it.
+
+**Leave out:**
+- Status and update lists ("Accepted, implemented", "updated 2026-12-15 (…)"): git keeps them.
+  Under the title, only `Part of [<area head>](…)`.
+- Plans for work that's built ("Plan (tests first)"): the tests and git show it. Plans for
+  the next part live in `context/tracker/`.
+- To-dos ("Not built yet", "Not done", "Still open"): they go to
+  `context/tracker/open-decisions.md`.
+- Code maps: which function lives in which file, test IDs, every prop, route trees.
+- User-facing text word for word: `strings.ts` owns it. Quote it only when the wording itself
+  was the decision.
+- What another record or `CLAUDE.md` already says: one record owns a rule, the others link to
+  it.
+
+**Edit in place.** When a decision changes, rewrite the record to say what holds now. Keep
+the old choice only as one line, "replaces X, because Y", when the reason still matters.
 
 | # | File | About |
 |---|---|---|

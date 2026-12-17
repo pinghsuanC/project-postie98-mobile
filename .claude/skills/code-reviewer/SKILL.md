@@ -151,7 +151,8 @@ Look at components and screens (`.tsx` files) for:
   component in `components/`, with props for the parts that differ.
 - **Not using the shared components**: screens that build their own version of something
   a shared component already does. The components are listed in
-  `src/components/ui/index.ts` and described in `context/details/2010-components.md`.
+  `src/components/ui/index.ts`, with what each is for in `context/details/2010-components.md`;
+  their props are in their own code.
 - **Repeated styles**: the same style objects in several `StyleSheet.create` calls, or the
   bevel (raised or sunken border) written out by hand. Suggest a shared style or theme token.
 - **Inline styles**: `style={{ ... }}` objects that belong in `StyleSheet.create`.

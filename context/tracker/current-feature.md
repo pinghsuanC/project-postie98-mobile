@@ -2,8 +2,8 @@
 
 ## Scope
 
-- Feature:
-- Feature branch:
+- Feature: Trim the docs to decisions: records keep only decisions and their reasons; status lines, plans, to-dos, code maps and copies of other records go
+- Feature branch: feature-branch-trim-records
 - Parts: [current-feature-parts.md](current-feature-parts.md)
 
 ## Current part
