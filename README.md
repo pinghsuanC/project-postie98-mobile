@@ -26,9 +26,8 @@ flowchart LR
 1. **Connect**: on first launch, scan the server code that the desktop app shows. It holds
    the key that lets the phone through the Cloudflare tunnel in front of your server. The
    phone checks it against the server, then keeps it in the phone's secure storage (never in
-   the app's settings, which anyone with the APK could read). It looks like the Pair screen,
-   with its own text. The desktop app lives in its own repo,
-   [project-postie98](https://github.com/pinghsuanC/project-postie98).
+   the app's settings, which anyone with the APK could read). The desktop app lives in its
+   own repo, [project-postie98](https://github.com/pinghsuanC/project-postie98).
 2. **Register**: enter your name and a name for the phone. The phone registers itself with
    your own server; there's no password to remember.
 3. **Pair**: open the camera and scan the pairing QR code that the desktop app shows. A
@@ -44,9 +43,10 @@ From then on, the app checks the server and signs in by itself each time it star
 opens Home. If the tunnel ever turns the phone away (say the key was replaced), it goes back
 to Connect to scan a new server code. To start over, **Delete registry from server** on the
 Properties screen removes the phone from your server (once the PC has downloaded every file
-it was sent), forgets everything the phone kept, and goes back to Connect. On a local server (`EXPO_PUBLIC_APP_ENV=local`) there's
-no tunnel, so Connect only shows on a phone that isn't registered yet. These are the
-main screens only; every screen and error state is in
+it was sent), forgets everything the phone kept, and goes back to Connect. The reasons
+behind each step are in [`context/details/`](context/details/README.md).
+
+These are the main screens only; every screen and error state is in
 [`context/prototypes/`](context/prototypes/) (see [Prototype](#prototype)).
 
 ## Tech
@@ -56,6 +56,10 @@ main screens only; every screen and error state is in
 - **[Claude](https://claude.com/claude-code)**: built with Claude Code
 
 ## Run
+
+Copy `.env.example` to `.env`, set the server address (`EXPO_PUBLIC_API_BASE_URL`), and
+keep `EXPO_PUBLIC_APP_ENV=local` for a server on your PC (`dev` or `prod` behind Cloudflare).
+Then:
 
 ```bash
 npm install
@@ -67,13 +71,9 @@ npx expo start
 The clickable HTML prototype is `context/prototypes/temp/index.html`. Serve it with
 `python -m http.server 5500 --directory context/prototypes/temp` (or the `prototype`
 entry in `.claude/launch.json`) and open `http://localhost:5500`. The yellow DEV button
-opens a menu of every screen.
+opens a menu of every screen. The screenshots live next to it.
 
-Screenshots live next to it, one folder per DEV-menu category (`landing/`, `register/`,
-`home/`, …), each file prefixed with its category. Timed flows are saved as numbered
-frames (`register-submit-01.png`, `-02`, …).
-
-# Project Overview
+## Project overview
 
 Postie98 sends files from your phone to your own PC, through a server you run
 yourself. There are three pieces:
@@ -101,10 +101,7 @@ change, newest first.
 - The server's `API.md`: every route, with its status (built or planned). Not published yet.
 - [`context/details/`](context/details/README.md): design and architecture decisions.
 
-## Future features
+## Future features and open decisions
 
-Listed under `## Future features` in [`context/tracker/open-decisions.md`](context/tracker/open-decisions.md).
-
-## Open decisions
-
-Listed in [`context/tracker/open-decisions.md`](context/tracker/open-decisions.md).
+Both are listed in [`context/tracker/open-decisions.md`](context/tracker/open-decisions.md):
+questions not decided yet, then the planned features under `## Future features`.
