@@ -40,14 +40,14 @@ the old choice only as one line, "replaces X, because Y", when the reason still 
 | 1020 | [Environments and the testing menu](1020-environments.md) | `APP_ENV`, `API_BASE_URL`, who sees the dev menu |
 | 1030 | [Session store (Zustand) and routes](1030-session-store.md) | Why one Zustand store, route rules, router testing notes |
 | 1040 | [Server enums](1040-enums.md) | `enums.ts`: server `StrEnum`s as `as const` objects + union types |
-| 1050 | [Register](1050-register.md) | Register form, name rule, register → save → log-in flow, error dialogs |
-| 1055 | [Unregister](1055-unregister.md) | Delete registry from server on Properties: confirm Dialog, `POST /auth/unregister`, 409 while files wait, then forget the device, the Cloudflare values and the session, and go to Server config |
-| 1060 | [Home](1060-home.md) | Home's five looks, the connection check (`/auth/me`, `/devices/paired`), live greeting and quote of the day, buttons, taskbar |
-| 1070 | [Server files](1070-server-files.md) | "Server status": files sent and not downloaded yet (`/files/sent`), search, loading / failure / empty, a status bar with the connection, rows with size, type, "Uploaded" date and status; a tap renames the file on the server (`/files/rename-file`) |
-| 1080 | [Pairing](1080-pairing.md) | Step 1: scan the PC's QR code, camera permission order (note → Android → error), the scan-once hook, the QR format; step 2: claim the code, then Home (Connected) or the error with Back |
-| 1090 | [Upload](1090-upload.md) | "Pending upload": the queue, picking files, the 500 MB limit, status bar, Back window, popups; sending through the session store, Failed files and Retry failed; a tap renames a queued file |
-| 1100 | [Server config](1100-server-config.md) | Before Landing: scan the PC's server-config QR code (the Cloudflare Access service token), check it with `/health`, keep it in secure storage; the `CF-Access-*` headers on every request; when the screen shows |
-| 1110 | [Properties](1110-properties.md) | Sheet: you, this phone (masked device ID), paired PC, server (`.env` address, status from the shared connection check), storage "Soon to come", Delete registry from server (1055), about; Unknown vs N/A |
+| 1050 | [Register](1050-register.md) | Name rule, one registration at a time, register → save → log in, why a failed log-in goes to Landing and a 409 isn't retried |
+| 1055 | [Unregister](1055-unregister.md) | Delete registry from server: what 200 / 403 / 409 mean, when the phone forgets everything (Cloudflare values too), why the history is reset |
+| 1060 | [Home](1060-home.md) | The five looks, the shared connection check (`useConnection`, "Checking…" held), greeting and quote, taskbar; layout gotchas |
+| 1070 | [Server files](1070-server-files.md) | "Server status": the files sent and not downloaded, load states, row rules, search; the rename popup's rules and outcomes |
+| 1080 | [Pairing](1080-pairing.md) | The shared QR scan (camera permission order, scan once, the code never a route param), the QR format; claiming the code and its 2 s hold |
+| 1090 | [Upload](1090-upload.md) | "Pending upload": the queue (no cache copy, 500 MB, duplicates), renaming queued files, sending (progress, stall timeout, strict finish), Failed and Retry failed |
+| 1100 | [Server config](1100-server-config.md) | The Cloudflare Access token from the PC's QR code, when the screen shows, a refusal after start-up (one owner), the `CF-Access-*` headers only to the API's origin |
+| 1110 | [Properties](1110-properties.md) | Sheet of what the phone knows: masked device ID, Unknown vs N/A, Status from the shared check not `/health` |
 | **2000** | [UI](2000-ui.md) | Area head: the look, list of UI files |
 | 2010 | [UI components](2010-components.md) | Layers, folders, every component |
 | 2020 | [Typography](2020-typography.md) | Text roles, tones, fonts |

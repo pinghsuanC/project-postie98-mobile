@@ -1,34 +1,26 @@
 # 1090: Upload
 
-Accepted, implemented (Parts 1 UI, 2 sending, 3 failures and Retry; rename 2026-12-15; a 401 logs in again, 2026-12-15) · 2026-11-17 · updated 2026-12-16 (SearchField, `useUploadPopups`, status segments in `lib/statusSegments.ts`) · Part of [1000 App](1000-app.md)
+Part of [1000 App](1000-app.md)
 
 The "Pending upload" screen (`/upload`, in the `(taskbar)` group), opened from Home's
-"Do you want to upload? Yes". The user picks files into a queue and sends them to the
-paired PC. Prototypes: `context/prototypes/upload/`. Built in three parts on
-`feature-branch-upload`: 1 the UI, 2 sending, 3 failures and Retry.
-Components are in [2010](2010-components.md); GIF slots in [2040](2040-gifs.md).
+Upload window. The user picks files into a queue and sends them to the paired PC.
+Prototypes: `context/prototypes/upload/`. Components are in [2010](2010-components.md); GIF
+slots in [2040](2040-gifs.md).
 
-## Layout (top to bottom, scrolls on short screens)
+## Layout
 
-Laid out like Server status ([1070](1070-server-files.md)), and shares its name search
-(`lib/search.ts` `matchesName`).
+Laid out like Server status ([1070](1070-server-files.md)), with the same search: a
+`banner` GIF, then the "Pending upload" window (✕ goes Home) with the search field (the
+`sending` GIF takes its place while sending), the file list, a rolling progress bar while
+sending, the buttons and the status bar; then the Back window and the taskbar.
 
-1. `banner` GIF, large.
-2. **Window** "Pending upload" (✕ goes Home):
-   - **Search field** (as Server status). While sending, the `sending` GIF (small) takes
-     its place.
-   - **FileList**, upload variant: "name · size", then ✕ (queued), `%` in a fixed-width box
-     (sending; no mini bar since 2026-11-18), "Waiting", or "Failed" (error tone). Empty: "Your upload queue is empty";
-     no match: "No files match …".
-   - While sending, a rolling (indeterminate) **ProgressBar** under the list, running until
-     the upload finishes.
-   - **Buttons**: Clear all (left) · Add… (folder icon) · Upload ("Sending…" while sending).
-   - **StatusBar**: connection · "N files" (or "Sending 2 of 3") · the time.
-3. **Back** ConfirmWindow: "Back to home screen?", the note about in-progress and failed
-   items, **Yes** → Home (`goHome()`, `lib/navigation.ts`), **No** disabled: the window can't
-   be dismissed, as with Home's Upload window. (The prototype's Confirm / Cancel became
-   Yes / No on 2026-11-18, to match Home.)
-4. **Taskbar** from the `(taskbar)` layout.
+- Rows read "name · size", then ✕ (queued), a percent in a fixed-width box (sending),
+  "Waiting", or "Failed" (error tone, no ✕).
+- The status bar shows the connection ([1060](1060-home.md), the shared check), then the
+  file count or the send's step, and the time.
+- **The Back window reads Yes / No**, to match Home's Upload window (the prototype's
+  Confirm / Cancel, changed 2026-11-18). Yes goes Home; No is disabled, so the window can't
+  be dismissed.
 
 | Control | Enabled when |
 |---|---|
@@ -37,163 +29,107 @@ Laid out like Server status ([1070](1070-server-files.md)), and shares its name 
 | Upload | connected (`paired`), a `queued` file, nothing sending, not a testing-menu look |
 | Retry failed | shown in Upload's place while a file is Failed (Clear all and Add… hidden); enabled when connected, not a look |
 
-## The queue (`lib/uploadQueue.ts`)
+Upload stays off while the connection shows "Checking…".
 
-Pure rules here; the queue itself lives in the session store (`uploadQueue`, [1010](1010-app-state.md)), so it
-outlives the screen. Not kept across app restarts.
+## The queue
 
-- **Add…** opens `expo-document-picker` (`multiple: true`, `copyToCacheDirectory: false`).
-  Cancel changes nothing; a picker failure shows "Couldn't open your files…".
-- **No cache copy (2026-11-17, found on the phone):** in Expo Go, expo-file-system only reads
-  inside the running project's own folders, and the picker's cache copy lands outside them:
-  `File.digest` failed with "Missing 'READ' permission for accessing the file", so every
-  send ended "0 of N sent". The picker's own `content://` link isn't checked that way
-  (another app's provider) and `File` reads it through the content resolver: `digest`
-  streams it and `upload` sends it with its real size. Nothing is copied, so there are no
-  cache copies to clean up. The link stays readable while the app runs (the queue isn't
-  kept across restarts anyway).
-- Picked files join the **end** of the queue in pick order, status `queued`. The picker's
-  `uri` is the id; the same document picked again is skipped (see below).
-- **Size limit:** `MAX_UPLOAD_BYTES` in `config.ts`, 500 MB counted in 1024s (as sizes are
-  shown; raised from 100 MB on 2026-11-18). The server has no limit. A file **over** it is
-  never added; exactly 500 MB is.
-  The rest of the same pick is added.
+The queue lives in the session store ([1010](1010-app-state.md)), so it outlives the screen.
+It isn't kept across app restarts.
+
+- **Add…** opens the document picker, several files at once, with **no cache copy**
+  (`copyToCacheDirectory: false`, found on the phone 2026-11-17): in Expo Go,
+  expo-file-system only reads inside the running project's own folders, and the picker's
+  cache copy lands outside them. `File.digest` failed with "Missing 'READ' permission for
+  accessing the file", so every send ended "0 of N sent". The picker's own `content://` link
+  isn't checked that way (another app's provider) and `File` reads it through the content
+  resolver: `digest` streams it and `upload` sends it with its real size. Nothing is copied,
+  so there's nothing to clean up, and the link stays readable while the app runs.
+- Picked files join the **end** of the queue in pick order; the picker's link is the id.
+- **Size limit:** `MAX_UPLOAD_BYTES`, 500 MB counted in 1024s (as sizes are shown; raised
+  from 100 MB on 2026-11-18). The server has no limit. A file **over** it is never added;
+  exactly 500 MB is. The rest of the same pick is added.
 - A file the picker gives **no size** for is never added (it can't be checked).
-- A file already queued, or twice in one pick, is skipped silently: the same picker link
-  (still true after a rename; added 2026-12-15) or the same name and size (the same document
-  reached another way). Showing the skipped files is an open decision.
-  Why name and size: the queue first used the picker's cache copies, a new path on every pick,
-  so the link couldn't tell a document picked again; name and size could. The links have been
-  the picker's own since 2026-11-17 (above), so both checks now apply.
-- One error popup per pick for files left out (`pickProblem`): one too large → "x is too
-  large (2.4 GB). Files can be up to 500 MB."; several → "N files are too large…"; else
-  the no-size messages. Too large wins when both happen.
-- ✕ removes a file; Clear all empties the queue; search filters what's shown, not the queue.
+- **Duplicates are skipped silently:** the same picker link (still true after a rename), or
+  the same name and size (the same document reached another way). Name and size came first,
+  when the queue used the picker's cache copies, a new path on every pick; both checks now
+  apply. Showing the skipped files is an open question (`open-decisions.md`, UI).
+- **One error popup per pick** for files left out: too large wins when files are both too
+  large and without a size.
+- Search filters what's shown, not the queue.
 
-## Rename (2026-12-15)
+## Rename
 
-A tap on a **queued** file's name and size (not its ✕) opens **RenameDialog**, the same popup
-as Server status ([1070](1070-server-files.md#rename-2026-12-14), [2010](2010-components.md)),
-with its text (`strings.serverFiles.rename`): the name without its extension in the field,
-the extension after it as `splitFileName` gives it (lower-cased, `.tar.gz` whole). OK
-(`renameQueued`) sets the file's `name` to the stem plus that extension, so `Dog.PNG` becomes
-`summer.png`; the id and the link stay, the row keeps its place, search uses the new name, and
-Upload sends it as `file_name`. Nothing is sent to the server on OK.
+A tap on a **queued** file's name and size (not its ✕) opens the same rename popup as
+Server status, with its rules and text ([1070](1070-server-files.md#rename)). Decided
+2026-12-15:
 
 - Only `queued` files: waiting, sending and failed rows aren't buttons, and none are while a
-  send runs (FileList gets no `onPressRow` then).
-- Cancel, ✕ and Android's Back close it (Back closes it before anything else). While it's
-  open the screen is hidden from screen readers. Leaving Upload closes it, also when the
-  taskbar opens Properties over it (Upload stays mounted underneath; a focus-effect cleanup
-  closes the popup).
-- Decided 2026-12-15: queued files only; the extension lower-cased as the popup shows it (no
-  change to `RenameDialog`); the popup's text reused from Server status.
-
-## Connection
-
-Opening the screen runs Home's `checkConnection()` once ([1060](1060-home.md)): "Checking…",
-then "Connected" with a green dot (paired), "Not connected" (no PC paired), "Can't reach
-server" or "Server refused" (Cloudflare, 1100). Part 2 enables Upload only when connected. As on Home, "Checking…" stays at least
-`MIN_CHECKING_MS` (800 ms, `lib/wait.ts` `atLeast`, 2026-11-18), so Upload stays off
-until then; a testing-menu look shows Connected at once. The check and its status bar
-segment live in `lib/useConnection.ts` (`useConnection`) and `lib/statusSegments.ts`
-(`connectionSegment`, `statusSegments`, 2026-12-16; texts in `strings.connection`), shared with Server status (1070) since 2026-11-18.
+  send runs.
+- OK sets the file's name to the stem plus the extension as the popup shows it, lower-cased
+  (`Dog.PNG` becomes `summer.png`); the id and the link stay, the row keeps its place, and
+  Upload sends it as `file_name`. **Nothing is sent to the server on OK.**
+- Leaving Upload closes it, also when the taskbar opens Properties over it (Upload stays
+  mounted underneath, so the popup closes on blur, not on unmount).
 
 ## Popups
 
 Dialogs over the screen; the screen is hidden from TalkBack while one is open, and Android
-Back closes it. Their state is `lib/useUploadPopups.ts` (2026-12-16): the pick popup, the
-send's outcome, the rename popup, Back through `usePopupBack` and the rename popup closing on
-blur; `upload.tsx` keeps the layout, the queue and the send.
+Back closes it: a pick's left-out files, a send with failures (how many of the files got
+through), and all sent.
 
-| Popup | Kind | Title / heading | Message |
-|---|---|---|---|
-| File(s) left out of a pick | error | Error | see the queue rules |
-| Some or all files failed | error | Upload / Error | "2 of 3 sent. Please retry." ("0 of 3…" when none) |
-| All sent | info | Upload / Upload complete | "3 files sent to your PC." ("1 file…") |
+## Sending
 
-## Testing menu
+The send runs outside React (`lib/sendQueue.ts`) and reports into the session store, so it
+carries on when the user leaves `/upload` and the screen shows the same state on return. It
+never throws.
 
-`?state=inProgress | partialFailed | tooLarge | success | renameOpen` opens that look with a mock queue
-(`renameOpen`: two queued files, the rename popup open on the first; OK renames the mock file)
-(`lib/dev/mockUploadQueue.ts`), skipping the connection check (shown as
-Connected). Plain `/upload` is the real empty start.
+1. The files to send (`queued` for Upload, `failed` for Retry failed) turn `waiting`.
+2. **Checksum** per file: `File.digest('SHA-256')`, hashed natively in 64 KB reads, so a
+   500 MB file never sits in JS memory.
+   **"Preparing…" stays on screen** at least `MIN_PREPARING_MS` (600 ms, decided 2026-11-18),
+   over the checksums and the prepare, so the sending GIF and rolling bar are seen.
+3. One **`POST /files/prepare-batch-upload`** to the paired PC, `client_ref` `q0`, `q1`, …
+   in queue order; `content_type` is the picker's type, else `DEFAULT_CONTENT_TYPE`.
+   Results are matched by `client_ref`, not position.
+4. Each file is **PUT** to its `upload_url` one at a time, in order (raw bytes, no auth or
+   Cloudflare header). A non-2xx answer from R2 is a failure (the upload resolves on any
+   status). The url never reaches a log or an error.
+   - **Progress never goes back** (seen on the phone 2026-11-18: 0% → 12% → 1% → up): the
+     native upload counts the bytes of each attempt at the request body from 0, so a retried
+     connection starts over. A report lower than the highest so far is skipped (it still
+     restarts the stall wait, since bytes are moving), and the row rounds down, so 100%
+     shows only once every byte is written.
+   - **Stall timeout:** no progress for `UPLOAD_STALL_TIMEOUT_MS` (30 s) cancels the upload,
+     and it fails like any other; each progress report restarts the wait, so a slow but
+     moving 500 MB upload is never cut. Server calls keep the client's 10 s timeout.
+5. A file whose PUT worked **leaves the list**; one that failed reads "Waiting" until the
+   send ends.
+6. One **`POST /files/finish-batch-upload`** with the ids whose PUT worked. It is strict on
+   the server: a 404 / 409 marks none, so every file of that send fails.
+7. All confirmed: the "all sent" popup. Otherwise see Failures.
 
-## Sending (`lib/sendQueue.ts`)
+## Failures and Retry
 
-`sendQueue()` runs outside React and reports into the session store (`uploadQueue`,
-`uploadSending`, `uploadOutcome`, [1010](1010-app-state.md)), so a send carries on when the user leaves `/upload`
-and the screen shows the same state on return. It never throws.
-
-1. The files to send (`queued` for Upload, `failed` for Retry failed) turn `waiting`;
-   `uploadSending` = 0 of m: the status bar reads "Preparing…".
-2. **Checksum** per file: `fileChecksum(uri)` in `lib/crypto.ts`, `expo-file-system`
-   `File.digest('SHA-256')`. Hashed natively in 64 KB reads, so a 500 MB file never sits
-   in JS memory; checked to be 64 lowercase hex characters.
-   **"Preparing…" stays on screen (2026-11-18):** the checksums and the prepare below are
-   wrapped in `atLeast(…, MIN_PREPARING_MS)` (`config.ts`, 600 ms), so the sending GIF and
-   rolling bar are seen before "Sending 1 of m". A failure there still fails the send, after
-   the wait; the run-id check runs after it, so a reset during the wait writes nothing.
-3. One **`POST /files/prepare-batch-upload`** to the paired PC (`pairedWith.deviceId`),
-   `client_ref` `q0`, `q1`, … in queue order; `content_type` = the picker's `mimeType`, else
-   `DEFAULT_CONTENT_TYPE` (`config.ts`). Results are matched by `client_ref`, not position.
-4. Each file is **PUT** to its `upload_url` one at a time, in order (`api/upload.ts`
-   `putFile`: `File.upload` with `httpMethod: 'PUT'`, raw bytes, no auth header). The
-   status bar reads "Sending n of m"; the row shows `%` from the upload's progress.
-   **Progress never goes back (2026-11-18, seen on the phone: 0% → 12% → 1% → up):** the
-   native upload counts the bytes of each attempt at the request body from 0, so a retried
-   connection starts over. `putFile` skips any report lower than the highest one so far (it
-   still restarts the stall wait, since bytes are moving), and the row rounds down, so 100%
-   shows only once every byte is written. A non-2xx answer from R2 is a failure (the upload resolves on any status). The
-   url never reaches a log or an error. **Stall timeout:** no progress for
-   `UPLOAD_STALL_TIMEOUT_MS` (30 s, `config.ts`) cancels the upload through its `signal`,
-   and it fails like any other; each progress report restarts the wait, so a slow but moving
-   500 MB upload is never cut (the server calls keep `api/client.ts`'s 10 s timeout).
-5. A file whose PUT worked **leaves the list** (`upload-in-progress.png`: "Sending 2 of 3"
-   over two rows). One that failed reads "Waiting" until the send ends.
-6. One **`POST /files/finish-batch-upload`** with the `file_id`s whose PUT worked. It is
-   strict on the server: a 404 / 409 marks none, so every file of that send fails.
-   (Partial success, where the good files are marked and the rest come back in a `failed` list,
-   is planned on the server: `docs/file-transfer.md` → Enhancements in the server repo.)
-7. All confirmed: outcome `sent` → the info popup "N files sent to your PC.". Otherwise
-   see Failures. OK (or Android Back) clears the outcome.
-
-## Failures and Retry (Part 3)
-
-- **Failed:** every file of a send that `finish-batch-upload` didn't confirm ends `failed`,
-  whatever went wrong (a checksum, prepare, its PUT, finish, offline, 401 / 403 / 404 / 409),
-  in its first order at the front of the queue. Failed rows read "Failed" in the error tone,
-  with no ✕.
-- **Popup:** outcome `partial` `{ sent, total }` → "2 of 3 sent. Please retry."
-  (`upload-partial-failed.png`), "0 of 3…" when none got through.
-- **Retry failed** (the HTML prototype's partial mode): while the queue has a Failed file and
-  nothing is sending, it takes Upload's place and Clear all and Add… are hidden. It sends only
-  the failed files, as a new send (fresh checksum and prepare); its look and outcomes are
-  Upload's.
+- **Failed:** every file of a send that finish didn't confirm ends `failed`, whatever went
+  wrong, in its first order at the front of the queue.
 - **No message per status:** a 403 (revoked) or 404 (PC gone) is a failure like any other,
-  as on Home (1060) and Server status (1070). A 401 (the session is over 24 h old) on prepare
-  or finish first logs in again and repeats the call (2026-12-15, [1010](1010-app-state.md)),
-  so a send whose session runs out mid-way carries on; only a 401 that can't be fixed that
-  way fails the send, and the app goes back to Landing.
-- **Leaving** `/upload` (losing focus: Yes, ✕, the taskbar, Android Back) drops the
-  failed files (`dropFailed`) and a "Please retry" outcome with them, so it can't come back
-  over an empty queue (the taskbar sits outside the popup); an "all sent" popup stays. A
-  running send's waiting and sending files stay. A file that fails after you've left stays
-  Failed, with its popup, until you next leave.
-- **Server rows:** each failed send leaves `pending` rows; Server status lists them with
-  the status "Pending", in the same muted tone as the rest (1070), until `POST /files/cancel` (🚧) or the server's cleanup sweep exists.
+  as on Home (1060) and Server status (1070). A 401 logs in again first (1010 "Uploads").
+- **Retry failed** (the HTML prototype's partial mode) sends only the failed files, as a new
+  send (fresh checksum and prepare); its look and outcomes are Upload's.
+- **Leaving** `/upload` (Yes, ✕, the taskbar, Android Back) drops the failed files and their
+  retry popup, so it can't come back over an empty queue (the taskbar sits outside
+  the popup); an "all sent" popup stays. A running send's waiting and sending files stay. A
+  file that fails after you've left stays Failed, with its popup, until you next leave.
+- **Server rows:** each failed send leaves `pending` rows, which Server status lists like
+  any other (1070).
 
 ## A send that is replaced
 
-Each send has a run id in `uploadSending`. After every wait (checksum, prepare, a PUT, its
-progress, finish) the send checks it's still the running one; if a reset replaced it (the
-phone sent back to Register, 1010, or Delete registry from Properties, 1055) it stops and writes nothing more, so a stale send never
-refills a reset queue or touches a newer send's files.
+Each send has a run id. After every wait (checksum, prepare, a PUT, its progress, finish)
+the send checks it's still the running one; if a reset replaced it (the phone sent back to
+Register, 1010, or Delete registry, 1055) it stops and writes nothing more, so a stale send
+never refills a reset queue or touches a newer send's files. The check runs after the
+"Preparing…" wait too, so a reset during it writes nothing.
 
 A testing-menu look keeps its own mock queue: it never reads or changes the store, and its
 Upload stays disabled.
-
-## Not done
-
-Cancelling a send and chunking (Future Features); parallel PUTs (not planned yet). (Logging in again after a 401
-was built on 2026-12-15.)
