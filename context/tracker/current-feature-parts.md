@@ -10,9 +10,3 @@ the notes worked out so far (source, goal, requirements, open questions). `load`
 the first one into ## Details of current-feature.md. -->
 
 ## Done
-
-- 2026-12-18: Part 5: Light pass on the project README
-- 2026-12-17: Part 4: Trim the 2000s records
-- 2026-12-17: Part 3: Trim the screen records in the 1000s
-- 2026-12-16: Part 2: Trim the app-wide 1000s records
-- 2026-12-16: Part 1: Say what a design record keeps
