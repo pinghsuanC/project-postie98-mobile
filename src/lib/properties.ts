@@ -1,4 +1,4 @@
-// Properties' values (context/details/1110). Missing values follow 2010's PropertySheet rule:
+// Properties' values (context/details/1110). Missing values follow 1110's rule:
 // Unknown when the thing exists but isn't known, N/A when it doesn't exist.
 import Constants from 'expo-constants';
 

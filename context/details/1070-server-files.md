@@ -91,3 +91,9 @@ Decided 2026-12-15: failures that leave the popup open use its one error line (O
 again), not an error Dialog with code and details; after a 404 / 409 the whole list reloads
 (it also picks up anything else that changed), not just that row. The reload runs behind the
 Dialog. An answer that arrives after the screen has closed changes nothing.
+
+**Another screen on top** (2026-12-15): Server status stays mounted under it, so it closes
+the rename popup and its error Dialog when it loses focus, as Upload does. A rename already
+sent keeps going: its answer still updates the list (200) or reloads it (404 / 409), but
+opens nothing and leaves alone any popup opened since (a count that goes up on each blur
+tells the two apart).

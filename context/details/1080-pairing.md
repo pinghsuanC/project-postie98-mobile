@@ -9,7 +9,7 @@ are in [2010](2010-components.md).
 
 ## Step 1 (`/pairing/scan`): the shared QR scan
 
-Step 1 is a thin screen around `QrScanStep` (2010), which the server config
+Step 1 is a thin screen around `QrScanStep` (`components/pairing/`, 2010 Layers), which the server config
 ([1100](1100-server-config.md)) uses too. This record owns the scan's rules: the looks,
 permission order and errors below are that component's. Step 1 gives it Pairing's text, its
 ✕, and what a scanned code does.

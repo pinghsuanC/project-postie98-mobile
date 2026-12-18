@@ -1,4 +1,4 @@
-// Shared UI components read only shared text (context/details/2010, 2026-12-16): `strings.ui`
+// Shared UI components read only shared text (context/details/2010, Layers): `strings.ui`
 // (and `strings.format`), never one screen's group, and the list texts Upload and Server status
 // share are defined once.
 import { strings } from '@/constants/strings';
