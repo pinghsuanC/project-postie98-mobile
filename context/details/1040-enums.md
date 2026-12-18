@@ -1,6 +1,6 @@
 # 1040: Server enums
 
-Accepted, implemented · 2026-11-14 · updated 2026-12-16 (`DEVICE_PLATFORM` is `Platform.ANDROID`) · Part of [1000 App](1000-app.md)
+Part of [1000 App](1000-app.md)
 
 The server and desktop define their fixed string values as Python `StrEnum`s
 (`file-dropper/server/enums.py`). The app keeps a copy in `src/constants/enums.ts`, so code
@@ -24,7 +24,7 @@ Why not TypeScript's `enum`:
   file can't be inlined.
 - `enum` is TypeScript-only runtime syntax (rejected by `erasableSyntaxOnly`); an
   `as const` object is plain JavaScript. The repo already uses this pattern (`API_PATHS`,
-  `STORAGE_KEYS`, `APP_ENVS` in `config.ts`).
+  `STORAGE_KEYS` in `config.ts`).
 
 ## Rules
 

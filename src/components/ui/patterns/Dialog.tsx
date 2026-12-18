@@ -119,7 +119,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 /**
- * Red disc with a white ✕, drawn with views (`theme.ts` has no `iconError` for an Icon yet).
+ * Red disc with a white ✕, drawn with views in the `error` colour, not an Icon (2030 Icons).
  * Decorative.
  */
 function ErrorIcon({ testID }: { testID?: string }) {

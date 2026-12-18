@@ -15,11 +15,13 @@ Related material lives under `context/`:
   and an HTML prototype in `temp/index.html` (the `prototype` entry in `.claude/launch.json`).
 - `context/requirements/`: requirements for specific features, created when a feature has a
   prompt file (none yet).
-- `context/details/`: numbered design details by area (1000s app and app state,
-  2000s UI: components, typography, colours, GIFs). Its `README.md`
-  lists them. Read the relevant one before changing those areas.
-  **New design or architecture decisions go there** as a new numbered record (and a row
-  in its `README.md`), not into this file. This file keeps only rules and pointers.
+- `context/details/`: numbered records of design decisions and their reasons, by area
+  (1000s app and app state, 2000s UI: components, typography, colours, GIFs). Its
+  `README.md` lists them and says what a record keeps (decisions, rules, gotchas) and leaves
+  out (status, finished plans, to-dos, code maps). Read the relevant one before changing
+  those areas. **New design or architecture decisions go there**, in the record for that
+  area or as a new numbered one (and a row in its `README.md`), not into this file. This
+  file keeps only rules and pointers.
 - `context/tracker/current-feature.md`: the feature being worked on now (its `## Scope`:
   name and feature branch), the current part (status, branch, implementation details) and
   the history. `context/tracker/current-feature-parts.md` holds the feature's parts still
@@ -154,13 +156,16 @@ Check the server's `/docs` page when unsure; do not guess field names.
   libraries. "Inspired by" only: no Microsoft logos, fonts, or sounds.
 - **Find the details first.** Before any UI work, read `context/details/2000-ui.md` and the
   record for what you're touching (2010 components, 2020 text, 2030 colours, 2040 GIFs).
-  They're the source of truth; this file doesn't repeat them.
-- **Reuse before creating.** Look in `src/components/ui/` and 2010-components for a
-  component that does the job, or would with one more prop. Prefer extending over creating.
+  They're the source of truth for the look's rules and decisions, `theme.ts` for its values
+  and the components themselves for their props; this file doesn't repeat them.
+- **Reuse before creating.** Look in `src/components/ui/` (`index.ts` lists them) and the
+  2010 table (what each is for) for a component that does the job, or would with one more
+  prop. Prefer extending over creating.
 - **If unsure, ask.** If it's unclear whether to reuse, extend or create, or the records
   don't cover the case, stop and ask the user, with the options in a line or two each.
-- **Write it back.** Once a new component, prop or style is agreed, add it to the right
-  layer folder and to its record (2010–2040).
+- **Write it back.** Once a new component or style is agreed, add it to the right layer
+  folder. A new component gets a row in 2010 (name and what it's for); a decision about a
+  component, prop or style (and why) goes in its record (2010–2040). Props alone don't.
 - No hex colours, font sizes or spacing values in components or screens: only `theme.ts`
   tokens.
 
