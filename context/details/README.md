@@ -49,8 +49,8 @@ the old choice only as one line, "replaces X, because Y", when the reason still 
 | 1100 | [Server config](1100-server-config.md) | The Cloudflare Access token from the PC's QR code, when the screen shows, a refusal after start-up (one owner), the `CF-Access-*` headers only to the API's origin |
 | 1110 | [Properties](1110-properties.md) | Sheet of what the phone knows: masked device ID, Unknown vs N/A, Status from the shared check not `/health` |
 | **2000** | [UI](2000-ui.md) | Area head: the look, list of UI files |
-| 2010 | [UI components](2010-components.md) | Layers, folders, every component |
-| 2020 | [Typography](2020-typography.md) | Text roles, tones, fonts |
-| 2030 | [Colour palette](2030-colors.md) | Every colour by name, contrast, icons |
-| 2040 | [GIFs](2040-gifs.md) | Slots, session picks, fallback, placeholders |
+| 2010 | [UI components](2010-components.md) | Layers, what each component is for, their decisions and gotchas (popups and screen readers, Android's Back, the taskbar) |
+| 2020 | [Typography](2020-typography.md) | Text roles, tones, fonts and why, bold / italic and scaling gotchas |
+| 2030 | [Colour palette](2030-colors.md) | Every colour by name, contrast, icon colours |
+| 2040 | [GIFs](2040-gifs.md) | Slots, no frame, empty slots keep their size, session picks, fallback |
 | 3000s | *(free: e.g. the API contract)* | |

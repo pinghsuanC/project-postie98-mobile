@@ -13,6 +13,10 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
 - **Quote of the day:** keep the local list (`assets/quotes.json`) or add a server route.
 - **Sharing "loading" timeout:** 10–15 s suggested. Normal requests use 10 s
   (`REQUEST_TIMEOUT_MS`).
+- **Sharing "Please wait" popup:** the Shared file screen's loading popup needs a `loading`
+  kind of `Dialog` (a GIF in place of the icon, no buttons, ✕ off, closed by the app) and
+  the `loading` GIF slot (`assets/gifs/loading.gif` is there). Build both with Sharing.
+  The Shared file screen also shows the `banner` GIF at its top, as Register does.
 
 ## UI
 
@@ -24,6 +28,10 @@ there, not here: final GIF slots and addresses (2040), the `eas.json` profiles (
 - **Checks only a phone can do (Register, 1050):** the name filter's `\p{L}` / `\p{M}` /
   `\p{N}` under Hermes, no flash of a rejected character in the filtered fields, and the
   keyboard not covering the button. Jest can't test these.
+- **Largest text size:** check every screen on a device with the system font size at its
+  largest (text scales up to 200%, 2020).
+- **Font credits:** credit the four fonts (all SIL OFL 1.1) under About on Properties (2020,
+  1110).
 - **Duplicate picks on Upload are skipped silently:** a file already in the queue (same name
   and size; with the rename part, also the same picker link) isn't added again, and nothing
   says so (1090). Show which files were skipped, e.g. a popup listing them, like the "too

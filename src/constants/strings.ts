@@ -296,7 +296,7 @@ export const strings = {
     title: 'Properties',
     /** What stands for the hidden middle of the device ID: `3f9a7***c5a`. */
     idMask: '***',
-    /** A value that exists but isn't known (the PropertySheet rule, 2010). */
+    /** A value that exists but isn't known (the missing-values rule, 1110). */
     unknown: 'Unknown',
     /** A value that doesn't exist, e.g. no paired PC. */
     notApplicable: 'N/A',
